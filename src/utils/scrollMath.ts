@@ -251,19 +251,21 @@ export interface CanvasSpringStep {
   settled: boolean;
 }
 
+export const CANVAS_SPRING_STIFFNESS = 52;
+export const CANVAS_SPRING_DAMPING = 14.8;
+
 /**
- * Silky velocity-spring integrator for sticky canvas frame scrubbing.
- * Tuned slightly above critical damping (stiffness=78, damping=18.2 -> ζ ≈ 1.03) so
- * frames carry weighty inertial momentum and cushion softly into each stop with
- * ZERO reverse-frame flicker or jitter.
+ * Silky low-tension velocity-spring integrator for sticky canvas frame scrubbing.
+ * Tuned just above critical damping (stiffness=52, damping=14.8 -> ζ ≈ 1.03) so
+ * frames glide with airy, liquid inertia and zero sudden acceleration or reverse-frame flicker.
  */
 export function stepCanvasSpringProgress(
   current: number,
   target: number,
   velocity: number,
   dtSeconds: number,
-  stiffness = 78,
-  damping = 18.2
+  stiffness = CANVAS_SPRING_STIFFNESS,
+  damping = CANVAS_SPRING_DAMPING
 ): CanvasSpringStep {
   const safeTarget = clamp(target, 0, 1);
   const safeDt = clamp(dtSeconds, 0.001, 0.05);
@@ -281,7 +283,7 @@ export function stepCanvasSpringProgress(
 
   pos = clamp(pos, 0, 1);
 
-  if (Math.abs(safeTarget - pos) < 0.00035 && Math.abs(vel) < 0.004) {
+  if (Math.abs(safeTarget - pos) < 0.00025 && Math.abs(vel) < 0.003) {
     return { progress: safeTarget, velocity: 0, settled: true };
   }
 

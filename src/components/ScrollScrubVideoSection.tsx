@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   buildFrameUrl,
   buildProgressiveLoadPlan,
+  CANVAS_SPRING_DAMPING,
+  CANVAS_SPRING_STIFFNESS,
   CardPhase,
   computeActiveBend,
   computeBendCenterProgress,
@@ -360,6 +362,7 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
       }
     };
 
+    // Smooth rAF low-tension velocity-spring glide mapping scroll progress 0 -> 1 to crisp single frames
     const stepLoop = (now: number) => {
       const dt = Math.min(0.05, Math.max(0.004, (now - lastTimestamp) / 1000));
       lastTimestamp = now;
@@ -378,7 +381,9 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
         currentProgressRef.current,
         target,
         velocityRef.current,
-        dt
+        dt,
+        CANVAS_SPRING_STIFFNESS,
+        CANVAS_SPRING_DAMPING
       );
       currentProgressRef.current = step.progress;
       velocityRef.current = step.velocity;

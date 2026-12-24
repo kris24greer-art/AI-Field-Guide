@@ -26,14 +26,16 @@ export interface MagneticStop {
   captureMaxY?: number;
 }
 
+export type ScrollDirection = -1 | 0 | 1;
+
 export interface SpringScrollOptions {
-  /** Spring stiffness (default 110 for weighty, cushiony glide) */
+  /** Spring stiffness (default 68 for silky, airy floating-bubble glide) */
   stiffness?: number;
-  /** Spring damping (default 17 -> ζ ≈ 0.81 slightly underdamped ~6-10px settle) */
+  /** Spring damping (default 14.5 -> ζ ≈ 0.88 gentle bubble cushion <= 5px) */
   damping?: number;
   /** Spring mass (default 1) */
   mass?: number;
-  /** Maximum cushiony overshoot in CSS pixels (default 9px) */
+  /** Maximum cushiony overshoot in CSS pixels (default 5px) */
   maxOvershootPx?: number;
   onComplete?: () => void;
   onCancel?: () => void;
@@ -63,13 +65,14 @@ export interface StickyTrackDescriptor {
   windows: readonly RevealWindow[];
 }
 
-export const DEFAULT_SPRING_STIFFNESS = 110;
-export const DEFAULT_SPRING_DAMPING = 17;
+export const DEFAULT_SPRING_STIFFNESS = 68;
+export const DEFAULT_SPRING_DAMPING = 14.5;
 export const DEFAULT_SPRING_MASS = 1;
-export const DEFAULT_MAX_OVERSHOOT_PX = 9;
+export const DEFAULT_MAX_OVERSHOOT_PX = 5;
 export const MAGNETIC_DEADZONE_PX = 8;
-export const MAGNETIC_IDLE_DELAY_MS = 160;
-export const MAGNETIC_CAPTURE_GAP_RATIO = 0.34;
+export const MAGNETIC_IDLE_DELAY_MS = 260;
+export const MAGNETIC_CAPTURE_GAP_RATIO = 0.22;
+export const DIRECTIONAL_COMMIT_THRESHOLD_PX = 85;
 
 const CANCEL_KEYS = new Set([
   'ArrowUp',
@@ -84,7 +87,7 @@ const CANCEL_KEYS = new Set([
 
 /**
  * Pure semi-implicit Euler spring step with sub-stepping for framerate independence.
- * Produces a slightly underdamped (~6-10px) cushiony settle without jitter.
+ * Produces a silky, low-tension floating-bubble settle (<= 5px cushion) without jitter.
  */
 export function stepSpringScroll(
   current: number,
@@ -119,20 +122,20 @@ export function stepSpringScroll(
     vel += accel * subDt;
     pos += vel * subDt;
 
-    // Softly bound overshoot on long jumps so landing stays a gentle ~6-10px cushion
+    // Softly bound overshoot on long jumps so landing stays a gentle <= 5px bubble cushion
     if (dir !== 0 && maxOvershootPx > 0) {
       const overshoot = (pos - target) * dir;
       if (overshoot > maxOvershootPx) {
         pos = target + dir * maxOvershootPx;
         if (vel * dir > 0) {
-          vel *= -0.18;
+          vel *= -0.14;
         }
       }
     }
   }
 
   const remaining = Math.abs(target - pos);
-  if (remaining < 0.55 && Math.abs(vel) < 6) {
+  if (remaining < 0.85 && Math.abs(vel) < 8) {
     return { position: target, velocity: 0, settled: true };
   }
 
@@ -140,7 +143,8 @@ export function stepSpringScroll(
 }
 
 /**
- * Builds magnetic stop points for a sticky scroll-scrubbed track from its reveal windows.
+ * Builds magnetic stop points for a sticky scroll-scrubbed track from its exact reveal windows
+ * (no extra softMargin expansion, keeping open-river/open-lake travel zones completely free).
  */
 export function buildStickyTrackStops(
   descriptor: StickyTrackDescriptor,
@@ -151,32 +155,37 @@ export function buildStickyTrackStops(
 
   return windows.map((win, idx) => {
     const centerProgress = computeBendCenterProgress(idx, windows);
-    const windowWidth = Math.max(0.02, win.end - win.start);
-    const softMargin = windowWidth * 0.16;
 
     return {
       id: `${idPrefix}-${idx}`,
       kind,
       y: Math.round(trackTop + centerProgress * scrollable),
-      captureMinY: Math.round(trackTop + clamp(win.start - softMargin, 0, 1) * scrollable),
-      captureMaxY: Math.round(trackTop + clamp(win.end + softMargin, 0, 1) * scrollable),
+      captureMinY: Math.round(trackTop + clamp(win.start, 0, 1) * scrollable),
+      captureMaxY: Math.round(trackTop + clamp(win.end, 0, 1) * scrollable),
     };
   });
 }
 
 /**
- * Finds the nearest magnetic stop point and returns it ONLY when `currentY` lies inside
- * that stop's soft magnetic capture zone (within ~34% of the gap to the adjacent stop or
- * inside/near a sticky card's reveal window) AND at least `8px` away from dead-center.
+ * Direction-aware "gentle bubble" stop resolver:
+ * - NEVER pulls backward against `scrollDirection` once the user has scrolled >= 85px (`gestureDeltaPx`).
+ * - On a committed downward/upward flick (>= 85px), softly glides forward to the next/previous stop
+ *   in the user's travel direction (when within its forward travel zone).
+ * - On tiny micro-drift (< 85px) or neutral settle, gently re-centers ONLY inside the stop's bubble
+ *   (exact reveal window or tighter 22% adjacent-gap radius), leaving open-river/open-lake zones free.
  */
 export function findNearestMagneticStop(
   currentY: number,
   stops: readonly MagneticStop[],
-  viewportHeight: number
+  viewportHeight: number,
+  scrollDirection: ScrollDirection = 0,
+  gestureDeltaPx = 0
 ): MagneticStop | null {
   if (!Number.isFinite(currentY) || stops.length === 0) return null;
 
   const sorted = [...stops].sort((a, b) => a.y - b.y);
+  const safeVh = Math.max(320, Number.isFinite(viewportHeight) ? viewportHeight : 900);
+
   let nearestIdx = 0;
   let nearestDist = Math.abs(sorted[0].y - currentY);
 
@@ -195,36 +204,88 @@ export function findNearestMagneticStop(
     return null;
   }
 
-  // 1. Explicit sticky reveal window capture bounds
-  if (
-    typeof nearest.captureMinY === 'number' &&
-    typeof nearest.captureMaxY === 'number' &&
-    currentY >= nearest.captureMinY &&
-    currentY <= nearest.captureMaxY
-  ) {
-    return nearest;
+  const isInsideStopBubble = (idx: number, y: number): boolean => {
+    const stop = sorted[idx];
+    // 1. Exact sticky reveal window capture bounds (no extra softMargin expansion)
+    if (
+      typeof stop.captureMinY === 'number' &&
+      typeof stop.captureMaxY === 'number' &&
+      y >= stop.captureMinY &&
+      y <= stop.captureMaxY
+    ) {
+      return true;
+    }
+
+    // 2. Soft floating-bubble capture zone (22% of gap to adjacent stop on the side of y)
+    let adjacentGap = safeVh;
+    if (y < stop.y && idx > 0) {
+      adjacentGap = Math.max(1, stop.y - sorted[idx - 1].y);
+    } else if (y > stop.y && idx < sorted.length - 1) {
+      adjacentGap = Math.max(1, sorted[idx + 1].y - stop.y);
+    } else if (idx > 0) {
+      adjacentGap = Math.max(1, stop.y - sorted[idx - 1].y);
+    } else if (sorted.length > 1) {
+      adjacentGap = Math.max(1, sorted[1].y - stop.y);
+    }
+
+    const maxCaptureRadius = Math.min(
+      adjacentGap * MAGNETIC_CAPTURE_GAP_RATIO,
+      Math.max(safeVh * 0.42, 340)
+    );
+
+    return Math.abs(stop.y - y) <= maxCaptureRadius;
+  };
+
+  const absGestureDelta = Math.abs(Number.isFinite(gestureDeltaPx) ? gestureDeltaPx : 0);
+  const isCommittedDirectionalGesture =
+    scrollDirection !== 0 && absGestureDelta >= DIRECTIONAL_COMMIT_THRESHOLD_PX;
+
+  // Committed directional gesture (>= 85px): NEVER yank backward against scrollDirection.
+  // Softly glide forward into the next/previous stop along the travel direction.
+  if (isCommittedDirectionalGesture) {
+    let forwardIdx = -1;
+    if (scrollDirection > 0) {
+      for (let i = 0; i < sorted.length; i++) {
+        if (sorted[i].y > currentY) {
+          forwardIdx = i;
+          break;
+        }
+      }
+    } else {
+      for (let i = sorted.length - 1; i >= 0; i--) {
+        if (sorted[i].y < currentY) {
+          forwardIdx = i;
+          break;
+        }
+      }
+    }
+
+    if (forwardIdx === -1) {
+      return null;
+    }
+
+    const forwardStop = sorted[forwardIdx];
+    const forwardDist = Math.abs(forwardStop.y - currentY);
+    if (forwardDist < MAGNETIC_DEADZONE_PX) {
+      return null;
+    }
+
+    if (isInsideStopBubble(forwardIdx, currentY)) {
+      return forwardStop;
+    }
+
+    // Travel zone ahead of currentY: one clean flick glides softly to the next stop
+    // while leaving huge open expanses completely free.
+    const maxForwardTravelZone = Math.max(safeVh * 1.65, 1480);
+    if (forwardDist <= maxForwardTravelZone) {
+      return forwardStop;
+    }
+
+    return null;
   }
 
-  // 2. Soft magnetic capture zone (~34% of gap to adjacent stop on the side of currentY)
-  const safeVh = Math.max(320, Number.isFinite(viewportHeight) ? viewportHeight : 900);
-  let adjacentGap = safeVh;
-
-  if (currentY < nearest.y && nearestIdx > 0) {
-    adjacentGap = Math.max(1, nearest.y - sorted[nearestIdx - 1].y);
-  } else if (currentY > nearest.y && nearestIdx < sorted.length - 1) {
-    adjacentGap = Math.max(1, sorted[nearestIdx + 1].y - nearest.y);
-  } else if (nearestIdx > 0) {
-    adjacentGap = Math.max(1, nearest.y - sorted[nearestIdx - 1].y);
-  } else if (sorted.length > 1) {
-    adjacentGap = Math.max(1, sorted[1].y - nearest.y);
-  }
-
-  const maxCaptureRadius = Math.min(
-    adjacentGap * MAGNETIC_CAPTURE_GAP_RATIO,
-    Math.max(safeVh * 0.55, 420)
-  );
-
-  if (nearestDist <= maxCaptureRadius) {
+  // Micro-drift (< 85px) or neutral settle: re-center only inside the nearest stop's bubble
+  if (isInsideStopBubble(nearestIdx, currentY)) {
     return nearest;
   }
 
@@ -269,7 +330,7 @@ let activeSpring: ActiveSpringState | null = null;
 let programmaticScrollFlag = false;
 let programmaticGraceTimeout: number | null = null;
 
-function setProgrammaticFlag(active: boolean) {
+function setProgrammaticFlag(active: boolean, immediate = false) {
   if (typeof window === 'undefined') return;
   if (programmaticGraceTimeout !== null) {
     window.clearTimeout(programmaticGraceTimeout);
@@ -278,9 +339,11 @@ function setProgrammaticFlag(active: boolean) {
 
   if (active) {
     programmaticScrollFlag = true;
+  } else if (immediate) {
+    programmaticScrollFlag = false;
   } else {
     // Keep a short 80ms grace window so trailing browser scroll events from the final
-    // programmatic scrollTo frame don't re-trigger the idle snap timer.
+    // programmatic scrollTo frame don't re-trigger the idle settle timer.
     programmaticGraceTimeout = window.setTimeout(() => {
       programmaticScrollFlag = false;
       programmaticGraceTimeout = null;
@@ -292,7 +355,7 @@ export function isProgrammaticSpringScrollActive(): boolean {
   return programmaticScrollFlag;
 }
 
-export function cancelActiveSpringScroll(): void {
+export function cancelActiveSpringScroll(immediate = false): void {
   if (!activeSpring) return;
   const current = activeSpring;
   activeSpring = null;
@@ -301,7 +364,7 @@ export function cancelActiveSpringScroll(): void {
     window.cancelAnimationFrame(current.rafId);
   }
   current.cleanupListeners();
-  setProgrammaticFlag(false);
+  setProgrammaticFlag(false, immediate);
 }
 
 function prefersReducedMotionNow(): boolean {
@@ -310,13 +373,13 @@ function prefersReducedMotionNow(): boolean {
 }
 
 /**
- * Smoothly animates `window.scrollY` to `targetY` using a 60fps slightly underdamped spring.
+ * Smoothly animates `window.scrollY` to `targetY` using a 60fps low-tension floating-bubble spring.
  * Cancels immediately on any user wheel, touch, pointer, or keyboard scroll input.
  */
 export function springScrollTo(targetY: number, options: SpringScrollOptions = {}): () => void {
   if (typeof window === 'undefined') return () => {};
 
-  cancelActiveSpringScroll();
+  cancelActiveSpringScroll(true);
 
   const maxScrollY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
   const clampedTarget = clamp(Math.round(targetY), 0, maxScrollY);
@@ -337,12 +400,13 @@ export function springScrollTo(targetY: number, options: SpringScrollOptions = {
   const direction = Math.sign(clampedTarget - startY);
 
   let position = startY;
+  let lastAppliedY = startY;
   let velocity = 0;
   let lastTime = performance.now();
 
   const handleUserInterrupt = () => {
     if (!state.cancelled) {
-      cancelActiveSpringScroll();
+      cancelActiveSpringScroll(true);
       options.onCancel?.();
     }
   };
@@ -379,6 +443,12 @@ export function springScrollTo(targetY: number, options: SpringScrollOptions = {
   const tick = (now: number) => {
     if (state.cancelled) return;
 
+    // If user dragged the scrollbar or externally scrolled away from our last written Y, yield immediately
+    if (Math.abs(window.scrollY - lastAppliedY) > 12) {
+      handleUserInterrupt();
+      return;
+    }
+
     const dt = Math.min(0.05, Math.max(0.004, (now - lastTime) / 1000));
     lastTime = now;
 
@@ -394,6 +464,7 @@ export function springScrollTo(targetY: number, options: SpringScrollOptions = {
     velocity = step.velocity;
 
     window.scrollTo({ top: position, behavior: 'auto' });
+    lastAppliedY = window.scrollY;
 
     if (step.settled) {
       window.scrollTo({ top: clampedTarget, behavior: 'auto' });
@@ -573,17 +644,31 @@ export function collectPageMagneticStops(): {
 /**
  * Mounts once at the app root (`App.tsx`). Re-computes magnetic stop coordinates on resize,
  * layout changes, and whenever `selectedNextRiver` reorders Path 1 / Path 2.
- * After ~160ms of scroll idle with no active touch contact, softly pulls `window.scrollY`
- * into the nearest magnetic stop if within its capture zone and all safety guards pass.
+ * Tracks scroll direction (`lastDirection`) and gesture origin (`gestureStartY`) so after
+ * `260ms` of scroll idle it glides softly forward along the user's travel direction (never
+ * yanking backward against a `>= 85px` scroll) and only re-centers tiny `< 85px` micro-drifts.
  */
 export function useMagneticScroll(selectedNextRiver: RiverChoice): void {
   const stopsRef = useRef<MagneticStop[]>([]);
   const footerTopRef = useRef<number | null>(null);
   const touchActiveRef = useRef(false);
   const idleTimerRef = useRef<number | null>(null);
+  const lastScrollYRef = useRef<number>(0);
+  const gestureStartYRef = useRef<number>(0);
+  const lastDirectionRef = useRef<ScrollDirection>(0);
+  const gestureActiveRef = useRef<boolean>(false);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
+
+    const resetGestureOrigin = (y = window.scrollY) => {
+      lastScrollYRef.current = y;
+      gestureStartYRef.current = y;
+      lastDirectionRef.current = 0;
+      gestureActiveRef.current = false;
+    };
+
+    resetGestureOrigin(window.scrollY);
 
     const refreshStops = () => {
       const { stops, footerTopY } = collectPageMagneticStops();
@@ -606,6 +691,19 @@ export function useMagneticScroll(selectedNextRiver: RiverChoice): void {
       refreshStops();
 
       const currentY = window.scrollY;
+      const gestureDeltaPx = currentY - gestureStartYRef.current;
+      const scrollDirection: ScrollDirection =
+        lastDirectionRef.current !== 0
+          ? lastDirectionRef.current
+          : Math.abs(gestureDeltaPx) >= 1
+          ? gestureDeltaPx > 0
+            ? 1
+            : -1
+          : 0;
+
+      // Finish tracking this gesture so the next scroll begins from a fresh origin
+      resetGestureOrigin(currentY);
+
       const suppress = shouldSuppressMagneticSnap({
         prefersReducedMotion: prefersReducedMotionNow(),
         isTouchActive: touchActiveRef.current,
@@ -621,12 +719,17 @@ export function useMagneticScroll(selectedNextRiver: RiverChoice): void {
       const targetStop = findNearestMagneticStop(
         currentY,
         stopsRef.current,
-        window.innerHeight || 900
+        window.innerHeight || 900,
+        scrollDirection,
+        gestureDeltaPx
       );
 
       if (!targetStop) return;
 
-      springScrollTo(targetStop.y);
+      springScrollTo(targetStop.y, {
+        onComplete: () => resetGestureOrigin(window.scrollY),
+        onCancel: () => resetGestureOrigin(window.scrollY),
+      });
     };
 
     const scheduleIdleSettle = () => {
@@ -636,13 +739,42 @@ export function useMagneticScroll(selectedNextRiver: RiverChoice): void {
     };
 
     const onScroll = () => {
-      if (isProgrammaticSpringScrollActive()) return;
+      const currentY = window.scrollY;
+      if (isProgrammaticSpringScrollActive()) {
+        resetGestureOrigin(currentY);
+        return;
+      }
+
+      const stepDelta = currentY - lastScrollYRef.current;
+      if (Math.abs(stepDelta) >= 1) {
+        const stepDir: ScrollDirection = stepDelta > 0 ? 1 : -1;
+        if (!gestureActiveRef.current) {
+          gestureActiveRef.current = true;
+          gestureStartYRef.current = lastScrollYRef.current;
+          lastDirectionRef.current = stepDir;
+        } else if (lastDirectionRef.current !== 0 && stepDir !== lastDirectionRef.current) {
+          // User reversed scroll direction mid-gesture: measure delta from the turnaround point
+          gestureStartYRef.current = lastScrollYRef.current;
+          lastDirectionRef.current = stepDir;
+        } else {
+          lastDirectionRef.current = stepDir;
+        }
+      }
+
+      lastScrollYRef.current = currentY;
       scheduleIdleSettle();
     };
 
     const onTouchStart = () => {
       touchActiveRef.current = true;
       clearIdleTimer();
+      if (!gestureActiveRef.current) {
+        const y = window.scrollY;
+        gestureStartYRef.current = y;
+        lastScrollYRef.current = y;
+        lastDirectionRef.current = 0;
+        gestureActiveRef.current = true;
+      }
     };
 
     const onTouchEnd = () => {
@@ -671,7 +803,7 @@ export function useMagneticScroll(selectedNextRiver: RiverChoice): void {
     return () => {
       window.cancelAnimationFrame(initRaf);
       clearIdleTimer();
-      cancelActiveSpringScroll();
+      cancelActiveSpringScroll(true);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('touchstart', onTouchStart);
       window.removeEventListener('touchend', onTouchEnd);
