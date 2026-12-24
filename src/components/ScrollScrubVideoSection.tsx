@@ -4,9 +4,9 @@ import {
   buildProgressiveLoadPlan,
   computeActiveBend,
   computeBendCenterProgress,
+  computeFrameIndex,
   computeObjectCoverRect,
   computeScrollProgress,
-  computeSubFrameBlend,
   findNearestLoadedFrameIndex,
   lerp,
   RevealWindow,
@@ -32,9 +32,8 @@ interface ScrollScrubVideoSectionProps {
 }
 
 const DEFAULT_FRAME_COUNT = 240;
-const PRELOAD_CONCURRENCY = 6;
-const PASS_2_STRIDE = 6;
-const SUB_FRAME_REDRAW_EPSILON = 0.015;
+const PRELOAD_CONCURRENCY = 10;
+const PASS_2_STRIDE = 4;
 
 function loadFrameImage(url: string): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
@@ -65,16 +64,17 @@ function loadFrameImage(url: string): Promise<HTMLImageElement | null> {
 }
 
 /**
- * Locked-60fps sticky scroll-scrubbed <canvas> WebP image-sequence engine with optical
- * sub-frame crossfade blending.
- * - Progressively preloads frames when within 2000px of viewport:
+ * Locked-60fps sticky scroll-scrubbed <canvas> WebP image-sequence engine.
+ * - Progressively preloads 240 native 24fps frames when within 2500px of viewport:
  *   Pass 1: frame 0001.webp (drawn immediately; bails cleanly to posterSrc if absent)
- *   Pass 2: every 6th frame for immediate smooth scrubbing
- *   Pass 3: remaining frames in batches of 6 concurrent requests
- * - Blends adjacent loaded frames continuously via globalAlpha (floatFrame = progress * (N - 1))
- *   so scroll playback glides like liquid video without frame-by-frame stepping.
+ *   Pass 2: every 4th frame for immediate smooth scrubbing
+ *   Pass 3: remaining frames in batches of 10 concurrent requests
+ * - Draws one tack-sharp single frame at ctx.globalAlpha = 1.0 (zero double-exposure ghosting),
+ *   falling back to the nearest loaded frame or posterSrc while loading.
  * - Sizes canvas to clientWidth/Height * min(devicePixelRatio, 2) via ResizeObserver.
- * - Uses silky rAF exponential damping (1 - Math.exp(-6.5 * dt)) stopping at diff < 0.0003.
+ * - Uses smooth rAF exponential scroll damping (1 - Math.exp(-8 * dt)), settling at diff < 0.0004.
+ * - Uses narrow h-20 top/bottom obsidian edge feathers so adjacent sections blend seamlessly while
+ *   keeping the center 85%+ of the artwork 100% untinted.
  */
 export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = ({
   id,
@@ -98,9 +98,7 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
   const activeBendRef = useRef<number | null>(null);
   const targetProgressRef = useRef(0);
   const currentProgressRef = useRef(0);
-  const lastDrawnFloatRef = useRef(-1);
-  const lastDrawnBaseRef = useRef(-1);
-  const lastDrawnNextLoadedRef = useRef(false);
+  const lastDrawnIndexRef = useRef(-1);
   const framesRef = useRef<Array<HTMLImageElement | null>>([]);
   const rafIdRef = useRef<number | null>(null);
 
@@ -116,51 +114,33 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
     return () => mq.removeEventListener('change', update);
   }, []);
 
-  // Draw the current sub-frame optical crossfade with crisp full-bleed object-cover framing
+  // Draw one 100% sharp single frame (nearest loaded fallback if still preloading)
   const drawCurrentFrame = useCallback(
     (force = false) => {
       const canvas = canvasRef.current;
       if (!canvas || canvas.width <= 0 || canvas.height <= 0) return;
 
       const frames = framesRef.current;
-      const { floatFrame, baseIdx, nextIdx, blend } = computeSubFrameBlend(
-        currentProgressRef.current,
-        safeFrameCount
-      );
-
-      const nearestBaseIdx = findNearestLoadedFrameIndex(
-        baseIdx,
+      const targetIndex = computeFrameIndex(currentProgressRef.current, safeFrameCount);
+      const nearestIdx = findNearestLoadedFrameIndex(
+        targetIndex,
         (idx) => Boolean(frames[idx]),
         safeFrameCount
       );
 
       // Keep canvas transparent while no frames are loaded so posterSrc shows undisturbed
-      if (nearestBaseIdx === -1) return;
+      if (nearestIdx === -1) return;
+      if (!force && nearestIdx === lastDrawnIndexRef.current) return;
 
-      const nextImg =
-        nextIdx !== baseIdx && nextIdx !== nearestBaseIdx && blend > 0.01
-          ? frames[nextIdx]
-          : null;
-      const hasValidNext = Boolean(nextImg && nextImg.naturalWidth > 0 && nextImg.naturalHeight > 0);
-
-      if (
-        !force &&
-        Math.abs(floatFrame - lastDrawnFloatRef.current) <= SUB_FRAME_REDRAW_EPSILON &&
-        nearestBaseIdx === lastDrawnBaseRef.current &&
-        hasValidNext === lastDrawnNextLoadedRef.current
-      ) {
-        return;
-      }
-
-      const baseImg = frames[nearestBaseIdx];
-      if (!baseImg || baseImg.naturalWidth <= 0 || baseImg.naturalHeight <= 0) return;
+      const img = frames[nearestIdx];
+      if (!img || img.naturalWidth <= 0 || img.naturalHeight <= 0) return;
 
       const ctx = canvas.getContext('2d', { alpha: true });
       if (!ctx) return;
 
-      const baseRect = computeObjectCoverRect(
-        baseImg.naturalWidth,
-        baseImg.naturalHeight,
+      const rect = computeObjectCoverRect(
+        img.naturalWidth,
+        img.naturalHeight,
         canvas.width,
         canvas.height
       );
@@ -168,32 +148,13 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'high';
       ctx.globalAlpha = 1.0;
-      ctx.drawImage(baseImg, baseRect.dx, baseRect.dy, baseRect.dWidth, baseRect.dHeight);
-
-      if (hasValidNext && nextImg) {
-        const nextRect =
-          nextImg.naturalWidth === baseImg.naturalWidth &&
-          nextImg.naturalHeight === baseImg.naturalHeight
-            ? baseRect
-            : computeObjectCoverRect(
-                nextImg.naturalWidth,
-                nextImg.naturalHeight,
-                canvas.width,
-                canvas.height
-              );
-        ctx.globalAlpha = blend;
-        ctx.drawImage(nextImg, nextRect.dx, nextRect.dy, nextRect.dWidth, nextRect.dHeight);
-        ctx.globalAlpha = 1.0;
-      }
-
-      lastDrawnFloatRef.current = floatFrame;
-      lastDrawnBaseRef.current = nearestBaseIdx;
-      lastDrawnNextLoadedRef.current = hasValidNext;
+      ctx.drawImage(img, rect.dx, rect.dy, rect.dWidth, rect.dHeight);
+      lastDrawnIndexRef.current = nearestIdx;
     },
     [safeFrameCount]
   );
 
-  // Start progressive frame preloading when section comes within 2000px of viewport
+  // Start progressive frame preloading when section comes within 2500px of viewport
   useEffect(() => {
     if (reducedMotion || shouldPreload) return;
     const track = trackRef.current;
@@ -211,7 +172,7 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
           observer.disconnect();
         }
       },
-      { rootMargin: '2000px 0px' }
+      { rootMargin: '2500px 0px' }
     );
 
     observer.observe(track);
@@ -233,9 +194,7 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
       if (canvas.width !== nextWidth || canvas.height !== nextHeight) {
         canvas.width = nextWidth;
         canvas.height = nextHeight;
-        lastDrawnFloatRef.current = -1;
-        lastDrawnBaseRef.current = -1;
-        lastDrawnNextLoadedRef.current = false;
+        lastDrawnIndexRef.current = -1;
         drawCurrentFrame(true);
       }
     };
@@ -259,15 +218,13 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
     };
   }, [reducedMotion, drawCurrentFrame]);
 
-  // Progressive 3-pass WebP frame preloader
+  // Progressive 3-pass WebP frame preloader (Pass 1: frame 1, Pass 2: stride 4, Pass 3: rest in batches of 10)
   useEffect(() => {
     if (reducedMotion || !shouldPreload || !frameFolder) return;
 
     let cancelled = false;
     framesRef.current = new Array<HTMLImageElement | null>(safeFrameCount).fill(null);
-    lastDrawnFloatRef.current = -1;
-    lastDrawnBaseRef.current = -1;
-    lastDrawnNextLoadedRef.current = false;
+    lastDrawnIndexRef.current = -1;
 
     const plan = buildProgressiveLoadPlan(safeFrameCount, PASS_2_STRIDE);
 
@@ -302,11 +259,11 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
       framesRef.current[firstIndex] = firstImg;
       drawCurrentFrame(true);
 
-      // Pass 2: every 6th frame so smooth scrubbing works within ~1 second
+      // Pass 2: every 4th frame so smooth scrubbing fills in quickly without mid-river jumps
       await loadBatch(plan.pass2);
       if (cancelled) return;
 
-      // Pass 3: all remaining frames in batches of 6 concurrent requests
+      // Pass 3: all remaining frames in batches of 10 concurrent requests
       await loadBatch(plan.pass3);
     };
 
@@ -317,7 +274,7 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
     };
   }, [reducedMotion, shouldPreload, frameFolder, safeFrameCount, drawCurrentFrame]);
 
-  // Silky rAF exponential damping feeding continuous sub-frame crossfade rendering
+  // Smooth rAF exponential damping mapping scroll progress 0 -> 1 to crisp single frames
   useEffect(() => {
     let lastTimestamp = performance.now();
 
@@ -339,14 +296,14 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
       const current = currentProgressRef.current;
       const diff = Math.abs(target - current);
 
-      if (reducedMotion || diff < 0.0003) {
+      if (reducedMotion || diff < 0.0004) {
         currentProgressRef.current = target;
         updateVisuals(target);
         rafIdRef.current = null;
         return;
       }
 
-      const smoothFactor = 1 - Math.exp(-6.5 * dt);
+      const smoothFactor = 1 - Math.exp(-8 * dt);
       const next = lerp(current, target, smoothFactor);
       currentProgressRef.current = next;
       updateVisuals(next);
@@ -430,7 +387,17 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
           />
         )}
 
-        {/* Zero tinting, zero dark scrims — foreground content sits strictly in compact glass cards */}
+        {/* Narrow feathered obsidian top/bottom edge blends — center 85%+ stays 100% untinted */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 z-[5] h-20 bg-gradient-to-b from-[#0A0E12] to-transparent"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-20 bg-gradient-to-t from-[#0A0E12] to-transparent"
+        />
+
+        {/* Foreground content sits strictly in compact glass cards */}
         <div className="relative z-10 h-full w-full pointer-events-none">
           {children({
             activeBend,
