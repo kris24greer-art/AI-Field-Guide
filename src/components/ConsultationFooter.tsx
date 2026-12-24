@@ -48,7 +48,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
   const [videoFailed, setVideoFailed] = useState(false);
 
   const bookendVideoUrl = useBlobVideoUrl(
-    '/media/hero-lake-loop-video.mp4',
+    '/media/hero-lake-loop-video.mp4?v=5',
     !reducedMotion && shouldLoadVideo
   );
 
@@ -166,7 +166,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
       >
         {/* High-res calm twilight lake poster at 100% native clarity */}
         <img
-          src="/media/hero-lake-plain.jpeg"
+          src="/media/hero-lake-plain.jpeg?v=5"
           alt=""
           aria-hidden="true"
           loading="eager"
@@ -180,7 +180,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
           <video
             ref={videoRef}
             src={bookendVideoUrl}
-            poster="/media/hero-lake-plain.jpeg"
+            poster="/media/hero-lake-plain.jpeg?v=5"
             autoPlay
             loop
             muted
@@ -192,15 +192,15 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
           />
         )}
 
-        {/* Narrow subtle top & bottom obsidian feathers ONLY */}
+        {/* Soft top & bottom obsidian feathers ONLY — seamless melt from bottom lake & into footer */}
         <SectionSeam className="pointer-events-none absolute inset-x-0 top-0 z-[6]" />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 z-[5] h-24 bg-gradient-to-b from-[#0A0E12] to-transparent"
+          className="pointer-events-none absolute inset-x-0 top-0 z-[5] h-36 bg-gradient-to-b from-[#0A0E12] via-[#0A0E12]/55 to-transparent"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-24 bg-gradient-to-t from-[#0A0E12] to-transparent"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-36 bg-gradient-to-t from-[#0A0E12] via-[#0A0E12]/55 to-transparent"
         />
         <SectionSeam className="pointer-events-none absolute inset-x-0 bottom-0 z-[6]" />
 

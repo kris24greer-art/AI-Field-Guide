@@ -112,11 +112,11 @@ export const RealityCheckSection: React.FC = () => {
         id="reality-check-visual"
         frameFolder="/media/frames/lake-lines"
         frameCount={240}
-        posterSrc="/media/lake-lines-still.jpeg"
+        posterSrc="/media/frames/lake-lines/0001.webp?v=5"
         videoAlt="Pacific Northwest twilight mountain lake illuminating with twin copper and alpine-blue light currents"
         revealWindows={REALITY_BEAT_WINDOWS}
         trackHeightClass="h-[340vh] md:h-[420vh]"
-        enableSkyClouds
+        enableSkyClouds={false}
       >
         {({ activeBend, getCardPhase, jumpToBend, progressBarRef }) => {
           const beat0Phase = getCardPhase(0);

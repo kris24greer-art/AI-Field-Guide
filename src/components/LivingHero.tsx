@@ -4,7 +4,8 @@ import { useBlobVideoUrl } from '../utils/useBlobVideoUrl';
 import { springScrollToHash } from '../utils/magneticScroll';
 import { SectionSeam } from './SectionPhaseReveal';
 
-const HERO_VIDEO_SRC = '/media/hero-lake-loop-video.mp4';
+const HERO_VIDEO_SRC = '/media/hero-lake-loop-video.mp4?v=5';
+const HERO_POSTER_SRC = '/media/hero-lake-plain.jpeg?v=5';
 
 export const LivingHero: React.FC = () => {
   const sectionRef = useRef<HTMLElement | null>(null);
@@ -111,7 +112,7 @@ export const LivingHero: React.FC = () => {
       {/* Full-bleed untinted 4K looping twilight lake video playing from RAM at 100% native clarity */}
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
         <img
-          src="/media/hero-lake-plain.jpeg"
+          src={HERO_POSTER_SRC}
           alt="Pacific Northwest mountain lake at twilight beneath evergreen ridgelines"
           fetchPriority="high"
           decoding="async"
@@ -122,7 +123,7 @@ export const LivingHero: React.FC = () => {
           <video
             ref={videoRef}
             src={resolvedHeroUrl}
-            poster="/media/hero-lake-plain.jpeg"
+            poster={HERO_POSTER_SRC}
             autoPlay
             loop
             muted
@@ -196,10 +197,10 @@ export const LivingHero: React.FC = () => {
         <ArrowDown className="animate-scroll-cue h-4 w-4" aria-hidden="true" />
       </a>
 
-      {/* Narrow bottom obsidian edge feather ONLY — seamless transition into the first lake */}
+      {/* Soft bottom obsidian edge feather ONLY — seamless melt into the first lake */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-24 bg-gradient-to-t from-[#0A0E12] to-transparent"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-36 bg-gradient-to-t from-[#0A0E12] via-[#0A0E12]/55 to-transparent"
       />
       <SectionSeam className="pointer-events-none absolute inset-x-0 bottom-0 z-[6]" />
     </section>

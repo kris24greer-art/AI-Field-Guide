@@ -97,11 +97,11 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
       id="find-your-fit"
       frameFolder="/media/frames/lake-lines"
       frameCount={240}
-      posterSrc="/media/lake-lines-still.jpeg"
+      posterSrc="/media/frames/lake-lines/0001.webp?v=5"
       videoAlt="Pacific Northwest twilight mountain lake illuminating with twin copper and alpine-blue light currents"
       revealWindows={DIAGNOSTIC_STOP_WINDOWS}
       trackHeightClass="h-[600vh] md:h-[700vh]"
-      enableSkyClouds
+      enableSkyClouds={false}
     >
       {({ activeBend, getCardPhase, jumpToBend, progressBarRef }) => {
         const stopPhaseClass = (index: number) => {

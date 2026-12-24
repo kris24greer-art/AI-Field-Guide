@@ -29,13 +29,13 @@ export interface MagneticStop {
 export type ScrollDirection = -1 | 0 | 1;
 
 export interface SpringScrollOptions {
-  /** Spring stiffness (default 68 for silky, airy floating-bubble glide) */
+  /** Spring stiffness (default 56 for silky, longer glide) */
   stiffness?: number;
-  /** Spring damping (default 14.5 -> ζ ≈ 0.88 gentle bubble cushion <= 5px) */
+  /** Spring damping (default 14 -> ζ ≈ 0.94 whisper-soft bubble settle <= 4px) */
   damping?: number;
   /** Spring mass (default 1) */
   mass?: number;
-  /** Maximum cushiony overshoot in CSS pixels (default 5px) */
+  /** Maximum cushiony overshoot in CSS pixels (default 4px) */
   maxOvershootPx?: number;
   onComplete?: () => void;
   onCancel?: () => void;
@@ -65,14 +65,15 @@ export interface StickyTrackDescriptor {
   windows: readonly RevealWindow[];
 }
 
-export const DEFAULT_SPRING_STIFFNESS = 68;
-export const DEFAULT_SPRING_DAMPING = 14.5;
+export const DEFAULT_SPRING_STIFFNESS = 56;
+export const DEFAULT_SPRING_DAMPING = 14;
 export const DEFAULT_SPRING_MASS = 1;
-export const DEFAULT_MAX_OVERSHOOT_PX = 5;
+export const DEFAULT_MAX_OVERSHOOT_PX = 4;
 export const MAGNETIC_DEADZONE_PX = 8;
-export const MAGNETIC_IDLE_DELAY_MS = 260;
+export const MAGNETIC_IDLE_DELAY_MS = 300;
 export const MAGNETIC_CAPTURE_GAP_RATIO = 0.22;
 export const DIRECTIONAL_COMMIT_THRESHOLD_PX = 85;
+export const MAX_AUTO_SNAP_DISTANCE_PX = 220;
 
 const CANCEL_KEYS = new Set([
   'ArrowUp',
@@ -87,7 +88,7 @@ const CANCEL_KEYS = new Set([
 
 /**
  * Pure semi-implicit Euler spring step with sub-stepping for framerate independence.
- * Produces a silky, low-tension floating-bubble settle (<= 5px cushion) without jitter.
+ * Produces a silky, low-tension floating-bubble settle (<= 4px cushion) without jitter.
  */
 export function stepSpringScroll(
   current: number,
@@ -122,7 +123,7 @@ export function stepSpringScroll(
     vel += accel * subDt;
     pos += vel * subDt;
 
-    // Softly bound overshoot on long jumps so landing stays a gentle <= 5px bubble cushion
+    // Softly bound overshoot on long jumps so landing stays a gentle <= 4px bubble cushion
     if (dir !== 0 && maxOvershootPx > 0) {
       const overshoot = (pos - target) * dir;
       if (overshoot > maxOvershootPx) {
@@ -167,12 +168,12 @@ export function buildStickyTrackStops(
 }
 
 /**
- * Direction-aware "gentle bubble" stop resolver:
- * - NEVER pulls backward against `scrollDirection` once the user has scrolled >= 85px (`gestureDeltaPx`).
- * - On a committed downward/upward flick (>= 85px), softly glides forward to the next/previous stop
- *   in the user's travel direction (when within its forward travel zone).
- * - On tiny micro-drift (< 85px) or neutral settle, gently re-centers ONLY inside the stop's bubble
- *   (exact reveal window or tighter 22% adjacent-gap radius), leaving open-river/open-lake zones free.
+ * Direction-aware micro-bubble stop resolver:
+ * - Strictly caps automatic magnetic settling to `8px–220px` (`MAX_AUTO_SNAP_DISTANCE_PX = 220`).
+ *   Any stop further than `220px` away returns `null` so open water, canyons, and section transitions
+ *   always scroll freely without big automatic jumps.
+ * - NEVER pulls backward against a committed scroll direction (`>= 85px`).
+ * - Gently cushions the last `8px–220px` when the user pauses right next to a card's sweet spot.
  */
 export function findNearestMagneticStop(
   currentY: number,
@@ -204,9 +205,16 @@ export function findNearestMagneticStop(
     return null;
   }
 
-  const isInsideStopBubble = (idx: number, y: number): boolean => {
+  const isInsideMicroBubble = (idx: number, y: number): boolean => {
     const stop = sorted[idx];
-    // 1. Exact sticky reveal window capture bounds (no extra softMargin expansion)
+    const dist = Math.abs(stop.y - y);
+
+    // Hard cap: never perform long-distance automatic jumps (> 220px)
+    if (dist < MAGNETIC_DEADZONE_PX || dist > MAX_AUTO_SNAP_DISTANCE_PX) {
+      return false;
+    }
+
+    // 1. Inside exact sticky reveal window AND within 220px of card sweet spot
     if (
       typeof stop.captureMinY === 'number' &&
       typeof stop.captureMaxY === 'number' &&
@@ -216,7 +224,7 @@ export function findNearestMagneticStop(
       return true;
     }
 
-    // 2. Soft floating-bubble capture zone (22% of gap to adjacent stop on the side of y)
+    // 2. Soft floating-bubble capture zone (22% of gap to adjacent stop, capped at 220px)
     let adjacentGap = safeVh;
     if (y < stop.y && idx > 0) {
       adjacentGap = Math.max(1, stop.y - sorted[idx - 1].y);
@@ -230,18 +238,18 @@ export function findNearestMagneticStop(
 
     const maxCaptureRadius = Math.min(
       adjacentGap * MAGNETIC_CAPTURE_GAP_RATIO,
-      Math.max(safeVh * 0.42, 340)
+      MAX_AUTO_SNAP_DISTANCE_PX
     );
 
-    return Math.abs(stop.y - y) <= maxCaptureRadius;
+    return dist <= maxCaptureRadius;
   };
 
   const absGestureDelta = Math.abs(Number.isFinite(gestureDeltaPx) ? gestureDeltaPx : 0);
   const isCommittedDirectionalGesture =
     scrollDirection !== 0 && absGestureDelta >= DIRECTIONAL_COMMIT_THRESHOLD_PX;
 
-  // Committed directional gesture (>= 85px): NEVER yank backward against scrollDirection.
-  // Softly glide forward into the next/previous stop along the travel direction.
+  // Committed directional scroll (>= 85px): NEVER pull backward against scrollDirection.
+  // Only cushion forward into the next stop if the user paused within 8px..220px of its sweet spot.
   if (isCommittedDirectionalGesture) {
     let forwardIdx = -1;
     if (scrollDirection > 0) {
@@ -264,28 +272,15 @@ export function findNearestMagneticStop(
       return null;
     }
 
-    const forwardStop = sorted[forwardIdx];
-    const forwardDist = Math.abs(forwardStop.y - currentY);
-    if (forwardDist < MAGNETIC_DEADZONE_PX) {
-      return null;
-    }
-
-    if (isInsideStopBubble(forwardIdx, currentY)) {
-      return forwardStop;
-    }
-
-    // Travel zone ahead of currentY: one clean flick glides softly to the next stop
-    // while leaving huge open expanses completely free.
-    const maxForwardTravelZone = Math.max(safeVh * 1.65, 1480);
-    if (forwardDist <= maxForwardTravelZone) {
-      return forwardStop;
+    if (isInsideMicroBubble(forwardIdx, currentY)) {
+      return sorted[forwardIdx];
     }
 
     return null;
   }
 
-  // Micro-drift (< 85px) or neutral settle: re-center only inside the nearest stop's bubble
-  if (isInsideStopBubble(nearestIdx, currentY)) {
+  // Micro-drift (< 85px) or neutral pause: gently cushion only within 8px..220px of nearest stop
+  if (isInsideMicroBubble(nearestIdx, currentY)) {
     return nearest;
   }
 

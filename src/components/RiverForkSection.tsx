@@ -33,13 +33,16 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
 
     const observer = new IntersectionObserver(
       (entries) => {
-        const visible = entries.some((entry) => entry.isIntersecting);
-        isForkVisibleRef.current = visible;
-        if (visible) {
+        const anyIntersecting = entries.some((entry) => entry.isIntersecting);
+        const sufficientlyVisible = entries.some(
+          (entry) => entry.isIntersecting && entry.intersectionRatio >= 0.12
+        );
+        isForkVisibleRef.current = sufficientlyVisible;
+        if (anyIntersecting) {
           setForkInView(true);
         }
       },
-      { threshold: 0.12 }
+      { threshold: [0.01, 0.12] }
     );
 
     observer.observe(el);
@@ -103,15 +106,15 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
         02. Choose Your River — AI Team Training vs. Full AI Automation
       </h2>
 
-      {/* Subtle top and bottom obsidian edge feathers ONLY — zero scrim over river artwork */}
+      {/* Soft top and bottom obsidian edge feathers ONLY — zero scrim over river artwork */}
       <SectionSeam className="pointer-events-none absolute inset-x-0 top-0 z-25" />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 z-20 h-24 bg-gradient-to-b from-[#0A0E12] to-transparent"
+        className="pointer-events-none absolute inset-x-0 top-0 z-20 h-36 bg-gradient-to-b from-[#0A0E12] via-[#0A0E12]/55 to-transparent"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-24 bg-gradient-to-t from-[#0A0E12] to-transparent"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-36 bg-gradient-to-t from-[#0A0E12] via-[#0A0E12]/55 to-transparent"
       />
       <SectionSeam className="pointer-events-none absolute inset-x-0 bottom-0 z-25" />
 
@@ -167,12 +170,14 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
           className={`relative flex min-h-[92vh] min-w-0 flex-col justify-end overflow-hidden p-7 lg:p-10 transition-[flex] duration-700 ease-out ${redFlexClass}`}
         >
           <img
-            src="/media/river-red-still.jpeg"
+            src="/media/river-red-still.jpeg?v=5"
             alt="Oregon High Desert canyon river illuminated with a copper light stream"
-            loading="lazy"
+            loading="eager"
             decoding="async"
             referrerPolicy="no-referrer"
-            className="absolute inset-0 h-full w-full object-cover object-center opacity-100"
+            className={`absolute inset-0 h-full w-full object-cover object-center opacity-100 transition-transform duration-700 ease-out will-change-transform ${
+              hoveredSide === 'red' ? 'scale-[1.03]' : 'scale-100'
+            }`}
           />
 
           <div className={`glass-panel relative z-20 mt-auto max-w-md rounded-2xl p-6 shadow-[0_24px_64px_rgba(0,0,0,0.55)] will-change-transform ${forkCardMotionClass}`}>
@@ -226,12 +231,14 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
           className={`relative flex min-h-[92vh] min-w-0 flex-col justify-end overflow-hidden p-7 lg:p-10 transition-[flex] duration-700 ease-out ${blueFlexClass}`}
         >
           <img
-            src="/media/river-blue-still.jpeg"
+            src="/media/river-blue-still.jpeg?v=5"
             alt="Pacific Northwest evergreen forest river illuminated with an alpine-blue light stream"
-            loading="lazy"
+            loading="eager"
             decoding="async"
             referrerPolicy="no-referrer"
-            className="absolute inset-0 h-full w-full object-cover object-center opacity-100"
+            className={`absolute inset-0 h-full w-full object-cover object-center opacity-100 transition-transform duration-700 ease-out will-change-transform ${
+              hoveredSide === 'blue' ? 'scale-[1.03]' : 'scale-100'
+            }`}
           />
 
           <div className={`glass-panel relative z-20 mt-auto ml-auto max-w-md rounded-2xl p-6 shadow-[0_24px_64px_rgba(0,0,0,0.55)] will-change-transform ${forkCardMotionClass}`}>
@@ -280,18 +287,18 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
         <img
           src={
             selectedNextRiver === 'red'
-              ? '/media/river-red-still.jpeg'
-              : '/media/river-blue-still.jpeg'
+              ? '/media/river-red-still.jpeg?v=5'
+              : '/media/river-blue-still.jpeg?v=5'
           }
           alt={
             selectedNextRiver === 'red'
               ? 'Oregon High Desert canyon river illuminated with a copper light stream'
               : 'Pacific Northwest evergreen forest river illuminated with an alpine-blue light stream'
           }
-          loading="lazy"
+          loading="eager"
           decoding="async"
           referrerPolicy="no-referrer"
-          className="absolute inset-0 h-full w-full object-cover object-center opacity-100"
+          className="absolute inset-0 h-full w-full object-cover object-center opacity-100 transition-transform duration-700 ease-out"
         />
 
         {/* Segmented Toggle Over Full-Bleed Artwork */}

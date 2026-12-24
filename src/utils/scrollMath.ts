@@ -251,13 +251,13 @@ export interface CanvasSpringStep {
   settled: boolean;
 }
 
-export const CANVAS_SPRING_STIFFNESS = 52;
-export const CANVAS_SPRING_DAMPING = 14.8;
+export const CANVAS_SPRING_STIFFNESS = 42;
+export const CANVAS_SPRING_DAMPING = 13.2;
 
 /**
  * Silky low-tension velocity-spring integrator for sticky canvas frame scrubbing.
- * Tuned just above critical damping (stiffness=52, damping=14.8 -> ζ ≈ 1.03) so
- * frames glide with airy, liquid inertia and zero sudden acceleration or reverse-frame flicker.
+ * Tuned just above critical damping (stiffness=42, damping=13.2 -> ζ ≈ 1.02) so
+ * frames glide with liquid-smooth 60fps inertia and zero reverse-frame flicker.
  */
 export function stepCanvasSpringProgress(
   current: number,
@@ -317,5 +317,31 @@ export function computeCardPhaseFromZone(index: number, zone: number): CardPhase
   const activeZone = index * 2 + 1;
   if (zone === activeZone) return 'active';
   return zone > activeZone ? 'exited' : 'upcoming';
+}
+
+/**
+ * Computes subtle cinema boundary dissolve opacity ONLY at the very start (`0.00 -> 0.04`)
+ * and very end (`0.96 -> 1.00`) of a sticky track, locking at exact `1.0` everywhere
+ * between `0.04` and `0.96` so the center landscape stays 100% untinted.
+ */
+export function computeBoundaryDissolveOpacity(
+  progress: number,
+  edgeWidth = 0.04,
+  edgeFloor = 0.22
+): number {
+  const p = clamp(progress, 0, 1);
+  if (edgeWidth <= 0) return 1;
+
+  const smoothstep = (t: number) => t * t * (3 - 2 * t);
+
+  if (p < edgeWidth) {
+    const t = clamp(p / edgeWidth, 0, 1);
+    return edgeFloor + (1 - edgeFloor) * smoothstep(t);
+  }
+  if (p > 1 - edgeWidth) {
+    const t = clamp((1 - p) / edgeWidth, 0, 1);
+    return edgeFloor + (1 - edgeFloor) * smoothstep(t);
+  }
+  return 1;
 }
 

@@ -53,7 +53,7 @@ export default function App() {
               pathTitle="AI Team Training & Monthly Advisory"
               frameFolder="/media/frames/river-red"
               frameCount={240}
-              posterSrc="/media/river-red-still.jpeg"
+              posterSrc="/media/river-red-still.jpeg?v=5"
               videoAlt="Oregon High Desert canyon river with glowing copper light current moving upstream"
               accent="copper"
               bends={PATH_1_BENDS}
@@ -68,7 +68,7 @@ export default function App() {
               pathTitle="Full AI Automation & Custom Workflows"
               frameFolder="/media/frames/river-blue"
               frameCount={240}
-              posterSrc="/media/river-blue-still.jpeg"
+              posterSrc="/media/river-blue-still.jpeg?v=5"
               videoAlt="Pacific Northwest evergreen forest river with glowing alpine-blue light current moving upstream"
               accent="alpine"
               bends={PATH_2_BENDS}

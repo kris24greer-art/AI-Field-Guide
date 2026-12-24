@@ -7,6 +7,7 @@ import {
   CardPhase,
   computeActiveBend,
   computeBendCenterProgress,
+  computeBoundaryDissolveOpacity,
   computeCardPhaseFromZone,
   computeFrameIndex,
   computeObjectCoverRect,
@@ -181,6 +182,7 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
 }) => {
   const trackRef = useRef<HTMLDivElement | null>(null);
   const viewportRef = useRef<HTMLDivElement | null>(null);
+  const mediaLayerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const progressBarRef = useRef<HTMLDivElement | null>(null);
   const upperCloudRef = useRef<HTMLDivElement | null>(null);
@@ -348,6 +350,13 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
         progressBarRef.current.style.transform = `scaleX(${Math.max(0.01, visualProgress)})`;
       }
 
+      if (mediaLayerRef.current) {
+        const dissolveOpacity = reducedMotion
+          ? 1
+          : computeBoundaryDissolveOpacity(visualProgress);
+        mediaLayerRef.current.style.opacity = dissolveOpacity.toFixed(4);
+      }
+
       if (enableSkyClouds && !reducedMotion) {
         if (upperCloudRef.current) {
           upperCloudRef.current.style.transform = `translate3d(${(-visualProgress * 18).toFixed(3)}%, 0, 0)`;
@@ -460,26 +469,33 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
         ref={viewportRef}
         className="sticky top-0 h-screen w-full overflow-hidden bg-[#0A0E12]"
       >
-        {/* High-res poster fallback at 100% native clarity */}
-        <img
-          src={posterSrc}
-          alt={videoAlt}
-          loading="eager"
-          decoding="async"
-          referrerPolicy="no-referrer"
-          className="absolute inset-0 h-full w-full object-cover object-center opacity-100"
-        />
-
-        {/* Full-bleed WebP frame sequence canvas at 100% native clarity */}
-        {!reducedMotion && (
-          <canvas
-            ref={canvasRef}
-            aria-label={videoAlt}
-            role="img"
-            data-testid={id ? `scrub-canvas-${id}` : undefined}
-            className="absolute inset-0 h-full w-full opacity-100"
+        {/* Media wrapper: subtle boundary dissolve ONLY at progress 0.00-0.04 & 0.96-1.00; 100% untinted in between */}
+        <div
+          ref={mediaLayerRef}
+          data-testid={id ? `scrub-media-${id}` : undefined}
+          className="absolute inset-0 will-change-[opacity]"
+        >
+          {/* High-res poster fallback at 100% native clarity */}
+          <img
+            src={posterSrc}
+            alt={videoAlt}
+            loading="eager"
+            decoding="async"
+            referrerPolicy="no-referrer"
+            className="absolute inset-0 h-full w-full object-cover object-center opacity-100"
           />
-        )}
+
+          {/* Full-bleed WebP frame sequence canvas at 100% native clarity */}
+          {!reducedMotion && (
+            <canvas
+              ref={canvasRef}
+              aria-label={videoAlt}
+              role="img"
+              data-testid={id ? `scrub-canvas-${id}` : undefined}
+              className="absolute inset-0 h-full w-full opacity-100"
+            />
+          )}
+        </div>
 
         {/* Scroll-linked upper-sky twilight clouds — strictly confined to top 48% and masked to 0% before ridgeline */}
         {enableSkyClouds && (
@@ -508,15 +524,15 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
           </div>
         )}
 
-        {/* Narrow feathered obsidian top/bottom edge blends + subtle hairline seams — center stays 100% untinted */}
+        {/* Soft feathered obsidian top/bottom edge blends + subtle hairline seams — center stays 100% untinted */}
         <SectionSeam className="pointer-events-none absolute inset-x-0 top-0 z-[6]" />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 z-[5] h-24 bg-gradient-to-b from-[#0A0E12] to-transparent"
+          className="pointer-events-none absolute inset-x-0 top-0 z-[5] h-36 bg-gradient-to-b from-[#0A0E12] via-[#0A0E12]/55 to-transparent"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-24 bg-gradient-to-t from-[#0A0E12] to-transparent"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-36 bg-gradient-to-t from-[#0A0E12] via-[#0A0E12]/55 to-transparent"
         />
         <SectionSeam className="pointer-events-none absolute inset-x-0 bottom-0 z-[6]" />
 

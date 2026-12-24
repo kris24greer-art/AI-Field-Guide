@@ -9,49 +9,26 @@ import {
   findNearestMagneticStop,
   MAGNETIC_CAPTURE_GAP_RATIO,
   MAGNETIC_IDLE_DELAY_MS,
+  MAX_AUTO_SNAP_DISTANCE_PX,
   MagneticStop,
   shouldSuppressMagneticSnap,
   stepSpringScroll,
 } from './magneticScroll';
 import { DIAGNOSTIC_STOP_WINDOWS, RIVER_BEND_WINDOWS } from './scrollMath';
 
-test('gentle bubble constants match relaxed low-tension physics', () => {
-  assert.equal(MAGNETIC_IDLE_DELAY_MS, 260);
-  assert.equal(DEFAULT_SPRING_STIFFNESS, 68);
-  assert.equal(DEFAULT_SPRING_DAMPING, 14.5);
-  assert.equal(DEFAULT_MAX_OVERSHOOT_PX, 5);
+test('micro-bubble constants enforce 220px max auto-snap, 300ms idle, and silky 56/14/4px spring', () => {
+  assert.equal(MAX_AUTO_SNAP_DISTANCE_PX, 220);
+  assert.equal(MAGNETIC_IDLE_DELAY_MS, 300);
+  assert.equal(DEFAULT_SPRING_STIFFNESS, 56);
+  assert.equal(DEFAULT_SPRING_DAMPING, 14);
+  assert.equal(DEFAULT_MAX_OVERSHOOT_PX, 4);
   assert.equal(MAGNETIC_CAPTURE_GAP_RATIO, 0.22);
   assert.equal(DIRECTIONAL_COMMIT_THRESHOLD_PX, 85);
 });
 
-test('stepSpringScroll glides smoothly with airy <= 5px bubble cushion and settles cleanly', () => {
+test('stepSpringScroll glides smoothly with subtle <= 4px bubble cushion and settles cleanly', () => {
   const startY = 0;
   const targetY = 600;
-  let pos = startY;
-  let vel = 0;
-  let maxPos = startY;
-  let settled = false;
-
-  for (let frame = 0; frame < 300; frame++) {
-    const next = stepSpringScroll(pos, targetY, vel, 1 / 60, { direction: 1 });
-    pos = next.position;
-    vel = next.velocity;
-    if (pos > maxPos) maxPos = pos;
-    if (next.settled) {
-      settled = true;
-      break;
-    }
-  }
-
-  assert.equal(settled, true, 'spring should settle cleanly within 5 seconds');
-  assert.equal(pos, targetY, 'final position should lock onto exact target');
-  const overshoot = maxPos - targetY;
-  assert.ok(overshoot > 0.5 && overshoot <= 5.01, `expected gentle <= 5px bubble overshoot, got ${overshoot.toFixed(2)}px`);
-});
-
-test('stepSpringScroll bounds overshoot <= 5px on long navbar leaps', () => {
-  const startY = 0;
-  const targetY = 6000;
   let pos = startY;
   let vel = 0;
   let maxPos = startY;
@@ -68,9 +45,34 @@ test('stepSpringScroll bounds overshoot <= 5px on long navbar leaps', () => {
     }
   }
 
+  assert.equal(settled, true, 'spring should settle cleanly within 6 seconds');
+  assert.equal(pos, targetY, 'final position should lock onto exact target');
+  const overshoot = maxPos - targetY;
+  assert.ok(overshoot >= 0 && overshoot <= 4.01, `expected gentle <= 4px cushion, got ${overshoot.toFixed(2)}px`);
+});
+
+test('stepSpringScroll bounds overshoot <= 4px on long navbar leaps', () => {
+  const startY = 0;
+  const targetY = 6000;
+  let pos = startY;
+  let vel = 0;
+  let maxPos = startY;
+  let settled = false;
+
+  for (let frame = 0; frame < 420; frame++) {
+    const next = stepSpringScroll(pos, targetY, vel, 1 / 60, { direction: 1 });
+    pos = next.position;
+    vel = next.velocity;
+    if (pos > maxPos) maxPos = pos;
+    if (next.settled) {
+      settled = true;
+      break;
+    }
+  }
+
   assert.equal(settled, true);
   assert.equal(pos, targetY);
-  assert.ok(maxPos - targetY <= 5.01, `overshoot should be bounded <= 5px, got ${maxPos - targetY}`);
+  assert.ok(maxPos - targetY <= 4.01, `overshoot should be bounded <= 4px, got ${maxPos - targetY}`);
 });
 
 test('buildStickyTrackStops maps exact reveal window bounds without extra softMargin expansion', () => {
@@ -113,71 +115,63 @@ test('buildStickyTrackStops maps exact reveal window bounds without extra softMa
   assert.equal(diagStops.length, 5);
 });
 
-test('findNearestMagneticStop uses tighter 22% capture zone, ignores deadzone (<8px) and open mid-gap zones', () => {
+test('findNearestMagneticStop caps automatic settle at 220px (zero big jumps) and respects deadzone', () => {
   const stops: MagneticStop[] = [
     { id: 'hero', kind: 'hero', y: 0 },
     { id: 'fork', kind: 'fork', y: 1200 },
-    { id: 'bend-0', kind: 'river-bend', y: 2400, captureMinY: 2220, captureMaxY: 2580 },
-    { id: 'bend-1', kind: 'river-bend', y: 3600, captureMinY: 3420, captureMaxY: 3780 },
+    { id: 'bend-0', kind: 'river-bend', y: 2400, captureMinY: 2050, captureMaxY: 2750 },
+    { id: 'bend-1', kind: 'river-bend', y: 3600, captureMinY: 3250, captureMaxY: 3950 },
   ];
 
   // Dead-center (<8px): should NOT nudge
   assert.equal(findNearestMagneticStop(1204, stops, 900), null);
   assert.equal(findNearestMagneticStop(2395, stops, 900), null);
 
-  // Within tighter 22% capture zone of fork (gap=1200 -> 22% = 264px)
-  assert.equal(findNearestMagneticStop(1420, stops, 900)?.id, 'fork');
-  // Outside tighter 22% capture zone (320px > 264px): stays completely free
-  assert.equal(findNearestMagneticStop(1520, stops, 900), null);
+  // Within gentle 8px..220px bubble of fork (gap=1200 -> 22% = 264px, capped at 220px)
+  assert.equal(findNearestMagneticStop(1410, stops, 900)?.id, 'fork');
+  // Further than 220px away (230px > 220px): MUST return null (no big jump)
+  assert.equal(findNearestMagneticStop(1430, stops, 900), null);
 
-  // Inside exact sticky reveal window of bend-0
+  // Inside sticky reveal window of bend-0 AND <= 220px from center (140px away): settles softly
   assert.equal(findNearestMagneticStop(2260, stops, 900)?.id, 'bend-0');
+  // Inside sticky reveal window of bend-0 BUT > 220px from center (260px away): MUST return null
+  assert.equal(findNearestMagneticStop(2140, stops, 900), null);
 
-  // Open-river travel gap halfway between bend-0 (2400) and bend-1 (3600) -> 3000px stays free
+  // Open-river travel gap halfway between bend-0 (2400) and bend-1 (3600) -> 3000px stays completely free
   assert.equal(findNearestMagneticStop(3000, stops, 900), null);
 });
 
-test('findNearestMagneticStop NEVER pulls backward on >= 85px directional flicks and glides forward/backward cleanly', () => {
+test('findNearestMagneticStop never catapults across bends or pulls backward on >= 85px scrolls', () => {
   const stops: MagneticStop[] = [
     { id: 'hero', kind: 'hero', y: 0 },
     { id: 'fork', kind: 'fork', y: 1200 },
-    { id: 'bend-0', kind: 'river-bend', y: 2400, captureMinY: 2220, captureMaxY: 2580 },
-    { id: 'bend-1', kind: 'river-bend', y: 3600, captureMinY: 3420, captureMaxY: 3780 },
+    { id: 'bend-0', kind: 'river-bend', y: 2400, captureMinY: 2050, captureMaxY: 2750 },
+    { id: 'bend-1', kind: 'river-bend', y: 3600, captureMinY: 3250, captureMaxY: 3950 },
   ];
 
-  // 1. Downward flick >= 85px away from bend-0 (2400 -> 2510, still inside bend-0 window!):
-  //    MUST NEVER yank backward to bend-0; instead softly glides forward to bend-1.
-  const downFlick = findNearestMagneticStop(2510, stops, 900, 1, 110);
-  assert.equal(downFlick?.id, 'bend-1');
-  assert.ok((downFlick?.y ?? 0) > 2510, 'downward flick must never pull backward');
+  // 1. Committed downward scroll >= 85px away from bend-0 (2400 -> 2520):
+  //    bend-1 is 1080px away (> 220px), and bend-0 is behind -> MUST return null (no backward yank, no 1080px jump!)
+  assert.equal(findNearestMagneticStop(2520, stops, 900, 1, 120), null);
 
-  // 2. Exact 85px threshold downward from fork (1200 -> 1285): glides forward to bend-0, never back to fork.
-  const exactThresholdDown = findNearestMagneticStop(1285, stops, 900, 1, 85);
-  assert.equal(exactThresholdDown?.id, 'bend-0');
+  // 2. Committed downward scroll pausing right next to bend-1's sweet spot (3440 -> 160px ahead <= 220px):
+  //    Softly cushions forward into bend-1!
+  assert.equal(findNearestMagneticStop(3440, stops, 900, 1, 300)?.id, 'bend-1');
 
-  // 3. Upward flick >= 85px away from bend-1 (3600 -> 3480, still inside bend-1 window!):
-  //    MUST NEVER pull downward back to bend-1; instead glides upward to bend-0.
-  const upFlick = findNearestMagneticStop(3480, stops, 900, -1, -120);
-  assert.equal(upFlick?.id, 'bend-0');
-  assert.ok((upFlick?.y ?? Infinity) < 3480, 'upward flick must never pull downward');
+  // 3. Committed downward scroll paused 250px before bend-1 (3350 -> 250px > 220px): returns null (no big jump)
+  assert.equal(findNearestMagneticStop(3350, stops, 900, 1, 300), null);
 
-  // 4. Tiny micro-drift (< 85px) inside bend-0 bubble (2400 -> 2448, delta = +48px):
-  //    Gently re-centers back onto bend-0.
-  const microDriftDown = findNearestMagneticStop(2448, stops, 900, 1, 48);
-  assert.equal(microDriftDown?.id, 'bend-0');
+  // 4. Committed upward scroll >= 85px away from bend-1 (3600 -> 3460):
+  //    bend-0 is 1060px above (> 220px), and bend-1 is below -> MUST return null (never pulls downward, never catapults!)
+  assert.equal(findNearestMagneticStop(3460, stops, 900, -1, -140), null);
 
-  const microDriftUp = findNearestMagneticStop(3555, stops, 900, -1, -45);
-  assert.equal(microDriftUp?.id, 'bend-1');
+  // 5. Committed upward scroll pausing right next to bend-0's sweet spot (2550 -> 150px above <= 220px):
+  //    Softly cushions upward into bend-0!
+  assert.equal(findNearestMagneticStop(2550, stops, 900, -1, -300)?.id, 'bend-0');
 
-  // 5. Scrolling down past the last stop (>= 85px): no stop ahead -> returns null (never pulls back).
-  assert.equal(findNearestMagneticStop(3720, stops, 900, 1, 120), null);
-
-  // 6. Scrolling up past the first stop (>= 85px) or huge open gap (> forward travel zone): returns null.
-  const wideStops: MagneticStop[] = [
-    { id: 'top', kind: 'hero', y: 0 },
-    { id: 'far', kind: 'fork', y: 4000 },
-  ];
-  assert.equal(findNearestMagneticStop(220, wideStops, 900, 1, 220), null);
+  // 6. Tiny micro-drift (< 85px) inside bend-0's micro-bubble (2400 -> 2448, delta = +48px):
+  //    Gently re-centers onto bend-0.
+  assert.equal(findNearestMagneticStop(2448, stops, 900, 1, 48)?.id, 'bend-0');
+  assert.equal(findNearestMagneticStop(3555, stops, 900, -1, -45)?.id, 'bend-1');
 });
 
 test('shouldSuppressMagneticSnap enforces all safety guards', () => {

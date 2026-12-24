@@ -11,6 +11,7 @@ import {
   computeObjectCoverRect,
   computeActiveBend,
   computeBendCenterProgress,
+  computeBoundaryDissolveOpacity,
   stepCanvasSpringProgress,
   computeSectionZone,
   computeCardPhaseFromZone,
@@ -204,4 +205,15 @@ test('computeSectionZone and computeCardPhaseFromZone track upcoming, active, an
   assert.equal(computeCardPhaseFromZone(0, onBend2), 'exited');
   assert.equal(computeCardPhaseFromZone(1, onBend2), 'active');
   assert.equal(computeCardPhaseFromZone(2, onBend2), 'upcoming');
+});
+
+test('computeBoundaryDissolveOpacity eases only in [0..0.04] and [0.96..1] and stays exact 1.0 in between', () => {
+  assert.ok(computeBoundaryDissolveOpacity(0) < 0.3);
+  assert.ok(computeBoundaryDissolveOpacity(0.02) > computeBoundaryDissolveOpacity(0));
+  assert.ok(computeBoundaryDissolveOpacity(0.02) < 1);
+  assert.equal(computeBoundaryDissolveOpacity(0.04), 1);
+  assert.equal(computeBoundaryDissolveOpacity(0.5), 1);
+  assert.equal(computeBoundaryDissolveOpacity(0.96), 1);
+  assert.ok(computeBoundaryDissolveOpacity(0.98) < 1);
+  assert.ok(computeBoundaryDissolveOpacity(1) < 0.3);
 });
