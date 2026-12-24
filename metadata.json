@@ -1,0 +1,6 @@
+{
+  "name": "KCG Consulting · AI Field Guide",
+  "description": "A plain-English field guide to practical AI for Southern Oregon small businesses — team training, modern websites, and Operations Autopilot without the hype.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

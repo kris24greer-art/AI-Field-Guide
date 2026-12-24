@@ -1,0 +1,127 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --color-obsidian: #0A0E12;
+  --color-obsidian-elevated: #11171D;
+  --color-ink-primary: #F4F6F8;
+  --color-ink-muted: #A3B1BD;
+  --color-copper: #E0633C;
+  --color-copper-light: #F2845C;
+  --color-alpine: #3AA7D6;
+  --color-alpine-light: #64C8F0;
+}
+
+@layer base {
+  html {
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background-color: #0A0E12;
+    color: #F4F6F8;
+    scroll-behavior: smooth;
+    color-scheme: dark;
+  }
+
+  body {
+    overflow-x: clip;
+    background-color: #0A0E12;
+    color: #F4F6F8;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+}
+
+.glass-panel {
+  background: rgba(12, 17, 22, 0.74);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.glass-panel-subtle {
+  background: rgba(12, 17, 22, 0.58);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+@keyframes mistDrift {
+  0% {
+    transform: translate3d(-3%, 0, 0) scale(1.04);
+    opacity: 0.28;
+  }
+  50% {
+    transform: translate3d(3%, -1.5%, 0) scale(1.08);
+    opacity: 0.44;
+  }
+  100% {
+    transform: translate3d(-3%, 0, 0) scale(1.04);
+    opacity: 0.28;
+  }
+}
+
+@keyframes waterShimmer {
+  0% {
+    opacity: 0.12;
+    transform: translate3d(-1.5%, 0, 0);
+  }
+  50% {
+    opacity: 0.26;
+    transform: translate3d(1.5%, 0, 0);
+  }
+  100% {
+    opacity: 0.12;
+    transform: translate3d(-1.5%, 0, 0);
+  }
+}
+
+@keyframes scrollCuePulse {
+  0%, 100% {
+    transform: translateY(0);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translateY(5px);
+    opacity: 1;
+  }
+}
+
+@keyframes bendCardEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-mist-drift {
+  animation: mistDrift 22s ease-in-out infinite;
+}
+
+.animate-water-shimmer {
+  animation: waterShimmer 14s ease-in-out infinite;
+}
+
+.animate-scroll-cue {
+  animation: scrollCuePulse 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.animate-bend-enter {
+  animation: bendCardEnter 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-mist-drift,
+  .animate-water-shimmer,
+  .animate-scroll-cue,
+  .animate-bend-enter {
+    animation: none !important;
+  }
+}
