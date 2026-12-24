@@ -1,15 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  computeActiveStepIndex,
+  computeActiveBend,
+  computeBendCenterProgress,
   computeSafeVideoTime,
   computeScrollProgress,
-  computeStepTargetProgress,
   lerp,
+  RevealWindow,
+  RIVER_BEND_WINDOWS,
 } from '../utils/scrollMath';
 
 export interface ScrollScrubRenderProps {
-  activeStep: number;
-  jumpToStep: (stepIndex: number) => void;
+  activeBend: number | null;
+  jumpToBend: (bendIndex: number) => void;
   reducedMotion: boolean;
   videoFailed: boolean;
   progressBarRef: React.RefObject<HTMLDivElement | null>;
@@ -20,40 +22,37 @@ interface ScrollScrubVideoSectionProps {
   videoSrc: string;
   posterSrc: string;
   videoAlt: string;
-  stepCount: number;
+  revealWindows?: readonly RevealWindow[];
   trackHeightClass?: string;
-  scrimClassName?: string;
   children: (props: ScrollScrubRenderProps) => React.ReactNode;
 }
 
 /**
  * Reusable full-bleed sticky scroll-scrubbed video engine.
- * - Binds normalized track scroll progress [0..1] to video.currentTime using damped lerp inside rAF.
- * - Guards seeking until loadedmetadata fires and clamps safely to [0, duration - 0.05].
- * - Respects prefers-reduced-motion: reduce and falls back cleanly to poster still if video scrubbing fails.
- * - Avoids 60Hz React re-renders: updates progress bar via direct DOM ref transform and only triggers React state
- *   when the discrete activeStep index changes.
+ * - Renders video and still fallback at 100% native clarity (ZERO dark scrims, overlays, or scale-up).
+ * - Binds normalized track scroll progress [0..1] to video.currentTime using frame-rate-independent
+ *   damped linear interpolation inside rAF, guarded by loadedmetadata and clamped to [0, duration - 0.05].
+ * - Computes alternating pure-river travel gaps (activeBend === null) and reveal windows.
+ * - Drives continuous hairline progress via direct DOM ref transform (scaleX) to avoid 60Hz React re-renders.
  */
 export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = ({
   id,
   videoSrc,
   posterSrc,
   videoAlt,
-  stepCount,
-  trackHeightClass = 'h-[340vh] md:h-[420vh]',
-  scrimClassName = 'bg-gradient-to-b from-[#0A0E12]/70 via-[#0A0E12]/40 to-[#0A0E12]/80',
+  revealWindows = RIVER_BEND_WINDOWS,
+  trackHeightClass = 'h-[520vh] md:h-[640vh]',
   children,
 }) => {
   const trackRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const progressBarRef = useRef<HTMLDivElement | null>(null);
-  const stillBackdropRef = useRef<HTMLImageElement | null>(null);
 
-  const [activeStep, setActiveStep] = useState(0);
+  const [activeBend, setActiveBend] = useState<number | null>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
 
-  const activeStepRef = useRef(0);
+  const activeBendRef = useRef<number | null>(null);
   const targetProgressRef = useRef(0);
   const currentProgressRef = useRef(0);
   const videoReadyRef = useRef(false);
@@ -107,18 +106,10 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
     let lastTimestamp = performance.now();
 
     const updateVisuals = (visualProgress: number) => {
-      // Update sleek progress bar transform directly (compositor-only, zero React re-renders)
       if (progressBarRef.current) {
-        progressBarRef.current.style.transform = `scaleY(${Math.max(0.04, visualProgress)})`;
+        progressBarRef.current.style.transform = `scaleX(${Math.max(0.01, visualProgress)})`;
       }
 
-      // Subtle depth scale for reduced-motion or fallback still image
-      if ((reducedMotion || videoFailed) && stillBackdropRef.current) {
-        const scale = reducedMotion ? 1 : 1.0 + visualProgress * 0.04;
-        stillBackdropRef.current.style.transform = `scale(${scale.toFixed(4)})`;
-      }
-
-      // Scrub video safely when metadata is ready, motion is permitted, and decoder isn't mid-seek
       const video = videoRef.current;
       if (
         !reducedMotion &&
@@ -129,7 +120,7 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
         !video.seeking
       ) {
         const nextTime = computeSafeVideoTime(visualProgress, video.duration);
-        if (Math.abs(video.currentTime - nextTime) > 0.025) {
+        if (Math.abs(video.currentTime - nextTime) > 0.02) {
           try {
             video.currentTime = nextTime;
           } catch {
@@ -154,7 +145,6 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
         return;
       }
 
-      // Frame-rate-independent exponential damping (consistent across 120Hz, 60Hz, and lower FPS)
       const smoothFactor = 1 - Math.exp(-10 * dt);
       const next = lerp(current, target, smoothFactor);
       currentProgressRef.current = next;
@@ -169,11 +159,10 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
       const progress = computeScrollProgress(rect.top, track.offsetHeight, window.innerHeight);
       targetProgressRef.current = progress;
 
-      // Update active bend card immediately from true scroll progress so UI never lags video decode
-      const nextStep = computeActiveStepIndex(progress, stepCount);
-      if (nextStep !== activeStepRef.current) {
-        activeStepRef.current = nextStep;
-        setActiveStep(nextStep);
+      const nextBend = computeActiveBend(progress, revealWindows);
+      if (nextBend !== activeBendRef.current) {
+        activeBendRef.current = nextBend;
+        setActiveBend(nextBend);
       }
 
       if (rafIdRef.current === null) {
@@ -194,14 +183,14 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
         rafIdRef.current = null;
       }
     };
-  }, [stepCount, reducedMotion, videoFailed]);
+  }, [revealWindows, reducedMotion, videoFailed]);
 
-  const jumpToStep = (stepIndex: number) => {
+  const jumpToBend = (bendIndex: number) => {
     const track = trackRef.current;
     if (!track) return;
     const trackTop = track.getBoundingClientRect().top + window.scrollY;
     const scrollable = Math.max(1, track.offsetHeight - window.innerHeight);
-    const targetProgress = computeStepTargetProgress(stepIndex, stepCount);
+    const targetProgress = computeBendCenterProgress(bendIndex, revealWindows);
     const destinationY = trackTop + targetProgress * scrollable;
     window.scrollTo({
       top: destinationY,
@@ -215,16 +204,15 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
       ref={trackRef}
       className={`relative w-full ${trackHeightClass}`}
       data-testid={id ? `scrub-section-${id}` : undefined}
-      data-active-step={activeStep}
+      data-active-step={activeBend === null ? 'none' : String(activeBend)}
     >
       <div className="sticky top-0 h-screen w-full overflow-hidden bg-[#0A0E12]">
-        {/* Always keep high-res poster underneath so zero black flashes occur during video decode */}
+        {/* High-res poster fallback at 100% native clarity */}
         <img
-          ref={stillBackdropRef}
           src={posterSrc}
           alt={videoAlt}
           referrerPolicy="no-referrer"
-          className="absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-500 will-change-transform"
+          className="absolute inset-0 h-full w-full object-cover object-center opacity-100"
         />
 
         {!reducedMotion && !videoFailed && (
@@ -236,18 +224,15 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
             playsInline
             preload="auto"
             aria-label={videoAlt}
-            className="absolute inset-0 h-full w-full object-cover object-center"
+            className="absolute inset-0 h-full w-full object-cover object-center opacity-100"
           />
         )}
 
-        {/* Measured contrast scrim for WCAG AA legibility over every video frame */}
-        <div className={`pointer-events-none absolute inset-0 ${scrimClassName}`} aria-hidden="true" />
-
-        {/* Foreground content layer */}
-        <div className="relative z-10 h-full w-full">
+        {/* Zero tinting, zero dark scrims — foreground content sits strictly in compact glass cards */}
+        <div className="relative z-10 h-full w-full pointer-events-none">
           {children({
-            activeStep,
-            jumpToStep,
+            activeBend,
+            jumpToBend,
             reducedMotion,
             videoFailed,
             progressBarRef,

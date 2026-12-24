@@ -2,10 +2,31 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   evaluateDiagnostic,
+  computePath1BendPricing,
   isValidEmailOrPhone,
   validateConsultationForm,
   buildConsultationMailto,
 } from './diagnostic';
+
+test('computePath1BendPricing applies -$250 launch and $149/mo small team bundle perk', () => {
+  const stdSmall = computePath1BendPricing('1-5', false);
+  assert.equal(stdSmall.sprintPrice, '$750');
+  assert.equal(stdSmall.monthlyPrice, '$199/mo');
+  assert.equal(stdSmall.savingsBadge, null);
+
+  const bundleSmall = computePath1BendPricing('1-5', true);
+  assert.equal(bundleSmall.sprintPrice, '$500');
+  assert.equal(bundleSmall.monthlyPrice, '$149/mo');
+  assert.ok(bundleSmall.savingsBadge?.includes('$250 off'));
+
+  const bundleGrowing = computePath1BendPricing('6-15', true);
+  assert.equal(bundleGrowing.sprintPrice, '$1,245');
+  assert.equal(bundleGrowing.monthlyPrice, '$349/mo');
+
+  const bundleLarge = computePath1BendPricing('16+', true);
+  assert.equal(bundleLarge.sprintPrice, 'From $2,245');
+  assert.equal(bundleLarge.monthlyPrice, 'From $595/mo');
+});
 
 test('diagnostic recommends Path 1 Small Team when admin is bottleneck and website is good', () => {
   const rec = evaluateDiagnostic({

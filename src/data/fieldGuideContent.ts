@@ -18,6 +18,13 @@ export interface RiverBend {
     detail: string;
     highlight?: boolean;
   }>;
+  path2Rate?: {
+    tierLabel: string;
+    standardSetup: string;
+    foundingSetup: string;
+    monthly: string;
+    savingsNote: string;
+  };
   calloutNote?: string;
 }
 
@@ -161,17 +168,13 @@ export const PATH_2_BENDS: RiverBend[] = [
       'Fast mobile load speeds, clear tap-to-call actions, and trustworthy local proof.',
       'Managed hosting, updates, and reliable local support handled for you.',
     ],
-    pricingRows: [
-      {
-        tier: 'Standard Setup',
-        detail: '$1,295 setup + $149/mo',
-      },
-      {
-        tier: 'Founding Local Partner Rate',
-        detail: '$495 setup + $149/mo',
-        highlight: true,
-      },
-    ],
+    path2Rate: {
+      tierLabel: 'Tier 1: Essential Website',
+      standardSetup: '$1,295 setup',
+      foundingSetup: '$495 setup',
+      monthly: '$149/mo',
+      savingsNote: 'Save $800 on setup with 1 of 5 Founding Local Partner spots.',
+    },
   },
   {
     number: '02',
@@ -184,17 +187,13 @@ export const PATH_2_BENDS: RiverBend[] = [
       'Gathers job details and timing automatically while you are with a client or on a job site.',
       'Stops warm local leads from moving on to the next listing on Google.',
     ],
-    pricingRows: [
-      {
-        tier: 'Standard Setup',
-        detail: '$1,995 setup + $349/mo',
-      },
-      {
-        tier: 'Founding Local Partner Rate',
-        detail: '$995 setup + $349/mo',
-        highlight: true,
-      },
-    ],
+    path2Rate: {
+      tierLabel: 'Tier 2: Growth + Instant Lead Reply',
+      standardSetup: '$1,995 setup',
+      foundingSetup: '$995 setup',
+      monthly: '$349/mo',
+      savingsNote: 'Save $1,000 on setup with 1 of 5 Founding Local Partner spots.',
+    },
   },
   {
     number: '03',
@@ -207,13 +206,13 @@ export const PATH_2_BENDS: RiverBend[] = [
       'Automated appointment reminders that cut down on no-shows and last-minute reschedules.',
       'Polite post-job Google review requests and clear job-stage tracking from quote to completion.',
     ],
-    pricingRows: [
-      {
-        tier: 'Operations Autopilot Add-On',
-        detail: '$500 setup + $149/mo',
-        highlight: true,
-      },
-    ],
+    path2Rate: {
+      tierLabel: 'Operations Autopilot Add-On',
+      standardSetup: '$500 setup',
+      foundingSetup: '$500 setup',
+      monthly: '$149/mo',
+      savingsNote: 'Flat add-on rate for any Tier 1, 2, or 3 website partner (or paired with Founding setup).',
+    },
   },
   {
     number: '04',
@@ -226,17 +225,13 @@ export const PATH_2_BENDS: RiverBend[] = [
       'End-to-end automated follow-up sequences and Operations Autopilot configured to your workflow.',
       'Qualifies automatically for Path 1 Bundle Perks ($250 off Launch Sprint + $149/mo Small Team Advisory).',
     ],
-    pricingRows: [
-      {
-        tier: 'Standard Setup',
-        detail: 'From $3,995 setup + from $895/mo',
-      },
-      {
-        tier: 'Founding Local Partner Rate',
-        detail: 'From $2,995 setup + from $895/mo',
-        highlight: true,
-      },
-    ],
+    path2Rate: {
+      tierLabel: 'Tier 3: Full Local Authority',
+      standardSetup: 'From $3,995 setup',
+      foundingSetup: 'From $2,995 setup',
+      monthly: 'From $895/mo',
+      savingsNote: 'Save $1,000 on setup · Shared pool of 5 Founding Local Partner spots in Southern Oregon.',
+    },
     calloutNote:
       'Shared pool of 5 Founding Local Partner spots available for Southern Oregon businesses across Tiers 1, 2, and 3.',
   },

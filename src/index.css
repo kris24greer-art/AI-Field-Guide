@@ -33,53 +33,27 @@
 }
 
 .glass-panel {
-  background: rgba(12, 17, 22, 0.74);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(10, 14, 18, 0.72);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
 }
 
-.glass-panel-subtle {
-  background: rgba(12, 17, 22, 0.58);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+.glass-panel-compact {
+  background: rgba(10, 14, 18, 0.72);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
 }
 
-@keyframes mistDrift {
-  0% {
-    transform: translate3d(-3%, 0, 0) scale(1.04);
-    opacity: 0.28;
-  }
-  50% {
-    transform: translate3d(3%, -1.5%, 0) scale(1.08);
-    opacity: 0.44;
-  }
-  100% {
-    transform: translate3d(-3%, 0, 0) scale(1.04);
-    opacity: 0.28;
-  }
-}
-
-@keyframes waterShimmer {
-  0% {
-    opacity: 0.12;
-    transform: translate3d(-1.5%, 0, 0);
-  }
-  50% {
-    opacity: 0.26;
-    transform: translate3d(1.5%, 0, 0);
-  }
-  100% {
-    opacity: 0.12;
-    transform: translate3d(-1.5%, 0, 0);
-  }
+.hero-text-shadow {
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.72), 0 1px 4px rgba(0, 0, 0, 0.85);
 }
 
 @keyframes scrollCuePulse {
   0%, 100% {
     transform: translateY(0);
-    opacity: 0.55;
+    opacity: 0.65;
   }
   50% {
     transform: translateY(5px);
@@ -87,41 +61,15 @@
   }
 }
 
-@keyframes bendCardEnter {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 10px, 0);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-.animate-mist-drift {
-  animation: mistDrift 22s ease-in-out infinite;
-}
-
-.animate-water-shimmer {
-  animation: waterShimmer 14s ease-in-out infinite;
-}
-
 .animate-scroll-cue {
   animation: scrollCuePulse 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
-}
-
-.animate-bend-enter {
-  animation: bendCardEnter 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .animate-mist-drift,
-  .animate-water-shimmer,
-  .animate-scroll-cue,
-  .animate-bend-enter {
+  .animate-scroll-cue {
     animation: none !important;
   }
 }

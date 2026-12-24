@@ -214,6 +214,55 @@ export function evaluateDiagnostic(input: DiagnosticInput): DiagnosticRecommenda
   };
 }
 
+export interface Path1PricingView {
+  teamLabel: string;
+  sprintPrice: string;
+  standardSprintPrice: string;
+  monthlyPrice: string;
+  standardMonthlyPrice: string;
+  savingsBadge: string | null;
+  advisoryFormat: string;
+}
+
+export function computePath1BendPricing(
+  teamSize: TeamSize,
+  isBundleClient: boolean
+): Path1PricingView {
+  if (teamSize === '1-5') {
+    return {
+      teamLabel: 'Small Team (1–5 people)',
+      sprintPrice: isBundleClient ? '$500' : '$750',
+      standardSprintPrice: '$750',
+      monthlyPrice: isBundleClient ? '$149/mo' : '$199/mo',
+      standardMonthlyPrice: '$199/mo',
+      savingsBadge: isBundleClient ? 'Bundle perk active: $250 off sprint + $50/mo off advisory' : null,
+      advisoryFormat: 'Whole team joins the 1-hour monthly Zoom session.',
+    };
+  }
+
+  if (teamSize === '6-15') {
+    return {
+      teamLabel: 'Growing Team (6–15 people)',
+      sprintPrice: isBundleClient ? '$1,245' : '$1,495',
+      standardSprintPrice: '$1,495',
+      monthlyPrice: '$349/mo',
+      standardMonthlyPrice: '$349/mo',
+      savingsBadge: isBundleClient ? 'Bundle perk active: $250 off Launch Sprint' : null,
+      advisoryFormat: 'Managers & AI champions live + recording/recap for wider staff.',
+    };
+  }
+
+  return {
+    teamLabel: 'Larger Team (16+ people)',
+    sprintPrice: isBundleClient ? 'From $2,245' : 'From $2,495',
+    standardSprintPrice: 'From $2,495',
+    monthlyPrice: 'From $595/mo',
+    standardMonthlyPrice: 'From $595/mo',
+    savingsBadge: isBundleClient ? 'Bundle perk active: $250 off Launch Sprint' : null,
+    advisoryFormat: 'Department leads & AI champions live + full internal recap.',
+  };
+}
+
 export interface ConsultationFormValues {
   fullName: string;
   businessName: string;

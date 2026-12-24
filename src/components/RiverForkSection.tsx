@@ -28,18 +28,14 @@ export const RiverForkSection: React.FC = () => {
 
         <div className="mt-12 grid gap-6 md:grid-cols-2 items-stretch">
           {/* Path 1: Copper / Red River Card */}
-          <article className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-white/12 bg-[#0A0E12] transition-colors hover:border-[#E0633C]/50">
+          <article className="flex flex-col justify-between overflow-hidden rounded-2xl border border-white/12 bg-[#0A0E12] transition-colors hover:border-[#E0633C]/50">
             <div>
               <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#0A0E12]">
                 <img
                   src="/media/river-red-still.jpeg"
                   alt="Oregon High Desert canyon river illuminated with a copper light stream"
                   referrerPolicy="no-referrer"
-                  className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
-                />
-                <div
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0A0E12] via-[#0A0E12]/25 to-transparent"
-                  aria-hidden="true"
+                  className="h-full w-full object-cover object-center opacity-100"
                 />
               </div>
 
@@ -81,18 +77,14 @@ export const RiverForkSection: React.FC = () => {
           </article>
 
           {/* Path 2: Alpine Blue River Card */}
-          <article className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-white/12 bg-[#0A0E12] transition-colors hover:border-[#3AA7D6]/50">
+          <article className="flex flex-col justify-between overflow-hidden rounded-2xl border border-white/12 bg-[#0A0E12] transition-colors hover:border-[#3AA7D6]/50">
             <div>
               <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#0A0E12]">
                 <img
                   src="/media/river-blue-still.jpeg"
                   alt="Pacific Northwest evergreen forest river illuminated with an alpine-blue light stream"
                   referrerPolicy="no-referrer"
-                  className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
-                />
-                <div
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0A0E12] via-[#0A0E12]/25 to-transparent"
-                  aria-hidden="true"
+                  className="h-full w-full object-cover object-center opacity-100"
                 />
               </div>
 

@@ -59,29 +59,28 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
       aria-labelledby="diagnostic-heading"
       className="relative scroll-mt-20 overflow-hidden border-t border-white/10 bg-[#0A0E12] py-20 sm:py-28"
     >
-      {/* Subtle dimmed lake-lines-still atmospheric backdrop */}
+      {/* Full-clarity untinted lake-lines-still backdrop behind frosted-glass cards */}
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
         <img
           src="/media/lake-lines-still.jpeg"
           alt=""
           referrerPolicy="no-referrer"
-          className="h-full w-full object-cover object-center opacity-22"
+          className="h-full w-full object-cover object-center opacity-100"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#0A0E12] via-[#0A0E12]/82 to-[#0A0E12]" />
       </div>
 
       <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-8 lg:px-10">
-        <div className="max-w-2xl">
+        <div className="glass-panel max-w-2xl rounded-2xl p-6 sm:p-7">
           <p className="text-[13px] font-medium tracking-wide text-[#A3B1BD]">
             05. Quick Self-Check · Honest Numbers
           </p>
           <h2
             id="diagnostic-heading"
-            className="mt-3 text-[clamp(1.85rem,3.6vw,2.75rem)] font-semibold leading-[1.12] tracking-[-0.02em] text-[#F4F6F8]"
+            className="mt-2.5 text-[clamp(1.75rem,3.4vw,2.6rem)] font-semibold leading-[1.12] tracking-[-0.02em] text-[#F4F6F8]"
           >
             Which path fits your business?
           </h2>
-          <p className="mt-3 text-[15px] sm:text-base leading-relaxed text-[#A3B1BD]">
+          <p className="mt-2.5 text-[15px] sm:text-base leading-relaxed text-[#D8E1E8]">
             Answer three quick questions to see the recommended path, exact setup and monthly cost,
             and a realistic estimate of hours back each week.
           </p>
@@ -252,15 +251,15 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
         </div>
 
         {/* 2 Concise Fictional Illustrative Local Examples */}
-        <div className="mt-20">
-          <div className="max-w-2xl">
+        <div className="mt-16">
+          <div className="glass-panel max-w-2xl rounded-2xl p-6 sm:p-7">
             <p className="text-[13px] font-medium tracking-wide text-[#A3B1BD]">
               Illustrative Local Examples · Fictional Southern Oregon Scenarios
             </p>
             <h3 className="mt-2.5 text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-[#F4F6F8]">
               How each path plays out in a real workweek
             </h3>
-            <p className="mt-2.5 text-sm sm:text-[15px] leading-relaxed text-[#A3B1BD]">
+            <p className="mt-2.5 text-sm sm:text-[15px] leading-relaxed text-[#D8E1E8]">
               The two businesses below are fictional examples modeled on common Rogue Valley trades
               to illustrate before-and-after workflows.
             </p>
