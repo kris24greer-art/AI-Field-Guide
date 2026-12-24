@@ -11,7 +11,6 @@ import {
 } from '../utils/diagnostic';
 import { useBlobVideoUrl } from '../utils/useBlobVideoUrl';
 import { springScrollToHash } from '../utils/magneticScroll';
-import { InteractiveCue } from './InteractiveCue';
 import { LegalModal, LegalPolicyKey } from './LegalModal';
 import { SectionPhaseReveal, SectionSeam } from './SectionPhaseReveal';
 
@@ -401,17 +400,9 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
 
                   {/* Interactive 1-Tap Interest Pill Buttons */}
                   <fieldset>
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <legend className="text-sm font-medium text-[#F4F7FA]">
-                        Interested In
-                      </legend>
-                      <InteractiveCue
-                        variant="inline"
-                        icon="pointer"
-                        accent="alpine"
-                        label="Click to select"
-                      />
-                    </div>
+                    <legend className="text-sm font-medium text-[#F4F7FA]">
+                      Interested In
+                    </legend>
                     <div
                       className="mt-2.5 flex flex-wrap gap-2"
                       role="group"
@@ -466,7 +457,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
                   </div>
 
                   {/* Required Unchecked-by-Default Explicit Consent Checkbox */}
-                  <div className="rounded-xl border border-white/18 bg-[#0C1116]/50 backdrop-blur-lg shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] p-3.5">
+                  <div className="rounded-xl border border-white/18 bg-[#0C1116]/66 backdrop-blur-lg shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] p-3.5">
                     <label
                       htmlFor="consult-consent"
                       className="flex items-start gap-3 cursor-pointer"

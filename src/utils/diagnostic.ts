@@ -118,9 +118,13 @@ export function evaluateBundleSelection(input: BundleBuilderInput): BundleRecomm
   }
 
   if (includePath2) {
-    setupTotal += PATH_2_AUTOPILOT.setup;
-    monthlyTotal += PATH_2_AUTOPILOT.monthly;
-    includedItems.push('Path 2 · Operations Autopilot ($500 setup + $149/mo)');
+    if (includeWebsite && websiteTier === 'tier-3') {
+      includedItems.push('Path 2 · Operations Autopilot (Included with Tier 3 — $0 extra)');
+    } else {
+      setupTotal += PATH_2_AUTOPILOT.setup;
+      monthlyTotal += PATH_2_AUTOPILOT.monthly;
+      includedItems.push('Path 2 · Operations Autopilot ($500 setup + $149/mo)');
+    }
   }
 
   if (includePath1) {

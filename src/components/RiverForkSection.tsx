@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowDown } from 'lucide-react';
 import { resolveNextRiverUpdate, RiverChoice } from '../utils/riverRouting';
 import { springScrollToHash } from '../utils/magneticScroll';
-import { InteractiveCue } from './InteractiveCue';
 import { SectionSeam } from './SectionPhaseReveal';
 
 interface RiverForkSectionProps {
@@ -145,16 +144,6 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
             <span>{isBlueNext ? 'Scrolling Next: Blue River ↓' : 'Scrolling Next: Red River ↓'}</span>
           </span>
         </div>
-
-        {/* Crisp Editorial Hover / Click Cue */}
-        <div className="pointer-events-none glass-panel-compact rounded-2xl sm:rounded-full px-3.5 py-1.5 sm:py-1 text-center">
-          <InteractiveCue
-            variant="inline"
-            accent={isBlueNext ? 'alpine' : 'copper'}
-            label="Hover either river to choose which scrolls next · Click to jump"
-            className="text-[#DCE5EE]"
-          />
-        </div>
       </div>
 
       {/* DESKTOP: Full-Bleed 50/50 Interactive Expanding River Curtain */}
@@ -201,18 +190,10 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
                 From $750 + $199/mo
               </span>
             </div>
-            <div className="mt-3.5">
-              <InteractiveCue
-                variant="inline"
-                icon="pointer"
-                accent="copper"
-                label="Click to jump straight in"
-              />
-            </div>
             <a
               href="#path-1"
               onClick={(e) => handleEnterRiverClick(e, 'red', '#path-1')}
-              className="apple-bubble-btn mt-2 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#E0633C] px-5 py-2.5 text-sm font-semibold text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_8px_22px_rgba(224,99,60,0.28)] hover:bg-[#F2845C] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2845C]"
+              className="apple-bubble-btn mt-4 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#E0633C] px-5 py-2.5 text-sm font-semibold text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_8px_22px_rgba(224,99,60,0.28)] hover:bg-[#F2845C] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2845C]"
             >
               <span>Enter the Red River</span>
               <ArrowDown className="h-4 w-4" aria-hidden="true" />
@@ -262,18 +243,10 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
                 From $500 + $149/mo
               </span>
             </div>
-            <div className="mt-3.5">
-              <InteractiveCue
-                variant="inline"
-                icon="pointer"
-                accent="alpine"
-                label="Click to jump straight in"
-              />
-            </div>
             <a
               href="#path-2"
               onClick={(e) => handleEnterRiverClick(e, 'blue', '#path-2')}
-              className="apple-bubble-btn mt-2 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#3AA7D6] px-5 py-2.5 text-sm font-semibold text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_8px_22px_rgba(58,167,214,0.28)] hover:bg-[#64C8F0] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
+              className="apple-bubble-btn mt-4 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#3AA7D6] px-5 py-2.5 text-sm font-semibold text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_8px_22px_rgba(58,167,214,0.28)] hover:bg-[#64C8F0] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
             >
               <span>Enter the Blue River</span>
               <ArrowDown className="h-4 w-4" aria-hidden="true" />
@@ -353,18 +326,10 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
               <span className="text-xs text-[#BCCAD8]">Starting Rate</span>
               <span className="font-semibold tabular-nums text-[#F4F7FA]">From $750 + $199/mo</span>
             </div>
-            <div className="mt-3">
-              <InteractiveCue
-                variant="inline"
-                icon="pointer"
-                accent="copper"
-                label="Click to jump straight in"
-              />
-            </div>
             <a
               href="#path-1"
               onClick={(e) => handleEnterRiverClick(e, 'red', '#path-1')}
-              className="apple-bubble-btn mt-2 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#E0633C] px-4 py-2.5 text-sm font-semibold text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] hover:bg-[#F2845C]"
+              className="apple-bubble-btn mt-4 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#E0633C] px-4 py-2.5 text-sm font-semibold text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] hover:bg-[#F2845C]"
             >
               <span>Enter the Red River</span>
               <ArrowDown className="h-4 w-4" aria-hidden="true" />
@@ -383,18 +348,10 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
               <span className="text-xs text-[#BCCAD8]">Starting Rate</span>
               <span className="font-semibold tabular-nums text-[#F4F7FA]">From $500 + $149/mo</span>
             </div>
-            <div className="mt-3">
-              <InteractiveCue
-                variant="inline"
-                icon="pointer"
-                accent="alpine"
-                label="Click to jump straight in"
-              />
-            </div>
             <a
               href="#path-2"
               onClick={(e) => handleEnterRiverClick(e, 'blue', '#path-2')}
-              className="apple-bubble-btn mt-2 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#3AA7D6] px-4 py-2.5 text-sm font-semibold text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] hover:bg-[#64C8F0]"
+              className="apple-bubble-btn mt-4 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#3AA7D6] px-4 py-2.5 text-sm font-semibold text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] hover:bg-[#64C8F0]"
             >
               <span>Enter the Blue River</span>
               <ArrowDown className="h-4 w-4" aria-hidden="true" />

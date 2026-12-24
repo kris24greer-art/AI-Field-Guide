@@ -334,7 +334,7 @@ export const WEBSITE_BUNDLE_TIERS: WebsiteBundleTier[] = [
     standardSetup: 'From $3,995',
     foundingSetup: 'From $2,995',
     monthly: 'From $895/mo',
-    summary: 'Full local SEO architecture + custom automation stack + automatic Path 1 bundle perk.',
+    summary: 'Full local SEO architecture + Operations Autopilot included + automatic Path 1 bundle perk.',
     perkHighlight: 'Unlocks $250 off Path 1 Launch Sprint + $149/mo Small Team Advisory',
     accent: 'copper',
   },
@@ -378,7 +378,8 @@ export const OWNER_CHECKLIST_ITEMS: ChecklistTile[] = [
     id: 'private-data',
     number: '01',
     title: 'Private Data First',
-    detail: 'Use paid business plans ($20–$200/mo), never free consumer AI for client records.',
+    detail:
+      'Paid business AI software licenses ($20–$200/mo) are paid directly to the AI provider (Google, OpenAI, Anthropic, or Microsoft) for private company data protection—separate from KCG Consulting’s setup, custom system programming, training, and monthly advisory fees.',
     accent: 'alpine',
   },
   {

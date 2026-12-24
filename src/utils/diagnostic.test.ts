@@ -93,6 +93,43 @@ test('evaluateBundleSelection automatically applies Tier 2/3 Active-Client Bundl
   assert.equal(tier1Pair.monthlyLabel, '$348/mo');
 });
 
+test('evaluateBundleSelection does not double-charge Operations Autopilot when Tier 3 is selected', () => {
+  // Tier 3 Founding (From $2,995 + From $895/mo) + Path 2 ($0 extra)
+  const tier3WithAutopilot = evaluateBundleSelection({
+    teamSize: '1-5',
+    includePath1: false,
+    includePath2: true,
+    includeWebsite: true,
+    websiteTier: 'tier-3',
+    rateMode: 'founding',
+  });
+  assert.equal(tier3WithAutopilot.setupLabel, 'From $2,995 setup');
+  assert.equal(tier3WithAutopilot.monthlyLabel, 'From $895/mo');
+  assert.ok(
+    tier3WithAutopilot.includedItems.includes(
+      'Path 2 · Operations Autopilot (Included with Tier 3 — $0 extra)'
+    )
+  );
+
+  // Tier 3 Standard (From $3,995 + From $895/mo) + Small Team Path 1 ($500 + $149/mo w/ perk) + Path 2 ($0 extra)
+  const tier3FullStack = evaluateBundleSelection({
+    teamSize: '1-5',
+    includePath1: true,
+    includePath2: true,
+    includeWebsite: true,
+    websiteTier: 'tier-3',
+    rateMode: 'standard',
+  });
+  assert.equal(tier3FullStack.perkApplied, true);
+  assert.equal(tier3FullStack.setupLabel, 'From $4,495 setup');
+  assert.equal(tier3FullStack.monthlyLabel, 'From $1,044/mo');
+  assert.ok(
+    tier3FullStack.includedItems.includes(
+      'Path 2 · Operations Autopilot (Included with Tier 3 — $0 extra)'
+    )
+  );
+});
+
 test('evaluateBundleSelection handles empty selection cleanly', () => {
   const empty = evaluateBundleSelection({
     teamSize: '1-5',

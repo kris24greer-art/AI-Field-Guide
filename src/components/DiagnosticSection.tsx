@@ -15,7 +15,6 @@ import {
 import { DIAGNOSTIC_STOP_WINDOWS } from '../utils/scrollMath';
 import { springScrollToHash } from '../utils/magneticScroll';
 import { ScrollScrubVideoSection } from './ScrollScrubVideoSection';
-import { InteractiveCue } from './InteractiveCue';
 
 interface DiagnosticSectionProps {
   onSelectRecommendation: (interest: ConsultationInterest) => void;
@@ -160,7 +159,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                   {BUNDLE_INTRO_HIGHLIGHTS.map((chip) => (
                     <div
                       key={chip.label}
-                      className={`rounded-xl border backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] px-3.5 py-2.5 bg-[#0C1116]/52 ${
+                      className={`rounded-xl border backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] px-3.5 py-2.5 bg-[#0C1116]/66 ${
                         chip.accent === 'copper' ? 'border-[#E0633C]/38' : 'border-[#3AA7D6]/38'
                       }`}
                     >
@@ -238,11 +237,6 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                       mobilePanel === 'controls' ? 'block' : 'hidden lg:block'
                     }`}
                   >
-                    <InteractiveCue
-                      accent="alpine"
-                      label="Interactive · Click team size & desired features"
-                    />
-
                     {/* Step 1: Team Size */}
                     <fieldset className="min-w-0">
                       <legend className="text-xs font-semibold text-[#F4F7FA]">
@@ -287,7 +281,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                           className={`apple-bubble-btn flex min-h-[36px] w-full min-w-0 items-center justify-between gap-2 rounded-xl border px-3 py-1.5 text-left text-xs font-semibold backdrop-blur-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2845C] ${
                             includePath1
                               ? 'border-[#F2845C]/80 bg-[#E0633C]/26 text-[#F4F7FA] shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]'
-                              : 'border-white/18 bg-[#0C1116]/52 text-[#DCE5EE] hover:border-white/28 hover:bg-white/16 hover:text-white'
+                              : 'border-white/18 bg-[#0C1116]/66 text-[#DCE5EE] hover:border-white/28 hover:bg-white/16 hover:text-white'
                           }`}
                         >
                           <span className="min-w-0">Path 1: AI Team Training &amp; Advisory</span>
@@ -312,7 +306,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                           className={`apple-bubble-btn flex min-h-[36px] w-full min-w-0 items-center justify-between gap-2 rounded-xl border px-3 py-1.5 text-left text-xs font-semibold backdrop-blur-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] ${
                             includePath2
                               ? 'border-[#64C8F0]/80 bg-[#3AA7D6]/26 text-[#F4F7FA] shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]'
-                              : 'border-white/18 bg-[#0C1116]/52 text-[#DCE5EE] hover:border-white/28 hover:bg-white/16 hover:text-white'
+                              : 'border-white/18 bg-[#0C1116]/66 text-[#DCE5EE] hover:border-white/28 hover:bg-white/16 hover:text-white'
                           }`}
                         >
                           <span className="min-w-0">Path 2: Operations Autopilot &amp; Automation</span>
@@ -331,8 +325,8 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                         <div
                           className={`rounded-xl border p-1.5 backdrop-blur-md transition-colors ${
                             includeWebsite
-                              ? 'border-white/28 bg-[#0C1116]/58 shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]'
-                              : 'border-white/18 bg-[#0C1116]/48'
+                              ? 'border-white/28 bg-[#0C1116]/66 shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]'
+                              : 'border-white/18 bg-[#0C1116]/66'
                           }`}
                         >
                           <button
@@ -458,7 +452,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                     </p>
 
                     {/* Live Setup + Monthly Readout */}
-                    <dl className="mt-2.5 grid grid-cols-2 gap-3 rounded-xl border border-white/18 bg-[#0C1116]/52 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] px-3.5 py-2.5">
+                    <dl className="mt-2.5 grid grid-cols-2 gap-3 rounded-xl border border-white/18 bg-[#0C1116]/66 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] px-3.5 py-2.5">
                       <div>
                         <dt className="text-[11px] font-medium text-[#C4D2DF]">One-Time Setup</dt>
                         <dd
@@ -478,6 +472,12 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                         </dd>
                       </div>
                     </dl>
+                    <p className="mt-2 text-[11px] leading-relaxed text-[#C4D2DF]">
+                      KCG service fees only (system setup, workflow programming, training &amp;
+                      monthly advisory). Your business AI software license ($20–$200/mo) is billed
+                      separately and directly by your AI provider (Google, OpenAI, Anthropic, or
+                      Microsoft).
+                    </p>
 
                     {recommendation.perkNote && (
                       <p
@@ -544,13 +544,11 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                   </div>
 
                   {/* Founding Partner vs Standard Rate Switch */}
-                  <div className="flex flex-wrap items-center gap-2">
-                    <InteractiveCue accent="alpine" label="Interactive · Click to compare" />
-                    <div
-                      role="group"
-                      aria-label="Compare Founding Partner and Standard website bundle rates"
-                      className="apple-glass-track inline-grid grid-cols-2 gap-1 rounded-full p-1"
-                    >
+                  <div
+                    role="group"
+                    aria-label="Compare Founding Partner and Standard website bundle rates"
+                    className="apple-glass-track inline-grid grid-cols-2 gap-1 rounded-full p-1"
+                  >
                       <button
                         type="button"
                         tabIndex={activeBend === 2 ? 0 : -1}
@@ -579,7 +577,6 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                       >
                         Standard
                       </button>
-                    </div>
                   </div>
                 </div>
 
@@ -590,10 +587,10 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                       matrixRateMode === 'founding' ? tier.foundingSetup : tier.standardSetup;
                     const borderAccent =
                       tier.accent === 'alpine'
-                        ? 'border-[#3AA7D6]/45 bg-[#0C1116]/54 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]'
+                        ? 'border-[#3AA7D6]/45 bg-[#0C1116]/66 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]'
                         : tier.accent === 'copper'
-                        ? 'border-[#E0633C]/40 bg-[#0C1116]/52 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]'
-                        : 'border-white/18 bg-[#0C1116]/50 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]';
+                        ? 'border-[#E0633C]/40 bg-[#0C1116]/66 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]'
+                        : 'border-white/18 bg-[#0C1116]/66 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]';
                     const badgeColor =
                       tier.accent === 'alpine'
                         ? 'text-[#64C8F0]'
@@ -694,11 +691,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                 </div>
 
                 {/* Interactive Before / After Flip Toggle */}
-                <div className="mt-3 space-y-1.5">
-                  <InteractiveCue
-                    accent={activeExample.accent}
-                    label="Interactive · Click to flip Before / After"
-                  />
+                <div className="mt-3">
                   <div
                     role="group"
                     aria-label={`Compare before and after for ${activeExample.businessName}`}
@@ -737,7 +730,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                   </div>
                 </div>
 
-                <div className="mt-3 rounded-xl border border-white/18 bg-[#0C1116]/52 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] p-3">
+                <div className="mt-3 rounded-xl border border-white/18 bg-[#0C1116]/66 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] p-3">
                   <p
                     data-testid="scenario-narrative"
                     className="text-sm sm:text-[15px] leading-relaxed text-[#DCE5EE]"
@@ -778,7 +771,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                     return (
                       <div
                         key={tile.id}
-                        className="rounded-xl border border-white/18 bg-[#0C1116]/52 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] p-3.5"
+                        className="rounded-xl border border-white/18 bg-[#0C1116]/66 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] p-3.5"
                       >
                         <div className="flex items-center gap-2">
                           <ShieldCheck
@@ -823,21 +816,12 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
               data-testid="diagnostic-waypoints"
               className="pointer-events-auto absolute bottom-4 sm:bottom-5 left-1/2 z-30 -translate-x-1/2 max-w-[calc(100%-0.75rem)]"
             >
-              <div className="apple-glass-track rounded-2xl sm:rounded-full px-1.5 sm:px-2.5 pt-1.5 pb-1.5">
-                <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-2">
-                  <InteractiveCue
-                    variant="inline"
-                    icon="pointer"
-                    accent="alpine"
-                    label="Click any stop"
-                    className="px-1.5 text-[10.5px] sm:text-[11px] whitespace-nowrap"
-                  />
-                  <span className="hidden sm:inline h-3.5 w-px bg-white/18" aria-hidden="true" />
-                  <div
-                    className="flex items-center gap-0.5 sm:gap-1"
-                    role="tablist"
-                    aria-label="Bottom lake bundle and decision stops"
-                  >
+              <div className="apple-glass-track rounded-full px-1.5 sm:px-2.5 pt-1.5 pb-1.5">
+                <div
+                  className="flex items-center gap-0.5 sm:gap-1"
+                  role="tablist"
+                  aria-label="Bottom lake bundle and decision stops"
+                >
                     {DIAGNOSTIC_STOPS.map((stop, idx) => {
                       const isActive = activeBend === idx;
                       return (
@@ -858,7 +842,6 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                         </button>
                       );
                     })}
-                  </div>
                 </div>
                 <div className="mt-1.5 mx-2 h-[2px] overflow-hidden rounded-full bg-white/15">
                   <div

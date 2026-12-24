@@ -5,7 +5,6 @@ import { computeCostOfWaiting } from '../utils/diagnostic';
 import { REALITY_BEAT_WINDOWS } from '../utils/scrollMath';
 import { springScrollToHash } from '../utils/magneticScroll';
 import { ScrollScrubVideoSection } from './ScrollScrubVideoSection';
-import { InteractiveCue } from './InteractiveCue';
 import { SectionPhaseReveal, SectionSeam } from './SectionPhaseReveal';
 
 const REALITY_BEATS = [
@@ -168,7 +167,7 @@ export const RealityCheckSection: React.FC = () => {
                 {BEAT_1_PILLS.map((pill) => (
                   <div
                     key={pill.value}
-                    className="rounded-xl border border-white/18 bg-[#0C1116]/52 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] px-3 py-2.5"
+                    className="rounded-xl border border-white/18 bg-[#0C1116]/66 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] px-3 py-2.5"
                   >
                     <p className="text-base sm:text-lg font-semibold tabular-nums text-[#64C8F0]">
                       {pill.value}
@@ -213,7 +212,7 @@ export const RealityCheckSection: React.FC = () => {
                 {BEAT_2_CHIPS.map((chip) => (
                   <div
                     key={chip.title}
-                    className="rounded-xl border border-white/18 bg-[#0C1116]/52 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] px-3 py-2.5"
+                    className="rounded-xl border border-white/18 bg-[#0C1116]/66 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] px-3 py-2.5"
                   >
                     <div className="flex items-center gap-1.5">
                       <ShieldCheck
@@ -406,18 +405,12 @@ export const RealityCheckSection: React.FC = () => {
                 No made-up agency numbers. Tap any study below to see what it means for a Southern
                 Oregon shop—or estimate your own weekly hours below.
               </p>
-              <div className="mt-4">
-                <InteractiveCue
-                  accent={glowAccent}
-                  label="Interactive · Click any stat card"
-                />
-              </div>
             </div>
           </SectionPhaseReveal>
 
           {/* Interactive 4-Stat Grid with Animated Count-Up & Circular SVG Progress Rings */}
           <SectionPhaseReveal delayMs={80}>
-            <div className="mt-6 grid gap-5 sm:grid-cols-2">
+            <div className="mt-8 grid gap-5 sm:grid-cols-2">
             {RESEARCH_STATS.map((stat) => {
               const isSelected = stat.id === activeStat.id;
               const isCopper = stat.accent === 'copper';
@@ -425,9 +418,11 @@ export const RealityCheckSection: React.FC = () => {
               const accentTextClass = isCopper ? 'text-[#F2845C]' : 'text-[#64C8F0]';
               const activeBorderClass = isSelected
                 ? isCopper
-                  ? 'border-[#E0633C]/65 bg-[#0C1116]/72 shadow-[inset_0_1px_0_rgba(255,255,255,0.24),0_16px_48px_rgba(224,99,60,0.16)]'
-                  : 'border-[#3AA7D6]/65 bg-[#0C1116]/72 shadow-[inset_0_1px_0_rgba(255,255,255,0.24),0_16px_48px_rgba(58,167,214,0.16)]'
-                : 'border-white/20 bg-[#0C1116]/62 shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] hover:border-white/30 hover:bg-white/[0.09] hover:scale-[1.015] active:scale-[0.99]';
+                  ? 'border-[#E0633C]/70 ring-1 ring-[#E0633C]/45 bg-[#0C1116]/76 shadow-[inset_0_1px_0_rgba(255,255,255,0.26),0_18px_46px_rgba(224,99,60,0.22)] scale-[1.01] motion-reduce:scale-100'
+                  : 'border-[#3AA7D6]/70 ring-1 ring-[#3AA7D6]/45 bg-[#0C1116]/76 shadow-[inset_0_1px_0_rgba(255,255,255,0.26),0_18px_46px_rgba(58,167,214,0.22)] scale-[1.01] motion-reduce:scale-100'
+                : isCopper
+                ? 'border-white/20 bg-[#0C1116]/76 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_16px_40px_rgba(0,0,0,0.34)] hover:border-[#E0633C]/50 hover:ring-1 hover:ring-[#E0633C]/25 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_18px_44px_rgba(224,99,60,0.16)] hover:scale-[1.02] active:scale-[0.99] motion-reduce:hover:scale-100 motion-reduce:active:scale-100'
+                : 'border-white/20 bg-[#0C1116]/76 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_16px_40px_rgba(0,0,0,0.34)] hover:border-[#3AA7D6]/50 hover:ring-1 hover:ring-[#3AA7D6]/25 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_18px_44px_rgba(58,167,214,0.16)] hover:scale-[1.02] active:scale-[0.99] motion-reduce:hover:scale-100 motion-reduce:active:scale-100';
 
               const animatedVal = stat.percentValue * countProgress;
               const formattedNumber = stat.decimals
@@ -441,7 +436,7 @@ export const RealityCheckSection: React.FC = () => {
                   key={stat.id}
                   data-testid={`research-stat-${stat.id}`}
                   data-active={isSelected ? 'true' : 'false'}
-                  className={`flex flex-col justify-between rounded-2xl border p-6 sm:p-7 backdrop-blur-xl transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${activeBorderClass}`}
+                  className={`flex flex-col justify-between rounded-2xl border p-6 sm:p-7 backdrop-blur-xl saturate-[175%] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none ${activeBorderClass}`}
                 >
                   <button
                     type="button"
@@ -496,7 +491,7 @@ export const RealityCheckSection: React.FC = () => {
                     </p>
                   </button>
 
-                  <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/12 pt-4">
+                  <div className="mt-5 flex items-center justify-between gap-3 border-t border-white/12 pt-4">
                     <a
                       href={stat.sourceUrl}
                       target="_blank"
@@ -506,13 +501,6 @@ export const RealityCheckSection: React.FC = () => {
                       <span>Source: {stat.sourceLabel}</span>
                       <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     </a>
-                    <span
-                      className={`text-[11px] font-semibold transition-colors ${
-                        isSelected ? accentTextClass : 'text-[#BCCAD8]'
-                      }`}
-                    >
-                      {isSelected ? 'Spotlight active' : 'Tap for local takeaway'}
-                    </span>
                   </div>
                 </article>
               );
@@ -525,7 +513,11 @@ export const RealityCheckSection: React.FC = () => {
             <div
               data-testid="stat-spotlight"
               aria-live="polite"
-              className="glass-panel mt-5 rounded-2xl px-6 py-5 transition-colors duration-300"
+              className={`mt-5 rounded-2xl border bg-[#0C1116]/76 backdrop-blur-xl saturate-[175%] px-6 py-5 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none ${
+                activeStat.accent === 'copper'
+                  ? 'border-[#E0633C]/45 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_16px_40px_rgba(224,99,60,0.14)]'
+                  : 'border-[#3AA7D6]/45 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_16px_40px_rgba(58,167,214,0.14)]'
+              }`}
             >
               <p
                 className={`text-xs font-semibold tracking-wide ${
@@ -542,21 +534,15 @@ export const RealityCheckSection: React.FC = () => {
             {/* Interactive "Quick Cost-of-Waiting" Mini-Calculator */}
             <div
               data-testid="cost-of-waiting-calculator"
-              className="glass-panel mt-8 rounded-2xl p-6 sm:p-8"
+              className="mt-8 rounded-2xl border border-white/20 bg-[#0C1116]/76 backdrop-blur-xl saturate-[175%] shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_16px_40px_rgba(0,0,0,0.34)] p-6 sm:p-8"
             >
             <div className="grid gap-8 lg:grid-cols-12 items-center">
               {/* Sliders Column */}
               <div className="lg:col-span-7 space-y-6">
                 <div>
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <p className="text-xs font-semibold tracking-wide text-[#F2845C]">
-                      Quick Cost-of-Waiting Check · Illustrative Estimate
-                    </p>
-                    <InteractiveCue
-                      accent="copper"
-                      label="Interactive · Drag sliders to estimate"
-                    />
-                  </div>
+                  <p className="text-xs font-semibold tracking-wide text-[#F2845C]">
+                    Quick Cost-of-Waiting Check · Illustrative Estimate
+                  </p>
                   <h4 className="mt-2 text-xl sm:text-2xl font-semibold tracking-[-0.015em] text-[#F4F7FA]">
                     What does a busy week add up to over a year?
                   </h4>
@@ -630,7 +616,7 @@ export const RealityCheckSection: React.FC = () => {
               </div>
 
               {/* Live Annualized Readout Column */}
-              <div className="lg:col-span-5 rounded-xl border border-white/18 bg-[#0C1116]/54 backdrop-blur-lg shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] p-5 sm:p-6 space-y-5">
+              <div className="lg:col-span-5 rounded-xl border border-white/18 bg-[#0C1116]/66 backdrop-blur-lg shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] p-5 sm:p-6 space-y-5">
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
                   <div className="border-b border-white/12 pb-4 sm:border-b-0 sm:pb-0 lg:border-b lg:pb-4">
                     <p className="text-xs font-medium text-[#C4D2DF]">

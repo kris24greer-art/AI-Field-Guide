@@ -5,7 +5,6 @@ import { computePath1BendPricing, TeamSize } from '../utils/diagnostic';
 import { RIVER_BEND_WINDOWS } from '../utils/scrollMath';
 import { springScrollToHash } from '../utils/magneticScroll';
 import { ScrollScrubVideoSection } from './ScrollScrubVideoSection';
-import { InteractiveCue } from './InteractiveCue';
 
 interface RiverJourneySectionProps {
   id: string;
@@ -133,7 +132,7 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                     {bend.statCallouts.map((stat) => (
                       <div
                         key={stat.value}
-                        className={`rounded-xl border ${statBorderClass} bg-[#0C1116]/52 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] px-3.5 py-2.5`}
+                        className={`rounded-xl border ${statBorderClass} bg-[#0C1116]/66 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] px-3.5 py-2.5`}
                       >
                         <p
                           className={`text-xl sm:text-2xl font-semibold leading-tight tracking-[-0.02em] tabular-nums ${accentText}`}
@@ -192,12 +191,6 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                 {/* Path 1 · Bend 04 Interactive Team Size Pricing Toggle */}
                 {isPath1PricingBend && (
                   <div className="mt-4 space-y-3 border-t border-white/14 pt-3.5">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <InteractiveCue
-                        accent="copper"
-                        label="Interactive · Click your team size"
-                      />
-                    </div>
                     <div
                       className="apple-glass-track grid grid-cols-3 gap-1 rounded-full p-1"
                       role="group"
@@ -226,7 +219,7 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                     </div>
 
                     <div
-                      className="rounded-xl border border-white/18 bg-[#0C1116]/52 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] p-3.5"
+                      className="rounded-xl border border-white/18 bg-[#0C1116]/66 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] p-3.5"
                       data-testid="path-1-live-pricing"
                     >
                       <div className="grid grid-cols-2 gap-3">
@@ -247,18 +240,18 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                         {path1Pricing.advisoryFormat}
                       </p>
                     </div>
+                    <p className="text-[11px] leading-relaxed text-[#C4D2DF]">
+                      KCG service fees only (system setup, workflow programming, training &amp;
+                      monthly advisory). Your business AI software license ($20–$200/mo) is billed
+                      separately and directly by your AI provider (Google, OpenAI, Anthropic, or
+                      Microsoft).
+                    </p>
                   </div>
                 )}
 
                 {/* Path 2 · Bend 04 Interactive Automation Scope Toggle */}
                 {isPath2ScopeBend && (
                   <div className="mt-4 space-y-3 border-t border-white/14 pt-3.5">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <InteractiveCue
-                        accent="alpine"
-                        label="Interactive · Click to compare automation scopes"
-                      />
-                    </div>
                     <div
                       className="apple-glass-track grid grid-cols-2 gap-1 rounded-full p-1"
                       role="group"
@@ -295,7 +288,7 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                     </div>
 
                     <div
-                      className="rounded-xl border border-white/18 bg-[#0C1116]/52 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] p-3.5"
+                      className="rounded-xl border border-white/18 bg-[#0C1116]/66 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] p-3.5"
                       data-testid="path-2-live-scope"
                     >
                       {path2Scope === 'autopilot' ? (
@@ -375,21 +368,12 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
 
           {/* Sleek Minimal Floating Bottom River Waypoints Pill Bar */}
           <div className="pointer-events-auto absolute bottom-5 left-1/2 z-30 -translate-x-1/2 max-w-[calc(100%-1rem)]">
-            <div className="apple-glass-track rounded-2xl sm:rounded-full px-2.5 pt-1.5 pb-1.5">
-              <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-2">
-                <InteractiveCue
-                  variant="inline"
-                  icon="pointer"
-                  accent={accent}
-                  label="Click any bend to jump"
-                  className="px-1.5 text-[10.5px] sm:text-[11px] whitespace-nowrap"
-                />
-                <span className="hidden sm:inline h-3.5 w-px bg-white/18" aria-hidden="true" />
-                <div
-                  className="flex items-center gap-1 sm:gap-1.5"
-                  role="tablist"
-                  aria-label={`${pathTitle} river waypoints`}
-                >
+            <div className="apple-glass-track rounded-full px-2.5 pt-1.5 pb-1.5">
+              <div
+                className="flex items-center gap-1 sm:gap-1.5"
+                role="tablist"
+                aria-label={`${pathTitle} river waypoints`}
+              >
                   {bends.map((bend, idx) => {
                     const isActive = activeBend === idx;
                     const activePulseClass = isCopper
@@ -412,7 +396,6 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                       </button>
                     );
                   })}
-                </div>
               </div>
 
               {/* Continuous thin river progress hairline */}
