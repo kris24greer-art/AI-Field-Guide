@@ -159,6 +159,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
     <div id="book-call" className="scroll-mt-0 bg-[#0A0E12]">
       {/* Section 07: Calm Twilight Lake Bookend with Floating Frosted-Glass Panels */}
       <section
+        id="consultation"
         ref={sectionRef}
         aria-labelledby="consultation-heading"
         className="relative overflow-hidden py-24 sm:py-32"

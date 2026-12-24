@@ -31,7 +31,6 @@ export const RealityCheckSection: React.FC = () => {
   const researchSectionRef = useRef<HTMLElement | null>(null);
 
   const [activeStatId, setActiveStatId] = useState<string>(RESEARCH_STATS[0].id);
-  const [glowAccent, setGlowAccent] = useState<'copper' | 'alpine'>(RESEARCH_STATS[0].accent);
   const [adminHours, setAdminHours] = useState<number>(8);
   const [missedLeads, setMissedLeads] = useState<number>(5);
   const [countProgress, setCountProgress] = useState<number>(0);
@@ -99,9 +98,8 @@ export const RealityCheckSection: React.FC = () => {
     [adminHours, missedLeads]
   );
 
-  const handleSelectStat = (id: string, accent: 'copper' | 'alpine') => {
+  const handleSelectStat = (id: string) => {
     setActiveStatId(id);
-    setGlowAccent(accent);
   };
 
   return (
@@ -271,137 +269,53 @@ export const RealityCheckSection: React.FC = () => {
         }}
       </ScrollScrubVideoSection>
 
-      {/* Atmospheric Oregon Topographic Data Stage + Interactive Cost-of-Waiting Mini-Calculator */}
+      {/* Full-Bleed 4K Twilight Lake Stage + Frosted-Glass Stats & Cost-of-Waiting Calculator */}
       <section
         ref={researchSectionRef}
         aria-labelledby="research-heading"
         data-testid="research-stage"
         className="relative overflow-hidden bg-[#0A0E12] py-20 sm:py-28"
       >
-        <SectionSeam className="pointer-events-none absolute inset-x-0 top-0 z-20" />
-        {/* Subtle Full-Bleed Oregon Topographic Elevation Contours */}
-        <svg
+        {/* Full-Bleed 4K Twilight Lake Panoramic Still (100% clarity, zero dark scrim) */}
+        <img
+          src="/media/lake-lines-still.jpeg?v=5"
+          alt=""
           aria-hidden="true"
-          viewBox="0 0 1440 960"
-          preserveAspectRatio="xMidYMid slice"
-          className="pointer-events-none absolute inset-0 h-full w-full opacity-80"
-        >
-          <g fill="none" strokeWidth="1">
-            <path
-              d="M-120 170 C 160 95, 380 230, 680 155 C 980 80, 1210 205, 1560 120"
-              stroke="rgba(244,246,248,0.06)"
-            />
-            <path
-              d="M-140 245 C 140 165, 410 315, 720 225 C 1020 140, 1240 275, 1580 195"
-              stroke="rgba(244,246,248,0.05)"
-            />
-            <path
-              d="M-100 340 C 210 250, 440 420, 760 325 C 1060 235, 1260 360, 1560 280"
-              stroke="rgba(244,246,248,0.055)"
-            />
-            <path
-              d="M-120 455 C 180 375, 470 530, 790 435 C 1090 345, 1290 465, 1560 390"
-              stroke="rgba(244,246,248,0.045)"
-            />
-            <path
-              d="M-130 580 C 190 500, 460 660, 810 565 C 1110 480, 1310 595, 1580 515"
-              stroke="rgba(244,246,248,0.055)"
-            />
-            <path
-              d="M-110 705 C 220 625, 490 780, 830 685 C 1130 600, 1320 715, 1570 645"
-              stroke="rgba(244,246,248,0.05)"
-            />
-            <path
-              d="M-120 825 C 210 760, 520 895, 860 805 C 1160 730, 1340 835, 1560 770"
-              stroke="rgba(244,246,248,0.045)"
-            />
-            {/* Closed Ridge Contour Rings (Rogue Valley / Table Rocks motif) */}
-            <ellipse
-              cx="1180"
-              cy="220"
-              rx="290"
-              ry="120"
-              transform="rotate(-12 1180 220)"
-              stroke="rgba(58,167,214,0.11)"
-            />
-            <ellipse
-              cx="1180"
-              cy="220"
-              rx="210"
-              ry="82"
-              transform="rotate(-12 1180 220)"
-              stroke="rgba(58,167,214,0.09)"
-            />
-            <ellipse
-              cx="1180"
-              cy="220"
-              rx="130"
-              ry="48"
-              transform="rotate(-12 1180 220)"
-              stroke="rgba(58,167,214,0.08)"
-            />
-            <ellipse
-              cx="230"
-              cy="730"
-              rx="320"
-              ry="130"
-              transform="rotate(10 230 730)"
-              stroke="rgba(224,99,60,0.11)"
-            />
-            <ellipse
-              cx="230"
-              cy="730"
-              rx="225"
-              ry="88"
-              transform="rotate(10 230 730)"
-              stroke="rgba(224,99,60,0.085)"
-            />
-            <ellipse
-              cx="230"
-              cy="730"
-              rx="135"
-              ry="50"
-              transform="rotate(10 230 730)"
-              stroke="rgba(224,99,60,0.075)"
-            />
-          </g>
-        </svg>
+          loading="lazy"
+          decoding="async"
+          referrerPolicy="no-referrer"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-100"
+        />
 
-        {/* Soft Ambient Radial Glow That Shifts Between High Desert Copper & Alpine Blue */}
+        {/* Soft h-14 Top & Bottom Obsidian Edge Feathers ONLY */}
+        <SectionSeam className="pointer-events-none absolute inset-x-0 top-0 z-20" />
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute -top-24 -right-24 h-[520px] w-[520px] rounded-full blur-3xl transition-opacity duration-700 ${
-            glowAccent === 'alpine' ? 'opacity-100' : 'opacity-30'
-          }`}
-          style={{
-            background:
-              'radial-gradient(circle, rgba(58,167,214,0.22) 0%, rgba(58,167,214,0.06) 45%, transparent 72%)',
-          }}
+          className="pointer-events-none absolute inset-x-0 top-0 z-[5] h-14 bg-gradient-to-b from-[#0A0E12]/70 to-transparent"
         />
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute -bottom-24 -left-24 h-[520px] w-[520px] rounded-full blur-3xl transition-opacity duration-700 ${
-            glowAccent === 'copper' ? 'opacity-100' : 'opacity-30'
-          }`}
-          style={{
-            background:
-              'radial-gradient(circle, rgba(224,99,60,0.22) 0%, rgba(224,99,60,0.06) 45%, transparent 72%)',
-          }}
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-14 bg-gradient-to-t from-[#0A0E12]/70 to-transparent"
         />
+        <SectionSeam className="pointer-events-none absolute inset-x-0 bottom-0 z-20" />
 
         <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-8 lg:px-10">
           <SectionPhaseReveal>
             <div className="max-w-2xl">
-              <p className="text-[13px] font-medium tracking-wide text-[#BCCAD8]">
-                Verified 2025–2026 Data · Independent Research
+              <p className="eyebrow-glass-pill text-[12.5px] sm:text-[13px] font-medium tracking-wide text-[#F4F7FA]">
+                <span>Verified 2025–2026 Data</span>
+                <span className="text-[#BCCAD8]" aria-hidden="true">
+                  ·
+                </span>
+                <span className="text-[#DCE5EE]">Independent Research</span>
               </p>
               <h3
                 id="research-heading"
-                className="mt-3 text-2xl sm:text-4xl font-semibold leading-[1.12] tracking-[-0.02em] text-[#F4F7FA]"
+                className="hero-text-shadow mt-3 text-2xl sm:text-4xl font-semibold leading-[1.12] tracking-[-0.02em] text-[#F4F7FA]"
               >
                 Why local owners are paying attention now
               </h3>
-              <p className="mt-3 text-[15px] sm:text-base leading-relaxed text-[#DCE5EE]">
+              <p className="hero-text-shadow mt-3 text-[15px] sm:text-base leading-relaxed text-[#F4F7FA]">
                 No made-up agency numbers. Tap any study below to see what it means for a Southern
                 Oregon shop—or estimate your own weekly hours below.
               </p>
@@ -418,11 +332,11 @@ export const RealityCheckSection: React.FC = () => {
               const accentTextClass = isCopper ? 'text-[#F2845C]' : 'text-[#64C8F0]';
               const activeBorderClass = isSelected
                 ? isCopper
-                  ? 'border-[#E0633C]/70 ring-1 ring-[#E0633C]/45 bg-[#0C1116]/76 shadow-[inset_0_1px_0_rgba(255,255,255,0.26),0_18px_46px_rgba(224,99,60,0.22)] scale-[1.01] motion-reduce:scale-100'
-                  : 'border-[#3AA7D6]/70 ring-1 ring-[#3AA7D6]/45 bg-[#0C1116]/76 shadow-[inset_0_1px_0_rgba(255,255,255,0.26),0_18px_46px_rgba(58,167,214,0.22)] scale-[1.01] motion-reduce:scale-100'
+                  ? 'border-[#E0633C]/75 ring-1 ring-[#E0633C]/45 shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_18px_46px_rgba(224,99,60,0.24)] scale-[1.015] motion-reduce:scale-100'
+                  : 'border-[#3AA7D6]/75 ring-1 ring-[#3AA7D6]/45 shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_18px_46px_rgba(58,167,214,0.24)] scale-[1.015] motion-reduce:scale-100'
                 : isCopper
-                ? 'border-white/20 bg-[#0C1116]/76 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_16px_40px_rgba(0,0,0,0.34)] hover:border-[#E0633C]/50 hover:ring-1 hover:ring-[#E0633C]/25 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_18px_44px_rgba(224,99,60,0.16)] hover:scale-[1.02] active:scale-[0.99] motion-reduce:hover:scale-100 motion-reduce:active:scale-100'
-                : 'border-white/20 bg-[#0C1116]/76 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_16px_40px_rgba(0,0,0,0.34)] hover:border-[#3AA7D6]/50 hover:ring-1 hover:ring-[#3AA7D6]/25 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_18px_44px_rgba(58,167,214,0.16)] hover:scale-[1.02] active:scale-[0.99] motion-reduce:hover:scale-100 motion-reduce:active:scale-100';
+                ? 'hover:border-[#E0633C]/55 hover:ring-1 hover:ring-[#E0633C]/30 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.32),0_20px_48px_rgba(224,99,60,0.18)]'
+                : 'hover:border-[#3AA7D6]/55 hover:ring-1 hover:ring-[#3AA7D6]/30 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.32),0_20px_48px_rgba(58,167,214,0.18)]';
 
               const animatedVal = stat.percentValue * countProgress;
               const formattedNumber = stat.decimals
@@ -436,13 +350,13 @@ export const RealityCheckSection: React.FC = () => {
                   key={stat.id}
                   data-testid={`research-stat-${stat.id}`}
                   data-active={isSelected ? 'true' : 'false'}
-                  className={`flex flex-col justify-between rounded-2xl border p-6 sm:p-7 backdrop-blur-xl saturate-[175%] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none ${activeBorderClass}`}
+                  className={`glass-panel apple-bubble-btn flex flex-col justify-between rounded-2xl p-6 sm:p-7 ${activeBorderClass}`}
                 >
                   <button
                     type="button"
                     aria-pressed={isSelected}
-                    onClick={() => handleSelectStat(stat.id, stat.accent)}
-                    onFocus={() => handleSelectStat(stat.id, stat.accent)}
+                    onClick={() => handleSelectStat(stat.id)}
+                    onFocus={() => handleSelectStat(stat.id)}
                     className="w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] rounded-lg"
                   >
                     <div className="flex items-start justify-between gap-4">
@@ -513,10 +427,10 @@ export const RealityCheckSection: React.FC = () => {
             <div
               data-testid="stat-spotlight"
               aria-live="polite"
-              className={`mt-5 rounded-2xl border bg-[#0C1116]/76 backdrop-blur-xl saturate-[175%] px-6 py-5 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none ${
+              className={`glass-panel mt-5 rounded-2xl px-6 py-5 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none ${
                 activeStat.accent === 'copper'
-                  ? 'border-[#E0633C]/45 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_16px_40px_rgba(224,99,60,0.14)]'
-                  : 'border-[#3AA7D6]/45 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_16px_40px_rgba(58,167,214,0.14)]'
+                  ? 'border-[#E0633C]/50 shadow-[inset_0_1px_0_rgba(255,255,255,0.24),0_18px_42px_rgba(224,99,60,0.16)]'
+                  : 'border-[#3AA7D6]/50 shadow-[inset_0_1px_0_rgba(255,255,255,0.24),0_18px_42px_rgba(58,167,214,0.16)]'
               }`}
             >
               <p
@@ -534,7 +448,7 @@ export const RealityCheckSection: React.FC = () => {
             {/* Interactive "Quick Cost-of-Waiting" Mini-Calculator */}
             <div
               data-testid="cost-of-waiting-calculator"
-              className="mt-8 rounded-2xl border border-white/20 bg-[#0C1116]/76 backdrop-blur-xl saturate-[175%] shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_16px_40px_rgba(0,0,0,0.34)] p-6 sm:p-8"
+              className="glass-panel mt-8 rounded-2xl p-6 sm:p-8"
             >
             <div className="grid gap-8 lg:grid-cols-12 items-center">
               {/* Sliders Column */}
@@ -568,10 +482,7 @@ export const RealityCheckSection: React.FC = () => {
                     max={30}
                     step={1}
                     value={adminHours}
-                    onChange={(e) => {
-                      setAdminHours(Number(e.target.value));
-                      setGlowAccent('copper');
-                    }}
+                    onChange={(e) => setAdminHours(Number(e.target.value))}
                     className="mt-3 h-2 w-full cursor-pointer appearance-none rounded-full bg-white/15 accent-[#E0633C]"
                   />
                   <div className="mt-1.5 flex justify-between text-[11px] tabular-nums text-[#BCCAD8]">
@@ -601,10 +512,7 @@ export const RealityCheckSection: React.FC = () => {
                     max={20}
                     step={1}
                     value={missedLeads}
-                    onChange={(e) => {
-                      setMissedLeads(Number(e.target.value));
-                      setGlowAccent('alpine');
-                    }}
+                    onChange={(e) => setMissedLeads(Number(e.target.value))}
                     className="mt-3 h-2 w-full cursor-pointer appearance-none rounded-full bg-white/15 accent-[#3AA7D6]"
                   />
                   <div className="mt-1.5 flex justify-between text-[11px] tabular-nums text-[#BCCAD8]">

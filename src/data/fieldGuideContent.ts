@@ -222,8 +222,9 @@ export const PATH_1_BENDS: RiverBend[] = [
   {
     number: '04',
     shortLabel: 'Path 1 Pricing',
-    title: 'Transparent Path 1 Pricing',
-    summary: 'Straightforward flat rates by team size—zero software markups or long-term lock-ins.',
+    title: 'Low-Cost, Fast-Payback Pricing for 99% of Local Shops',
+    summary:
+      'Keep your existing website. Flat rates by team size—zero software markups or long-term lock-ins.',
   },
 ];
 
@@ -299,9 +300,10 @@ export const PATH_2_BENDS: RiverBend[] = [
   },
   {
     number: '04',
-    shortLabel: 'Automation Options',
-    title: 'Transparent Path 2 Automation Options',
-    summary: 'Plug instant lead speed and automated follow-ups straight into your existing tools.',
+    shortLabel: 'Website + AI Pricing',
+    title: 'Done-For-You Website + AI Integration Tiers',
+    summary:
+      'Conversion-ready local website paired with Instant Lead Reply, CRM pipeline sync, and Operations Autopilot.',
   },
 ];
 

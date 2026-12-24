@@ -26,7 +26,35 @@ const PATH_1_TEAM_PILLS: Array<{ value: TeamSize; label: string }> = [
   { value: '16+', label: '16+ People' },
 ];
 
-type Path2Scope = 'autopilot' | 'custom';
+const PATH_2_INTEGRATION_TIERS = [
+  {
+    id: 'tier-2-growth',
+    badge: 'Most Popular',
+    title: 'Tier 2 · Growth Website + Instant Lead Reply',
+    founding: '$995 Founding',
+    standard: '$1,995 Standard',
+    monthly: '+ $349/mo',
+    highlighted: true,
+  },
+  {
+    id: 'tier-2-autopilot',
+    badge: 'Full AI Pipeline & CRM Sync',
+    title: 'Tier 2 + Operations Autopilot',
+    founding: '$1,495 Founding',
+    standard: '$2,495 Standard',
+    monthly: '+ $498/mo',
+    highlighted: false,
+  },
+  {
+    id: 'tier-3-authority',
+    badge: 'Autopilot Included',
+    title: 'Tier 3 · Full Local Authority (Multi-Location)',
+    founding: 'From $2,995 Founding',
+    standard: 'From $3,995 Standard',
+    monthly: '+ From $895/mo',
+    highlighted: false,
+  },
+] as const;
 
 export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
   id,
@@ -44,7 +72,6 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
   const isCopper = accent === 'copper';
 
   const [path1TeamSize, setPath1TeamSize] = useState<TeamSize>('1-5');
-  const [path2Scope, setPath2Scope] = useState<Path2Scope>('autopilot');
 
   const path1Pricing = computePath1BendPricing(path1TeamSize);
 
@@ -77,9 +104,16 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
         <div className="relative h-full w-full">
           {/* Compact Top-Left Path Title */}
           <div className="pointer-events-none absolute top-[72px] left-5 right-5 z-20 sm:top-[76px] sm:left-8 lg:left-12">
-            <p className={`eyebrow-glass-pill text-xs sm:text-[13px] font-semibold tracking-wide ${accentText}`}>
-              {sectionKicker}
-            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <p className={`eyebrow-glass-pill text-xs sm:text-[13px] font-semibold tracking-wide ${accentText}`}>
+                {sectionKicker}
+              </p>
+              {isCopper && (
+                <span className="inline-flex items-center rounded-full border border-[#F2845C]/55 bg-[#0C1116]/72 backdrop-blur-md px-3 py-1 text-[11px] font-semibold text-[#F2845C] shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_6px_18px_rgba(0,0,0,0.3)]">
+                  Best Starting Point · 99% of Local Businesses
+                </span>
+              )}
+            </div>
             <h2 className="hero-text-shadow mt-2 text-lg sm:text-2xl font-semibold tracking-[-0.02em] text-[#F4F7FA]">
               {pathTitle}
             </h2>
@@ -110,9 +144,11 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                 data-testid={`${id}-bend-card-${bend.number}`}
                 data-visible={isVisible ? 'true' : 'false'}
                 data-phase={phase}
-                className={`glass-panel absolute bottom-24 sm:bottom-22 z-20 max-h-[calc(100dvh-13.5rem)] overflow-y-auto w-auto max-w-lg rounded-2xl p-5 sm:p-6 will-change-transform ${positionClass} ${phaseMotionClass}`}
+                className={`glass-panel absolute bottom-24 sm:bottom-22 z-20 max-h-[calc(100dvh-13.5rem)] overflow-y-auto w-auto ${
+                  isPath2ScopeBend ? 'max-w-xl' : 'max-w-lg'
+                } rounded-2xl p-5 sm:p-6 will-change-transform ${positionClass} ${phaseMotionClass}`}
               >
-                <div className="flex items-center justify-between gap-3 border-b border-white/14 pb-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/14 pb-2.5">
                   <p className={`text-xs font-semibold tabular-nums ${accentText}`}>
                     <span>Bend {bend.number} of 04</span>
                     <span className="mx-2 text-[#BCCAD8]" aria-hidden="true">
@@ -120,6 +156,11 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                     </span>
                     <span className="font-medium text-[#DCE5EE]">{bend.shortLabel}</span>
                   </p>
+                  {isPath1PricingBend && (
+                    <span className="inline-flex items-center rounded-full border border-[#F2845C]/50 bg-[#E0633C]/22 px-2.5 py-0.5 text-[10.5px] font-semibold text-[#F2845C]">
+                      Recommended for 99% of Owners
+                    </span>
+                  )}
                 </div>
 
                 {/* Big Scannable Primary-Source Stat Callouts */}
@@ -249,81 +290,42 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                   </div>
                 )}
 
-                {/* Path 2 · Bend 04 Interactive Automation Scope Toggle */}
+                {/* Path 2 · Bend 04 Website + AI Integration Tiers */}
                 {isPath2ScopeBend && (
-                  <div className="mt-4 space-y-3 border-t border-white/14 pt-3.5">
-                    <div
-                      className="apple-glass-track grid grid-cols-2 gap-1 rounded-full p-1"
-                      role="group"
-                      aria-label="Compare Path 2 automation scopes"
-                    >
-                      <button
-                        type="button"
-                        tabIndex={isVisible ? 0 : -1}
-                        aria-pressed={path2Scope === 'autopilot'}
-                        data-testid="path-2-scope-autopilot"
-                        onClick={() => setPath2Scope('autopilot')}
-                        className={`apple-bubble-btn min-h-[36px] rounded-full border px-2.5 py-1 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] ${
-                          path2Scope === 'autopilot'
-                            ? activePillClass
-                            : 'border-transparent text-[#DCE5EE] hover:border-white/28 hover:bg-white/16 hover:text-white'
-                        }`}
-                      >
-                        Operations Autopilot
-                      </button>
-                      <button
-                        type="button"
-                        tabIndex={isVisible ? 0 : -1}
-                        aria-pressed={path2Scope === 'custom'}
-                        data-testid="path-2-scope-custom"
-                        onClick={() => setPath2Scope('custom')}
-                        className={`apple-bubble-btn min-h-[36px] rounded-full border px-2.5 py-1 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] ${
-                          path2Scope === 'custom'
-                            ? activePillClass
-                            : 'border-transparent text-[#DCE5EE] hover:border-white/28 hover:bg-white/16 hover:text-white'
-                        }`}
-                      >
-                        Custom Multi-Step Workflows
-                      </button>
+                  <div className="mt-3.5 space-y-2.5 border-t border-white/14 pt-3.5" data-testid="path-2-live-scope">
+                    <div className="grid gap-2 sm:grid-cols-3">
+                      {PATH_2_INTEGRATION_TIERS.map((tier) => (
+                        <div
+                          key={tier.id}
+                          className={`flex flex-col justify-between rounded-xl border bg-[#0C1116]/66 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] p-3 ${
+                            tier.highlighted ? 'border-[#3AA7D6]/60 ring-1 ring-[#3AA7D6]/30' : 'border-white/18'
+                          }`}
+                        >
+                          <div>
+                            <p className="text-[10.5px] font-semibold tracking-wide text-[#64C8F0]">
+                              {tier.badge}
+                            </p>
+                            <p className="mt-1 text-xs font-semibold leading-snug text-[#F4F7FA]">
+                              {tier.title}
+                            </p>
+                          </div>
+                          <div className="mt-2.5 border-t border-white/12 pt-2 tabular-nums">
+                            <p className="text-xs font-semibold text-[#F4F7FA]">
+                              {tier.founding}
+                            </p>
+                            <p className="text-[10.5px] text-[#BCCAD8]">({tier.standard})</p>
+                            <p className="mt-1 text-sm font-semibold text-[#64C8F0]">
+                              {tier.monthly}
+                            </p>
+                          </div>
+                        </div>
+                      ))}
                     </div>
 
-                    <div
-                      className="rounded-xl border border-white/18 bg-[#0C1116]/66 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] p-3.5"
-                      data-testid="path-2-live-scope"
-                    >
-                      {path2Scope === 'autopilot' ? (
-                        <>
-                          <div className="flex items-baseline justify-between gap-2">
-                            <span className="text-xs font-semibold text-[#64C8F0]">
-                              Operations Autopilot
-                            </span>
-                            <span className="text-base sm:text-lg font-semibold tabular-nums text-[#F4F7FA]">
-                              $500 setup + $149/mo
-                            </span>
-                          </div>
-                          <p className="mt-1.5 text-xs sm:text-[13px] leading-relaxed text-[#DCE5EE]">
-                            Instant missed-call &amp; web-lead follow-up, CRM-to-scheduling sync,
-                            automated reminders, invoice/review triggers &amp; quote follow-ups wired
-                            into your existing tools.
-                          </p>
-                        </>
-                      ) : (
-                        <>
-                          <div className="flex items-baseline justify-between gap-2">
-                            <span className="text-xs font-semibold text-[#64C8F0]">
-                              Custom Multi-Step Workflows
-                            </span>
-                            <span className="text-sm sm:text-base font-semibold text-[#F4F7FA]">
-                              Flat scoped quote
-                            </span>
-                          </div>
-                          <p className="mt-1.5 text-xs sm:text-[13px] leading-relaxed text-[#DCE5EE]">
-                            Custom multi-step app integrations, quote-to-invoice handoffs &amp;
-                            automated reporting that eliminate manual copy-paste across your stack.
-                          </p>
-                        </>
-                      )}
-                    </div>
+                    <p className="text-[11px] leading-relaxed text-[#C4D2DF]">
+                      Already love your current website? Standalone Operations Autopilot can be
+                      added for <span className="font-semibold text-[#F4F7FA]">$500 setup + $149/mo</span>.
+                    </p>
                   </div>
                 )}
 

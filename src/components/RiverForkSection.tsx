@@ -171,18 +171,22 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
 
           <div className={`glass-panel relative z-20 mt-auto max-w-md rounded-2xl p-6 will-change-transform ${forkCardMotionClass}`}>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-xs font-semibold tracking-wide text-[#F2845C]">
-                Red River · Staff Enablement
-              </p>
+              <span className="inline-flex items-center rounded-full border border-[#F2845C]/50 bg-[#E0633C]/22 backdrop-blur-md px-2.5 py-0.5 text-[11px] font-semibold text-[#F2845C] shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]">
+                Best Starting Point · 99% of Local Businesses
+              </span>
               {selectedNextRiver === 'red' && (
                 <span className="text-[11px] font-semibold text-[#F2845C]">Next ↓</span>
               )}
             </div>
-            <h3 className="mt-2 text-xl lg:text-2xl font-semibold leading-tight tracking-[-0.018em] text-[#F4F7FA]">
+            <p className="mt-2.5 text-xs font-semibold tracking-wide text-[#F2845C]">
+              Red River · Staff Enablement
+            </p>
+            <h3 className="mt-1.5 text-xl lg:text-2xl font-semibold leading-tight tracking-[-0.018em] text-[#F4F7FA]">
               Path 1: AI Team Training &amp; Monthly Advisory
             </h3>
             <p className="mt-2.5 text-[15px] sm:text-base leading-relaxed text-[#DCE5EE]">
-              Train your existing staff to save hours every week inside the tools you already use.
+              The fast-payback entry into AI workflows—train your existing staff while keeping your
+              current website.
             </p>
             <div className="mt-4 flex items-baseline justify-between border-t border-white/14 pt-3.5 text-sm">
               <span className="text-xs text-[#BCCAD8]">Starting Rate</span>
@@ -225,23 +229,29 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
           <div className={`glass-panel relative z-20 mt-auto ml-auto max-w-md rounded-2xl p-6 will-change-transform ${forkCardMotionClass}`}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-xs font-semibold tracking-wide text-[#64C8F0]">
-                Blue River · Connected Systems
+                Blue River · Website + Connected AI
               </p>
               {selectedNextRiver === 'blue' && (
                 <span className="text-[11px] font-semibold text-[#64C8F0]">Next ↓</span>
               )}
             </div>
             <h3 className="mt-2 text-xl lg:text-2xl font-semibold leading-tight tracking-[-0.018em] text-[#F4F7FA]">
-              Path 2: Full AI Automation &amp; Custom Workflows
+              Path 2: Done-For-You Website + AI Automation
             </h3>
             <p className="mt-2.5 text-[15px] sm:text-base leading-relaxed text-[#DCE5EE]">
-              Connect scattered apps and automate instant lead replies, scheduling, and follow-up.
+              High-converting local website paired with instant lead replies, CRM pipeline sync, and
+              automated follow-up.
             </p>
-            <div className="mt-4 flex items-baseline justify-between border-t border-white/14 pt-3.5 text-sm">
-              <span className="text-xs text-[#BCCAD8]">Starting Rate</span>
-              <span className="font-semibold tabular-nums text-[#F4F7FA]">
-                From $500 + $149/mo
-              </span>
+            <div className="mt-4 border-t border-white/14 pt-3.5">
+              <div className="flex items-baseline justify-between gap-2 text-sm">
+                <span className="text-xs text-[#BCCAD8]">Starting Rate</span>
+                <span className="font-semibold tabular-nums text-[#F4F7FA]">
+                  From $995 Founding + $349/mo
+                </span>
+              </div>
+              <p className="mt-1 text-[11px] leading-snug text-[#C4D2DF]">
+                Website + Instant Lead Reply · +$500 / +$149/mo with Operations Autopilot
+              </p>
             </div>
             <a
               href="#path-2"
@@ -315,12 +325,16 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
         {/* Lower-Half Glass Card for Selected River on Mobile */}
         {selectedNextRiver === 'red' ? (
           <article className={`glass-panel relative z-20 mx-auto w-full max-w-sm rounded-2xl p-5 will-change-transform ${forkCardMotionClass}`}>
-            <p className="text-xs font-semibold text-[#F2845C]">Red River · Staff Enablement</p>
-            <h3 className="mt-1.5 text-xl font-semibold leading-tight text-[#F4F7FA]">
+            <span className="inline-flex items-center rounded-full border border-[#F2845C]/50 bg-[#E0633C]/22 backdrop-blur-md px-2.5 py-0.5 text-[11px] font-semibold text-[#F2845C] shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]">
+              Best Starting Point · 99% of Local Businesses
+            </span>
+            <p className="mt-2 text-xs font-semibold text-[#F2845C]">Red River · Staff Enablement</p>
+            <h3 className="mt-1 text-xl font-semibold leading-tight text-[#F4F7FA]">
               Path 1: AI Team Training &amp; Monthly Advisory
             </h3>
             <p className="mt-2 text-[15px] leading-relaxed text-[#DCE5EE]">
-              Train your existing staff to save hours every week inside the tools you already use.
+              The fast-payback entry into AI workflows—train your existing staff while keeping your
+              current website.
             </p>
             <div className="mt-3.5 flex items-baseline justify-between border-t border-white/14 pt-3 text-sm">
               <span className="text-xs text-[#BCCAD8]">Starting Rate</span>
@@ -337,16 +351,24 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
           </article>
         ) : (
           <article className={`glass-panel relative z-20 mx-auto w-full max-w-sm rounded-2xl p-5 will-change-transform ${forkCardMotionClass}`}>
-            <p className="text-xs font-semibold text-[#64C8F0]">Blue River · Connected Systems</p>
+            <p className="text-xs font-semibold text-[#64C8F0]">Blue River · Website + Connected AI</p>
             <h3 className="mt-1.5 text-xl font-semibold leading-tight text-[#F4F7FA]">
-              Path 2: Full AI Automation &amp; Custom Workflows
+              Path 2: Done-For-You Website + AI Automation
             </h3>
             <p className="mt-2 text-[15px] leading-relaxed text-[#DCE5EE]">
-              Connect scattered apps and automate instant lead replies, scheduling, and follow-up.
+              High-converting local website paired with instant lead replies, CRM pipeline sync, and
+              automated follow-up.
             </p>
-            <div className="mt-3.5 flex items-baseline justify-between border-t border-white/14 pt-3 text-sm">
-              <span className="text-xs text-[#BCCAD8]">Starting Rate</span>
-              <span className="font-semibold tabular-nums text-[#F4F7FA]">From $500 + $149/mo</span>
+            <div className="mt-3.5 border-t border-white/14 pt-3">
+              <div className="flex items-baseline justify-between gap-2 text-sm">
+                <span className="text-xs text-[#BCCAD8]">Starting Rate</span>
+                <span className="font-semibold tabular-nums text-[#F4F7FA]">
+                  From $995 Founding + $349/mo
+                </span>
+              </div>
+              <p className="mt-1 text-[11px] leading-snug text-[#C4D2DF]">
+                Website + Instant Lead Reply · +$500 / +$149/mo with Operations Autopilot
+              </p>
             </div>
             <a
               href="#path-2"

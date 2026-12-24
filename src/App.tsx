@@ -5,6 +5,7 @@ import { RealityCheckSection } from './components/RealityCheckSection';
 import { RiverForkSection } from './components/RiverForkSection';
 import { RiverJourneySection } from './components/RiverJourneySection';
 import { DiagnosticSection } from './components/DiagnosticSection';
+import { PathComparisonSection } from './components/PathComparisonSection';
 import { ConsultationFooter } from './components/ConsultationFooter';
 import { PATH_1_BENDS, PATH_2_BENDS } from './data/fieldGuideContent';
 import { ConsultationInterest } from './utils/diagnostic';
@@ -65,14 +66,14 @@ export default function App() {
               key="path-2"
               id="path-2"
               sectionKicker="Path 2 · PNW Evergreen Alpine-Blue River"
-              pathTitle="Full AI Automation & Custom Workflows"
+              pathTitle="Done-For-You Website + AI Automation"
               frameFolder="/media/frames/river-blue"
               frameCount={240}
               posterSrc="/media/river-blue-still.jpeg?v=5"
               videoAlt="Pacific Northwest evergreen forest river with glowing alpine-blue light current moving upstream"
               accent="alpine"
               bends={PATH_2_BENDS}
-              ctaLabel="Ask About Path 2 Automation"
+              ctaLabel="Ask About Path 2 Website + AI"
               onSelectInterest={() => setSelectedInterest('path-2')}
             />
           )
@@ -81,7 +82,10 @@ export default function App() {
         {/* Section 06: Interactive "Which Path Fits Your Business?" Diagnostic + Fictional Examples */}
         <DiagnosticSection onSelectRecommendation={setSelectedInterest} />
 
-        {/* Section 07: Consultation Form, Direct Local Contact & Footer */}
+        {/* Section 07: Full-Screen Side-by-Side Path 1 vs Path 2 Comparison (Second-to-Last Card) */}
+        <PathComparisonSection onSelectPath={setSelectedInterest} />
+
+        {/* Section 08: Consultation Form, Direct Local Contact & Footer */}
         <ConsultationFooter
           selectedInterest={selectedInterest}
           onInterestChange={setSelectedInterest}
