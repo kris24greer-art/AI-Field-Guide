@@ -4,6 +4,7 @@ import { RiverBend } from '../data/fieldGuideContent';
 import { computePath1BendPricing, TeamSize } from '../utils/diagnostic';
 import { RIVER_BEND_WINDOWS } from '../utils/scrollMath';
 import { ScrollScrubVideoSection } from './ScrollScrubVideoSection';
+import { InteractiveCue } from './InteractiveCue';
 
 interface RiverJourneySectionProps {
   id: string;
@@ -100,7 +101,7 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                 aria-hidden={!isVisible}
                 data-testid={`${id}-bend-card-${bend.number}`}
                 data-visible={isVisible ? 'true' : 'false'}
-                className={`glass-panel absolute bottom-22 sm:bottom-24 z-20 w-auto max-w-lg rounded-2xl p-5 sm:p-6 shadow-[0_24px_64px_rgba(0,0,0,0.5)] transition-all duration-500 ease-out will-change-transform ${positionClass} ${
+                className={`glass-panel absolute bottom-26 sm:bottom-24 z-20 w-auto max-w-lg rounded-2xl p-5 sm:p-6 shadow-[0_24px_64px_rgba(0,0,0,0.5)] transition-all duration-500 ease-out will-change-transform ${positionClass} ${
                   isVisible
                     ? 'pointer-events-auto opacity-100 translate-y-0'
                     : 'pointer-events-none opacity-0 translate-y-3'
@@ -140,9 +141,15 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                 {isPath1PricingBend && (
                   <div className="mt-4 space-y-3.5 border-t border-white/12 pt-4">
                     <div>
-                      <span className="block text-xs font-medium text-[#A3B1BD]">
-                        Select your team size
-                      </span>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="block text-xs font-medium text-[#A3B1BD]">
+                          Select your team size
+                        </span>
+                        <InteractiveCue
+                          accent="copper"
+                          label="Interactive · Click to compare rates"
+                        />
+                      </div>
                       <div
                         className="mt-2 grid grid-cols-3 gap-1.5"
                         role="group"
@@ -246,6 +253,12 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                 {/* Path 2 · Bend 01–04 Interactive Founding Local Partner vs Standard Rate Toggle */}
                 {isPath2RateBend && bend.path2Rate && (
                   <div className="mt-4 space-y-3 border-t border-white/12 pt-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <InteractiveCue
+                        accent="alpine"
+                        label="Interactive · Click to compare rates"
+                      />
+                    </div>
                     <div
                       className="grid grid-cols-2 gap-1.5"
                       role="group"
@@ -338,32 +351,42 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
           })}
 
           {/* Sleek Minimal Floating Bottom River Waypoints Pill Bar */}
-          <div className="pointer-events-auto absolute bottom-5 left-1/2 z-30 -translate-x-1/2 max-w-[calc(100%-1.5rem)]">
-            <div className="glass-panel-compact rounded-full px-2.5 pt-2 pb-1.5 shadow-[0_12px_36px_rgba(0,0,0,0.45)]">
-              <div
-                className="flex items-center gap-1 sm:gap-1.5"
-                role="tablist"
-                aria-label={`${pathTitle} river waypoints`}
-              >
-                {bends.map((bend, idx) => {
-                  const isActive = activeBend === idx;
-                  return (
-                    <button
-                      key={bend.number}
-                      type="button"
-                      role="tab"
-                      aria-selected={isActive}
-                      onClick={() => jumpToBend(idx)}
-                      className={`min-h-[34px] rounded-full px-3 sm:px-3.5 py-1 text-xs font-semibold tabular-nums transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
-                        isActive
-                          ? activeWaypointClass
-                          : 'text-[#E4EBF0]/85 hover:bg-white/10 hover:text-white'
-                      }`}
-                    >
-                      Bend {bend.number}
-                    </button>
-                  );
-                })}
+          <div className="pointer-events-auto absolute bottom-5 left-1/2 z-30 -translate-x-1/2 max-w-[calc(100%-1rem)]">
+            <div className="glass-panel-compact rounded-2xl sm:rounded-full px-2.5 pt-1.5 pb-1.5 shadow-[0_12px_36px_rgba(0,0,0,0.45)]">
+              <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-2">
+                <InteractiveCue
+                  variant="inline"
+                  icon="pointer"
+                  accent={accent}
+                  label="Click any bend to jump"
+                  className="px-1.5 text-[10.5px] sm:text-[11px] whitespace-nowrap"
+                />
+                <span className="hidden sm:inline h-3.5 w-px bg-white/15" aria-hidden="true" />
+                <div
+                  className="flex items-center gap-1 sm:gap-1.5"
+                  role="tablist"
+                  aria-label={`${pathTitle} river waypoints`}
+                >
+                  {bends.map((bend, idx) => {
+                    const isActive = activeBend === idx;
+                    return (
+                      <button
+                        key={bend.number}
+                        type="button"
+                        role="tab"
+                        aria-selected={isActive}
+                        onClick={() => jumpToBend(idx)}
+                        className={`min-h-[34px] rounded-full px-2.5 sm:px-3.5 py-1 text-xs font-semibold tabular-nums transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+                          isActive
+                            ? activeWaypointClass
+                            : 'text-[#E4EBF0]/85 hover:bg-white/10 hover:text-white'
+                        }`}
+                      >
+                        Bend {bend.number}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
               {/* Continuous thin river progress hairline */}

@@ -8,9 +8,13 @@ import { DiagnosticSection } from './components/DiagnosticSection';
 import { ConsultationFooter } from './components/ConsultationFooter';
 import { PATH_1_BENDS, PATH_2_BENDS } from './data/fieldGuideContent';
 import { ConsultationInterest } from './utils/diagnostic';
+import { getOrderedRivers, RiverChoice } from './utils/riverRouting';
 
 export default function App() {
   const [selectedInterest, setSelectedInterest] = useState<ConsultationInterest>('not-sure');
+  const [selectedNextRiver, setSelectedNextRiver] = useState<RiverChoice>('red');
+
+  const orderedRivers = getOrderedRivers(selectedNextRiver);
 
   return (
     <div className="min-h-screen bg-[#0A0E12] text-[#F4F6F8]">
@@ -24,37 +28,45 @@ export default function App() {
         <RealityCheckSection />
 
         {/* Section 03: The Fork in the River */}
-        <RiverForkSection />
-
-        {/* Section 04: Path 1 — Red High Desert River Journey */}
-        <RiverJourneySection
-          id="path-1"
-          sectionKicker="03. Path 1 · Oregon High Desert Red River"
-          pathTitle="AI Team Training & Monthly Advisory"
-          frameFolder="/media/frames/river-red"
-          frameCount={240}
-          posterSrc="/media/river-red-still.jpeg"
-          videoAlt="Oregon High Desert canyon river with glowing copper light current moving upstream"
-          accent="copper"
-          bends={PATH_1_BENDS}
-          ctaLabel="Ask About Path 1 Training"
-          onSelectInterest={() => setSelectedInterest('path-1')}
+        <RiverForkSection
+          selectedNextRiver={selectedNextRiver}
+          onSelectNextRiver={setSelectedNextRiver}
         />
 
-        {/* Section 05: Path 2 — Blue Forest River Journey */}
-        <RiverJourneySection
-          id="path-2"
-          sectionKicker="04. Path 2 · PNW Evergreen Alpine-Blue River"
-          pathTitle="Done-For-You Websites & Automation"
-          frameFolder="/media/frames/river-blue"
-          frameCount={240}
-          posterSrc="/media/river-blue-still.jpeg"
-          videoAlt="Pacific Northwest evergreen forest river with glowing alpine-blue light current moving upstream"
-          accent="alpine"
-          bends={PATH_2_BENDS}
-          ctaLabel="Ask About Path 2 & Founding Spots"
-          onSelectInterest={() => setSelectedInterest('path-2')}
-        />
+        {/* Dynamic River Journeys: whichever river is hovered/selected scrolls immediately next */}
+        {orderedRivers.map((river) =>
+          river === 'red' ? (
+            <RiverJourneySection
+              key="path-1"
+              id="path-1"
+              sectionKicker="Path 1 · Oregon High Desert Red River"
+              pathTitle="AI Team Training & Monthly Advisory"
+              frameFolder="/media/frames/river-red"
+              frameCount={240}
+              posterSrc="/media/river-red-still.jpeg"
+              videoAlt="Oregon High Desert canyon river with glowing copper light current moving upstream"
+              accent="copper"
+              bends={PATH_1_BENDS}
+              ctaLabel="Ask About Path 1 Training"
+              onSelectInterest={() => setSelectedInterest('path-1')}
+            />
+          ) : (
+            <RiverJourneySection
+              key="path-2"
+              id="path-2"
+              sectionKicker="Path 2 · PNW Evergreen Alpine-Blue River"
+              pathTitle="Done-For-You Websites & Automation"
+              frameFolder="/media/frames/river-blue"
+              frameCount={240}
+              posterSrc="/media/river-blue-still.jpeg"
+              videoAlt="Pacific Northwest evergreen forest river with glowing alpine-blue light current moving upstream"
+              accent="alpine"
+              bends={PATH_2_BENDS}
+              ctaLabel="Ask About Path 2 & Founding Spots"
+              onSelectInterest={() => setSelectedInterest('path-2')}
+            />
+          )
+        )}
 
         {/* Section 06: Interactive "Which Path Fits Your Business?" Diagnostic + Fictional Examples */}
         <DiagnosticSection onSelectRecommendation={setSelectedInterest} />

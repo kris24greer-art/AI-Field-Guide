@@ -1,12 +1,58 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowDown, Layers } from 'lucide-react';
+import { resolveNextRiverUpdate, RiverChoice } from '../utils/riverRouting';
+import { InteractiveCue } from './InteractiveCue';
 
-type RiverSide = 'red' | 'blue';
+interface RiverForkSectionProps {
+  selectedNextRiver: RiverChoice;
+  onSelectNextRiver: (river: RiverChoice) => void;
+}
 
-export const RiverForkSection: React.FC = () => {
-  const [hoveredSide, setHoveredSide] = useState<RiverSide | null>(null);
-  const [mobileSide, setMobileSide] = useState<RiverSide>('red');
+export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
+  selectedNextRiver,
+  onSelectNextRiver,
+}) => {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const isForkVisibleRef = useRef<boolean>(false);
+
+  const [hoveredSide, setHoveredSide] = useState<RiverChoice | null>(null);
   const [showBundlePerk, setShowBundlePerk] = useState(false);
+
+  // Track visibility so river order below the fork only changes while the fork is on screen
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+
+    if (typeof IntersectionObserver === 'undefined') {
+      isForkVisibleRef.current = true;
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        isForkVisibleRef.current = entries.some((entry) => entry.isIntersecting);
+      },
+      { threshold: 0.12 }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const selectRiverWhileVisible = (candidate: RiverChoice) => {
+    if (!isForkVisibleRef.current) return;
+    const next = resolveNextRiverUpdate(selectedNextRiver, candidate, true);
+    onSelectNextRiver(next);
+  };
+
+  const handleDesktopSelect = (side: RiverChoice) => {
+    setHoveredSide(side);
+    selectRiverWhileVisible(side);
+  };
+
+  const handleMobileSelect = (side: RiverChoice) => {
+    selectRiverWhileVisible(side);
+  };
 
   const redFlexClass =
     hoveredSide === 'red'
@@ -22,11 +68,14 @@ export const RiverForkSection: React.FC = () => {
       ? 'md:flex-[0.95]'
       : 'md:flex-1';
 
+  const isBlueNext = selectedNextRiver === 'blue';
+
   return (
     <section
+      ref={sectionRef}
       id="river-fork"
       aria-labelledby="river-fork-heading"
-      className="relative scroll-mt-16 w-full overflow-hidden bg-[#0A0E12]"
+      className="relative scroll-mt-0 w-full overflow-hidden bg-[#0A0E12]"
     >
       <h2 id="river-fork-heading" className="sr-only">
         02. Choose Your River — Two straightforward ways to put AI to work
@@ -42,14 +91,31 @@ export const RiverForkSection: React.FC = () => {
         className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-16 bg-gradient-to-t from-[#0A0E12] to-transparent"
       />
 
-      {/* Floating Top Center Intent Pill + 1-Click Compare Bundle Perk Toggle */}
-      <div className="pointer-events-none absolute top-6 sm:top-8 left-1/2 z-30 flex w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 flex-col items-center gap-2.5">
-        <div className="pointer-events-auto glass-panel-compact flex flex-wrap items-center justify-center gap-2 rounded-full px-3.5 py-2 shadow-[0_14px_40px_rgba(0,0,0,0.5)]">
-          <span className="px-1.5 text-xs sm:text-[13px] font-semibold tracking-wide text-[#F4F6F8]">
+      {/* Floating Top Center Intent Pill + Live Next-River Indicator + Bundle Perk Toggle */}
+      <div className="pointer-events-none absolute top-20 sm:top-24 left-1/2 z-30 flex w-[calc(100%-2rem)] max-w-3xl -translate-x-1/2 flex-col items-center gap-2">
+        <div className="pointer-events-auto glass-panel-compact flex flex-wrap items-center justify-center gap-2 rounded-2xl sm:rounded-full px-3.5 py-2 shadow-[0_14px_40px_rgba(0,0,0,0.5)]">
+          <span className="px-1 text-xs sm:text-[13px] font-semibold tracking-wide text-[#F4F6F8]">
             02. Choose Your River
           </span>
           <span className="hidden sm:inline text-white/30" aria-hidden="true">
             ·
+          </span>
+          <span
+            data-testid="scrolling-next-indicator"
+            aria-live="polite"
+            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${
+              isBlueNext
+                ? 'border-[#3AA7D6]/45 bg-[#3AA7D6]/18 text-[#64C8F0]'
+                : 'border-[#E0633C]/45 bg-[#E0633C]/18 text-[#F2845C]'
+            }`}
+          >
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${
+                isBlueNext ? 'bg-[#64C8F0]' : 'bg-[#F2845C]'
+              }`}
+              aria-hidden="true"
+            />
+            <span>{isBlueNext ? 'Scrolling Next: Blue River ↓' : 'Scrolling Next: Red River ↓'}</span>
           </span>
           <button
             type="button"
@@ -65,6 +131,16 @@ export const RiverForkSection: React.FC = () => {
             <Layers className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Compare Bundle Perk</span>
           </button>
+        </div>
+
+        {/* Crisp Editorial Hover / Click Cue */}
+        <div className="pointer-events-none glass-panel-compact rounded-2xl sm:rounded-full px-3.5 py-1.5 sm:py-1 text-center shadow-[0_8px_24px_rgba(0,0,0,0.45)]">
+          <InteractiveCue
+            variant="inline"
+            accent={isBlueNext ? 'alpine' : 'copper'}
+            label="Hover either river to choose which scrolls next · Click to jump"
+            className="text-[#E4EBF0]"
+          />
         </div>
 
         {/* Sleek Floating Bundle Perk Callout Bar */}
@@ -95,8 +171,8 @@ export const RiverForkSection: React.FC = () => {
         {/* Left Panel — Red River (Path 1) */}
         <article
           data-testid="fork-panel-red"
-          onMouseEnter={() => setHoveredSide('red')}
-          onFocus={() => setHoveredSide('red')}
+          onMouseEnter={() => handleDesktopSelect('red')}
+          onFocus={() => handleDesktopSelect('red')}
           className={`relative flex min-h-[92vh] min-w-0 flex-col justify-end overflow-hidden p-7 lg:p-10 transition-[flex] duration-700 ease-out ${redFlexClass}`}
         >
           <img
@@ -107,9 +183,14 @@ export const RiverForkSection: React.FC = () => {
           />
 
           <div className="glass-panel relative z-20 mt-auto max-w-md rounded-2xl p-6 shadow-[0_24px_64px_rgba(0,0,0,0.55)]">
-            <p className="text-xs font-semibold tracking-wide text-[#F2845C]">
-              Red River · Keep Your Current Website
-            </p>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs font-semibold tracking-wide text-[#F2845C]">
+                Red River · Keep Your Current Website
+              </p>
+              {selectedNextRiver === 'red' && (
+                <span className="text-[11px] font-semibold text-[#F2845C]">Next ↓</span>
+              )}
+            </div>
             <h3 className="mt-2 text-xl lg:text-2xl font-semibold leading-tight tracking-[-0.018em] text-[#F4F6F8]">
               Path 1: AI Team Training &amp; Monthly Advisory
             </h3>
@@ -123,9 +204,18 @@ export const RiverForkSection: React.FC = () => {
                 From $750 + $199/mo
               </span>
             </div>
+            <div className="mt-3.5 flex items-center justify-between">
+              <InteractiveCue
+                variant="inline"
+                icon="pointer"
+                accent="copper"
+                label="Click to jump straight in"
+              />
+            </div>
             <a
               href="#path-1"
-              className="mt-4 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#E0633C] px-5 py-2.5 text-sm font-semibold text-[#0A0E12] hover:bg-[#F2845C] transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2845C]"
+              onClick={() => selectRiverWhileVisible('red')}
+              className="mt-2 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#E0633C] px-5 py-2.5 text-sm font-semibold text-[#0A0E12] hover:bg-[#F2845C] transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2845C]"
             >
               <span>Enter the Red River</span>
               <ArrowDown className="h-4 w-4" aria-hidden="true" />
@@ -139,8 +229,8 @@ export const RiverForkSection: React.FC = () => {
         {/* Right Panel — Blue River (Path 2) */}
         <article
           data-testid="fork-panel-blue"
-          onMouseEnter={() => setHoveredSide('blue')}
-          onFocus={() => setHoveredSide('blue')}
+          onMouseEnter={() => handleDesktopSelect('blue')}
+          onFocus={() => handleDesktopSelect('blue')}
           className={`relative flex min-h-[92vh] min-w-0 flex-col justify-end overflow-hidden p-7 lg:p-10 transition-[flex] duration-700 ease-out ${blueFlexClass}`}
         >
           <img
@@ -151,9 +241,14 @@ export const RiverForkSection: React.FC = () => {
           />
 
           <div className="glass-panel relative z-20 mt-auto ml-auto max-w-md rounded-2xl p-6 shadow-[0_24px_64px_rgba(0,0,0,0.55)]">
-            <p className="text-xs font-semibold tracking-wide text-[#64C8F0]">
-              Blue River · Upgrade Site &amp; Automate Leads
-            </p>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs font-semibold tracking-wide text-[#64C8F0]">
+                Blue River · Upgrade Site &amp; Automate Leads
+              </p>
+              {selectedNextRiver === 'blue' && (
+                <span className="text-[11px] font-semibold text-[#64C8F0]">Next ↓</span>
+              )}
+            </div>
             <h3 className="mt-2 text-xl lg:text-2xl font-semibold leading-tight tracking-[-0.018em] text-[#F4F6F8]">
               Path 2: Done-For-You Websites &amp; Automation
             </h3>
@@ -167,9 +262,18 @@ export const RiverForkSection: React.FC = () => {
                 From $495 Founding + $149/mo
               </span>
             </div>
+            <div className="mt-3.5 flex items-center justify-between">
+              <InteractiveCue
+                variant="inline"
+                icon="pointer"
+                accent="alpine"
+                label="Click to jump straight in"
+              />
+            </div>
             <a
               href="#path-2"
-              className="mt-4 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#3AA7D6] px-5 py-2.5 text-sm font-semibold text-[#0A0E12] hover:bg-[#64C8F0] transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
+              onClick={() => selectRiverWhileVisible('blue')}
+              className="mt-2 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#3AA7D6] px-5 py-2.5 text-sm font-semibold text-[#0A0E12] hover:bg-[#64C8F0] transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
             >
               <span>Enter the Blue River</span>
               <ArrowDown className="h-4 w-4" aria-hidden="true" />
@@ -179,15 +283,15 @@ export const RiverForkSection: React.FC = () => {
       </div>
 
       {/* MOBILE: Clean Interactive Segmented Toggle Over Full-Bleed Untinted Artwork */}
-      <div className="relative flex min-h-[88vh] flex-col justify-end px-4 pb-8 pt-36 md:hidden">
+      <div className="relative flex min-h-[92vh] flex-col justify-end px-4 pb-8 pt-56 md:hidden">
         <img
           src={
-            mobileSide === 'red'
+            selectedNextRiver === 'red'
               ? '/media/river-red-still.jpeg'
               : '/media/river-blue-still.jpeg'
           }
           alt={
-            mobileSide === 'red'
+            selectedNextRiver === 'red'
               ? 'Oregon High Desert canyon river illuminated with a copper light stream'
               : 'Pacific Northwest evergreen forest river illuminated with an alpine-blue light stream'
           }
@@ -205,10 +309,11 @@ export const RiverForkSection: React.FC = () => {
             <button
               type="button"
               role="tab"
-              aria-selected={mobileSide === 'red'}
-              onClick={() => setMobileSide('red')}
+              aria-selected={selectedNextRiver === 'red'}
+              data-testid="mobile-fork-tab-red"
+              onClick={() => handleMobileSelect('red')}
               className={`min-h-[38px] rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
-                mobileSide === 'red'
+                selectedNextRiver === 'red'
                   ? 'bg-[#E0633C] text-[#0A0E12]'
                   : 'text-[#E4EBF0] hover:bg-white/10'
               }`}
@@ -218,10 +323,11 @@ export const RiverForkSection: React.FC = () => {
             <button
               type="button"
               role="tab"
-              aria-selected={mobileSide === 'blue'}
-              onClick={() => setMobileSide('blue')}
+              aria-selected={selectedNextRiver === 'blue'}
+              data-testid="mobile-fork-tab-blue"
+              onClick={() => handleMobileSelect('blue')}
               className={`min-h-[38px] rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
-                mobileSide === 'blue'
+                selectedNextRiver === 'blue'
                   ? 'bg-[#3AA7D6] text-[#0A0E12]'
                   : 'text-[#E4EBF0] hover:bg-white/10'
               }`}
@@ -232,7 +338,7 @@ export const RiverForkSection: React.FC = () => {
         </div>
 
         {/* Lower-Half Glass Card for Selected River on Mobile */}
-        {mobileSide === 'red' ? (
+        {selectedNextRiver === 'red' ? (
           <article className="glass-panel relative z-20 mx-auto w-full max-w-sm rounded-2xl p-5 shadow-[0_24px_64px_rgba(0,0,0,0.55)]">
             <p className="text-xs font-semibold text-[#F2845C]">
               Red River · Keep Your Current Website
@@ -248,9 +354,18 @@ export const RiverForkSection: React.FC = () => {
               <span className="text-xs text-[#A3B1BD]">Starting Rate</span>
               <span className="font-semibold tabular-nums text-[#F4F6F8]">From $750 + $199/mo</span>
             </div>
+            <div className="mt-3">
+              <InteractiveCue
+                variant="inline"
+                icon="pointer"
+                accent="copper"
+                label="Click to jump straight in"
+              />
+            </div>
             <a
               href="#path-1"
-              className="mt-4 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#E0633C] px-4 py-2.5 text-sm font-semibold text-[#0A0E12]"
+              onClick={() => selectRiverWhileVisible('red')}
+              className="mt-2 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#E0633C] px-4 py-2.5 text-sm font-semibold text-[#0A0E12]"
             >
               <span>Enter the Red River</span>
               <ArrowDown className="h-4 w-4" aria-hidden="true" />
@@ -274,9 +389,18 @@ export const RiverForkSection: React.FC = () => {
                 From $495 Founding + $149/mo
               </span>
             </div>
+            <div className="mt-3">
+              <InteractiveCue
+                variant="inline"
+                icon="pointer"
+                accent="alpine"
+                label="Click to jump straight in"
+              />
+            </div>
             <a
               href="#path-2"
-              className="mt-4 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#3AA7D6] px-4 py-2.5 text-sm font-semibold text-[#0A0E12]"
+              onClick={() => selectRiverWhileVisible('blue')}
+              className="mt-2 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#3AA7D6] px-4 py-2.5 text-sm font-semibold text-[#0A0E12]"
             >
               <span>Enter the Blue River</span>
               <ArrowDown className="h-4 w-4" aria-hidden="true" />

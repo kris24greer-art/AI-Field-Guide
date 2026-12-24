@@ -10,6 +10,7 @@ import {
   validateConsultationForm,
 } from '../utils/diagnostic';
 import { useBlobVideoUrl } from '../utils/useBlobVideoUrl';
+import { InteractiveCue } from './InteractiveCue';
 
 interface ConsultationFooterProps {
   selectedInterest: ConsultationInterest;
@@ -382,9 +383,17 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
 
                   {/* Interactive 1-Tap Interest Pill Buttons */}
                   <fieldset>
-                    <legend className="block text-sm font-medium text-[#F4F6F8]">
-                      Interested In
-                    </legend>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <legend className="text-sm font-medium text-[#F4F6F8]">
+                        Interested In
+                      </legend>
+                      <InteractiveCue
+                        variant="inline"
+                        icon="pointer"
+                        accent="alpine"
+                        label="Click to select"
+                      />
+                    </div>
                     <div
                       className="mt-2.5 flex flex-wrap gap-2"
                       role="group"

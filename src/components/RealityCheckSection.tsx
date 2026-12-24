@@ -4,6 +4,7 @@ import { AI_HELPS_WITH, AI_IS_NOT, RESEARCH_STATS } from '../data/fieldGuideCont
 import { computeCostOfWaiting } from '../utils/diagnostic';
 import { REALITY_BEAT_WINDOWS } from '../utils/scrollMath';
 import { ScrollScrubVideoSection } from './ScrollScrubVideoSection';
+import { InteractiveCue } from './InteractiveCue';
 
 const REALITY_BEATS = [
   { id: 'helps', label: '01 · What AI Helps With' },
@@ -349,10 +350,16 @@ export const RealityCheckSection: React.FC = () => {
               No made-up agency numbers. Tap any study below to see what it means for a Southern
               Oregon shop—or estimate your own weekly hours below.
             </p>
+            <div className="mt-4">
+              <InteractiveCue
+                accent={glowAccent}
+                label="Interactive · Click any stat card"
+              />
+            </div>
           </div>
 
           {/* Interactive 4-Stat Grid with Animated Count-Up & Circular SVG Progress Rings */}
-          <div className="mt-10 grid gap-5 sm:grid-cols-2">
+          <div className="mt-6 grid gap-5 sm:grid-cols-2">
             {RESEARCH_STATS.map((stat) => {
               const isSelected = stat.id === activeStat.id;
               const isCopper = stat.accent === 'copper';
@@ -481,10 +488,16 @@ export const RealityCheckSection: React.FC = () => {
               {/* Sliders Column */}
               <div className="lg:col-span-7 space-y-6">
                 <div>
-                  <p className="text-xs font-semibold tracking-wide text-[#F2845C]">
-                    Quick Cost-of-Waiting Check · Illustrative Estimate
-                  </p>
-                  <h4 className="mt-1.5 text-xl sm:text-2xl font-semibold tracking-[-0.015em] text-[#F4F6F8]">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <p className="text-xs font-semibold tracking-wide text-[#F2845C]">
+                      Quick Cost-of-Waiting Check · Illustrative Estimate
+                    </p>
+                    <InteractiveCue
+                      accent="copper"
+                      label="Interactive · Drag sliders to estimate"
+                    />
+                  </div>
+                  <h4 className="mt-2 text-xl sm:text-2xl font-semibold tracking-[-0.015em] text-[#F4F6F8]">
                     What does a busy week add up to over a year?
                   </h4>
                 </div>
