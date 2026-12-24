@@ -4,8 +4,8 @@ import { useBlobVideoUrl } from '../utils/useBlobVideoUrl';
 import { springScrollToHash } from '../utils/magneticScroll';
 import { SectionSeam } from './SectionPhaseReveal';
 
-const HERO_VIDEO_SRC = '/media/hero-lake-loop-video.mp4?v=7';
-const HERO_POSTER_SRC = '/media/hero-lake-plain.jpeg?v=7';
+const HERO_VIDEO_SRC = '/media/hero-lake-loop-video.mp4?v=8';
+const HERO_POSTER_SRC = '/media/hero-lake-plain.jpeg?v=8';
 
 export const LivingHero: React.FC = () => {
   const sectionRef = useRef<HTMLElement | null>(null);
