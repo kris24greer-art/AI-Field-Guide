@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, CheckCircle2, Mail, MapPin, Phone } from 'lucide-react';
 import { CONTACT_INFO, RESEARCH_STATS } from '../data/fieldGuideContent';
 import {
@@ -9,16 +9,17 @@ import {
   formatInterestLabel,
   validateConsultationForm,
 } from '../utils/diagnostic';
+import { useBlobVideoUrl } from '../utils/useBlobVideoUrl';
 
 interface ConsultationFooterProps {
   selectedInterest: ConsultationInterest;
   onInterestChange: (interest: ConsultationInterest) => void;
 }
 
-const INTEREST_OPTIONS: Array<{ value: ConsultationInterest; label: string }> = [
-  { value: 'path-1', label: 'Path 1: AI Team Training' },
+const INTEREST_PILLS: Array<{ value: ConsultationInterest; label: string }> = [
+  { value: 'path-1', label: 'Path 1: Team Training' },
   { value: 'path-2', label: 'Path 2: Website & Automation' },
-  { value: 'both', label: 'Both (Bundle)' },
+  { value: 'both', label: 'Both / Bundle' },
   { value: 'not-sure', label: 'Not Sure Yet' },
 ];
 
@@ -26,15 +27,93 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
   selectedInterest,
   onInterestChange,
 }) => {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+
   const [fullName, setFullName] = useState('');
   const [businessName, setBusinessName] = useState('');
   const [contact, setContact] = useState('');
   const [note, setNote] = useState('');
   const [errors, setErrors] = useState<ConsultationFormErrors>({});
   const [submittedValues, setSubmittedValues] = useState<ConsultationFormValues | null>(null);
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const [shouldLoadVideo, setShouldLoadVideo] = useState(false);
+  const [isSectionVisible, setIsSectionVisible] = useState(false);
+  const [videoFailed, setVideoFailed] = useState(false);
+
+  const bookendVideoUrl = useBlobVideoUrl(
+    '/media/hero-lake-loop-video.mp4',
+    !reducedMotion && shouldLoadVideo
+  );
 
   useEffect(() => {
-    // If user clicks a path CTA after already submitting, return to the form with updated selection
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => setReducedMotion(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
+
+  // Load calm lake loop when approaching the bottom section, and pause when far offscreen
+  useEffect(() => {
+    if (reducedMotion) return;
+    const el = sectionRef.current;
+    if (!el) return;
+
+    if (typeof IntersectionObserver === 'undefined') {
+      setShouldLoadVideo(true);
+      setIsSectionVisible(true);
+      return;
+    }
+
+    const preloadObserver = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setShouldLoadVideo(true);
+          preloadObserver.disconnect();
+        }
+      },
+      { rootMargin: '1500px 0px' }
+    );
+
+    const visibilityObserver = new IntersectionObserver(
+      (entries) => {
+        setIsSectionVisible(entries.some((entry) => entry.isIntersecting));
+      },
+      { rootMargin: '200px 0px' }
+    );
+
+    preloadObserver.observe(el);
+    visibilityObserver.observe(el);
+    return () => {
+      preloadObserver.disconnect();
+      visibilityObserver.disconnect();
+    };
+  }, [reducedMotion]);
+
+  useEffect(() => {
+    if (reducedMotion || videoFailed || !bookendVideoUrl) return;
+    const video = videoRef.current;
+    if (!video) return;
+
+    const syncPlayState = () => {
+      if (isSectionVisible) {
+        const p = video.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(() => {});
+        }
+      } else {
+        video.pause();
+      }
+    };
+
+    syncPlayState();
+    video.addEventListener('loadeddata', syncPlayState);
+    return () => video.removeEventListener('loadeddata', syncPlayState);
+  }, [reducedMotion, videoFailed, bookendVideoUrl, isSectionVisible]);
+
+  useEffect(() => {
     if (submittedValues && submittedValues.interest !== selectedInterest) {
       setSubmittedValues(null);
     }
@@ -70,32 +149,77 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
   };
 
   return (
-    <div id="book-call" className="scroll-mt-20 border-t border-white/10 bg-[#11171D]">
-      {/* Section 07: Consultation Form & Direct Local Contact */}
-      <section aria-labelledby="consultation-heading" className="py-20 sm:py-28">
-        <div className="mx-auto max-w-6xl px-5 sm:px-8 lg:px-10">
+    <div id="book-call" className="scroll-mt-0 bg-[#0A0E12]">
+      {/* Section 07: Calm Twilight Lake Bookend with Floating Frosted-Glass Panels */}
+      <section
+        ref={sectionRef}
+        aria-labelledby="consultation-heading"
+        className="relative overflow-hidden py-24 sm:py-32"
+      >
+        {/* High-res calm twilight lake poster at 100% native clarity */}
+        <img
+          src="/media/hero-lake-plain.jpeg"
+          alt=""
+          aria-hidden="true"
+          referrerPolicy="no-referrer"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-100"
+        />
+
+        {/* Calm looping twilight lake video (zero scrim, zero tinting) */}
+        {!reducedMotion && !videoFailed && bookendVideoUrl && (
+          <video
+            ref={videoRef}
+            src={bookendVideoUrl}
+            poster="/media/hero-lake-plain.jpeg"
+            autoPlay
+            loop
+            muted
+            playsInline
+            preload="auto"
+            aria-hidden="true"
+            onError={() => setVideoFailed(true)}
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-100"
+          />
+        )}
+
+        {/* Narrow subtle top & bottom obsidian feathers ONLY */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 z-[5] h-20 bg-gradient-to-b from-[#0A0E12] to-transparent"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-16 bg-gradient-to-t from-[#0A0E12] to-transparent"
+        />
+
+        <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-8 lg:px-10">
           <div className="max-w-2xl">
-            <p className="text-[13px] font-medium tracking-wide text-[#A3B1BD]">
+            <p className="hero-text-shadow text-[13px] font-medium tracking-wide text-[#F4F6F8]/90">
               06. Start a Conversation · Central Point, Oregon
             </p>
             <h2
               id="consultation-heading"
-              className="mt-3 text-[clamp(1.85rem,3.6vw,2.75rem)] font-semibold leading-[1.12] tracking-[-0.02em] text-[#F4F6F8]"
+              className="hero-text-shadow mt-2.5 text-[clamp(1.85rem,3.6vw,2.75rem)] font-semibold leading-[1.12] tracking-[-0.02em] text-[#F4F6F8]"
             >
               Book a free 15-minute call
             </h2>
-            <p className="mt-3 text-[15px] sm:text-base leading-relaxed text-[#A3B1BD]">
+            <p className="hero-text-shadow mt-3 text-[15px] sm:text-base leading-relaxed text-[#E4EBF0]">
               Tell me a little about your business and what is eating up your week. We will walk
               through your options in plain English—and if AI is not the right move yet, I will tell
               you straight.
             </p>
           </div>
 
-          <div className="mt-10 grid gap-8 lg:grid-cols-12 items-start">
-            {/* Form Column */}
-            <div className="rounded-2xl border border-white/12 bg-[#0A0E12] p-6 sm:p-8 lg:col-span-7">
+          <div className="mt-10 grid gap-7 lg:grid-cols-12 items-start">
+            {/* Frosted-Glass Consultation Form Column */}
+            <div className="glass-panel rounded-2xl p-6 sm:p-8 lg:col-span-7 shadow-[0_24px_64px_rgba(0,0,0,0.5)]">
               {submittedValues ? (
-                <div className="space-y-6" role="status" aria-live="polite" data-testid="form-confirmation">
+                <div
+                  className="space-y-6"
+                  role="status"
+                  aria-live="polite"
+                  data-testid="form-confirmation"
+                >
                   <div className="flex items-start gap-3.5">
                     <CheckCircle2
                       className="mt-0.5 h-6 w-6 shrink-0 text-[#64C8F0]"
@@ -105,7 +229,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
                       <h3 className="text-xl font-semibold text-[#F4F6F8]">
                         Request ready for Kris
                       </h3>
-                      <p className="mt-2 text-sm sm:text-[15px] leading-relaxed text-[#D2DCE4]">
+                      <p className="mt-2 text-sm sm:text-[15px] leading-relaxed text-[#D8E1E8]">
                         Thanks, {submittedValues.fullName}. Your details for{' '}
                         <span className="font-semibold text-[#F4F6F8]">
                           {submittedValues.businessName}
@@ -117,7 +241,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
                     </div>
                   </div>
 
-                  <dl className="grid gap-3 border-y border-white/10 py-4 text-sm sm:grid-cols-2">
+                  <dl className="grid gap-3 border-y border-white/12 py-4 text-sm sm:grid-cols-2">
                     <div>
                       <dt className="text-xs text-[#A3B1BD]">Contact</dt>
                       <dd className="mt-1 font-medium text-[#F4F6F8]">{submittedValues.contact}</dd>
@@ -131,7 +255,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
                     {submittedValues.note.trim() && (
                       <div className="sm:col-span-2">
                         <dt className="text-xs text-[#A3B1BD]">Note</dt>
-                        <dd className="mt-1 text-[#D2DCE4]">{submittedValues.note}</dd>
+                        <dd className="mt-1 text-[#D8E1E8]">{submittedValues.note}</dd>
                       </div>
                     )}
                   </dl>
@@ -147,7 +271,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
 
                     <a
                       href={CONTACT_INFO.phoneHref}
-                      className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-lg border border-white/16 bg-white/5 px-5 py-2.5 text-sm font-semibold text-[#F4F6F8] hover:bg-white/12 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
+                      className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-lg border border-white/18 bg-white/6 px-5 py-2.5 text-sm font-semibold text-[#F4F6F8] hover:bg-white/14 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
                     >
                       <Phone className="h-4 w-4" aria-hidden="true" />
                       <span>Call {CONTACT_INFO.phoneDisplay}</span>
@@ -186,7 +310,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
                         placeholder="e.g., Jordan Vance"
                         aria-invalid={Boolean(errors.fullName)}
                         aria-describedby={errors.fullName ? 'err-full-name' : undefined}
-                        className="mt-2 block min-h-[46px] w-full rounded-xl border border-white/14 bg-[#11171D] px-4 py-2.5 text-sm text-[#F4F6F8] placeholder:text-[#A3B1BD]/55 focus:border-[#64C8F0] focus:outline-none focus:ring-2 focus:ring-[#64C8F0]/35"
+                        className="mt-2 block min-h-[46px] w-full rounded-xl border border-white/16 bg-[#0A0E12]/70 px-4 py-2.5 text-sm text-[#F4F6F8] placeholder:text-[#A3B1BD]/65 focus:border-[#64C8F0] focus:outline-none focus:ring-2 focus:ring-[#64C8F0]/35"
                       />
                       {errors.fullName && (
                         <p id="err-full-name" role="alert" className="mt-1.5 text-xs font-medium text-[#F2845C]">
@@ -217,7 +341,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
                         placeholder="e.g., Applegate Ridge Plumbing"
                         aria-invalid={Boolean(errors.businessName)}
                         aria-describedby={errors.businessName ? 'err-business-name' : undefined}
-                        className="mt-2 block min-h-[46px] w-full rounded-xl border border-white/14 bg-[#11171D] px-4 py-2.5 text-sm text-[#F4F6F8] placeholder:text-[#A3B1BD]/55 focus:border-[#64C8F0] focus:outline-none focus:ring-2 focus:ring-[#64C8F0]/35"
+                        className="mt-2 block min-h-[46px] w-full rounded-xl border border-white/16 bg-[#0A0E12]/70 px-4 py-2.5 text-sm text-[#F4F6F8] placeholder:text-[#A3B1BD]/65 focus:border-[#64C8F0] focus:outline-none focus:ring-2 focus:ring-[#64C8F0]/35"
                       />
                       {errors.businessName && (
                         <p id="err-business-name" role="alert" className="mt-1.5 text-xs font-medium text-[#F2845C]">
@@ -227,58 +351,74 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
                     </div>
                   </div>
 
-                  <div className="grid gap-5 sm:grid-cols-2">
-                    <div>
-                      <label
-                        htmlFor="consult-contact"
-                        className="block text-sm font-medium text-[#F4F6F8]"
-                      >
-                        Email or Phone
-                      </label>
-                      <input
-                        id="consult-contact"
-                        name="contact"
-                        type="text"
-                        required
-                        value={contact}
-                        onChange={(e) => {
-                          setContact(e.target.value);
-                          if (errors.contact) setErrors((prev) => ({ ...prev, contact: undefined }));
-                        }}
-                        placeholder="name@company.com or (541) 555-0199"
-                        aria-invalid={Boolean(errors.contact)}
-                        aria-describedby={errors.contact ? 'err-contact' : undefined}
-                        className="mt-2 block min-h-[46px] w-full rounded-xl border border-white/14 bg-[#11171D] px-4 py-2.5 text-sm text-[#F4F6F8] placeholder:text-[#A3B1BD]/55 focus:border-[#64C8F0] focus:outline-none focus:ring-2 focus:ring-[#64C8F0]/35"
-                      />
-                      {errors.contact && (
-                        <p id="err-contact" role="alert" className="mt-1.5 text-xs font-medium text-[#F2845C]">
-                          {errors.contact}
-                        </p>
-                      )}
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="consult-interest"
-                        className="block text-sm font-medium text-[#F4F6F8]"
-                      >
-                        Interested In
-                      </label>
-                      <select
-                        id="consult-interest"
-                        name="interest"
-                        value={selectedInterest}
-                        onChange={(e) => onInterestChange(e.target.value as ConsultationInterest)}
-                        className="mt-2 block min-h-[46px] w-full rounded-xl border border-white/14 bg-[#11171D] px-4 py-2.5 text-sm text-[#F4F6F8] focus:border-[#64C8F0] focus:outline-none focus:ring-2 focus:ring-[#64C8F0]/35"
-                      >
-                        {INTEREST_OPTIONS.map((opt) => (
-                          <option key={opt.value} value={opt.value} className="bg-[#11171D] text-[#F4F6F8]">
-                            {opt.label}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
+                  <div>
+                    <label
+                      htmlFor="consult-contact"
+                      className="block text-sm font-medium text-[#F4F6F8]"
+                    >
+                      Email or Phone
+                    </label>
+                    <input
+                      id="consult-contact"
+                      name="contact"
+                      type="text"
+                      required
+                      value={contact}
+                      onChange={(e) => {
+                        setContact(e.target.value);
+                        if (errors.contact) setErrors((prev) => ({ ...prev, contact: undefined }));
+                      }}
+                      placeholder="name@company.com or (541) 555-0199"
+                      aria-invalid={Boolean(errors.contact)}
+                      aria-describedby={errors.contact ? 'err-contact' : undefined}
+                      className="mt-2 block min-h-[46px] w-full rounded-xl border border-white/16 bg-[#0A0E12]/70 px-4 py-2.5 text-sm text-[#F4F6F8] placeholder:text-[#A3B1BD]/65 focus:border-[#64C8F0] focus:outline-none focus:ring-2 focus:ring-[#64C8F0]/35"
+                    />
+                    {errors.contact && (
+                      <p id="err-contact" role="alert" className="mt-1.5 text-xs font-medium text-[#F2845C]">
+                        {errors.contact}
+                      </p>
+                    )}
                   </div>
+
+                  {/* Interactive 1-Tap Interest Pill Buttons */}
+                  <fieldset>
+                    <legend className="block text-sm font-medium text-[#F4F6F8]">
+                      Interested In
+                    </legend>
+                    <div
+                      className="mt-2.5 flex flex-wrap gap-2"
+                      role="group"
+                      aria-label="Interested in"
+                      data-testid="interest-pills"
+                    >
+                      {INTEREST_PILLS.map((pill) => {
+                        const isSelected = selectedInterest === pill.value;
+                        const activeStyle =
+                          pill.value === 'path-1'
+                            ? 'border-[#F2845C] bg-[#E0633C] text-[#0A0E12]'
+                            : pill.value === 'path-2'
+                            ? 'border-[#64C8F0] bg-[#3AA7D6] text-[#0A0E12]'
+                            : 'border-[#F4F6F8] bg-[#F4F6F8] text-[#0A0E12]';
+
+                        return (
+                          <button
+                            key={pill.value}
+                            type="button"
+                            aria-pressed={isSelected}
+                            data-testid={`interest-pill-${pill.value}`}
+                            onClick={() => onInterestChange(pill.value)}
+                            className={`min-h-[40px] rounded-full border px-4 py-1.5 text-xs sm:text-[13px] font-semibold transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] ${
+                              isSelected
+                                ? activeStyle
+                                : 'border-white/16 bg-[#0A0E12]/65 text-[#E4EBF0] hover:border-white/30 hover:bg-white/10'
+                            }`}
+                          >
+                            {pill.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </fieldset>
 
                   <div>
                     <label
@@ -294,7 +434,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
                       value={note}
                       onChange={(e) => setNote(e.target.value)}
                       placeholder="What takes up the most time in your week right now? (Optional)"
-                      className="mt-2 block w-full rounded-xl border border-white/14 bg-[#11171D] px-4 py-3 text-sm text-[#F4F6F8] placeholder:text-[#A3B1BD]/55 focus:border-[#64C8F0] focus:outline-none focus:ring-2 focus:ring-[#64C8F0]/35"
+                      className="mt-2 block w-full rounded-xl border border-white/16 bg-[#0A0E12]/70 px-4 py-3 text-sm text-[#F4F6F8] placeholder:text-[#A3B1BD]/65 focus:border-[#64C8F0] focus:outline-none focus:ring-2 focus:ring-[#64C8F0]/35"
                     />
                   </div>
 
@@ -305,7 +445,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
                     >
                       Request 15-Min Call
                     </button>
-                    <p className="text-xs text-[#A3B1BD]">
+                    <p className="text-xs text-[#D8E1E8]">
                       Direct response from Kris · Never sold or shared.
                     </p>
                   </div>
@@ -313,22 +453,22 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
               )}
             </div>
 
-            {/* Direct Local Contact Card */}
-            <aside className="rounded-2xl border border-white/12 bg-[#0A0E12] p-6 sm:p-8 lg:col-span-5">
+            {/* Frosted-Glass Direct Local Contact Card */}
+            <aside className="glass-panel rounded-2xl p-6 sm:p-8 lg:col-span-5 shadow-[0_24px_64px_rgba(0,0,0,0.5)]">
               <p className="text-xs font-semibold tracking-wide text-[#64C8F0]">
                 Direct Local Contact
               </p>
               <h3 className="mt-2 text-2xl font-semibold text-[#F4F6F8]">
                 {CONTACT_INFO.founder}
               </h3>
-              <p className="mt-1 text-sm font-medium text-[#A3B1BD]">{CONTACT_INFO.role}</p>
+              <p className="mt-1 text-sm font-medium text-[#D8E1E8]">{CONTACT_INFO.role}</p>
 
-              <div className="mt-6 space-y-4 border-t border-white/10 pt-6 text-sm">
+              <div className="mt-6 space-y-4 border-t border-white/12 pt-6 text-sm">
                 <div className="flex items-start gap-3">
-                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#A3B1BD]" aria-hidden="true" />
+                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#64C8F0]" aria-hidden="true" />
                   <div>
                     <p className="font-medium text-[#F4F6F8]">{CONTACT_INFO.location}</p>
-                    <p className="mt-0.5 text-xs text-[#A3B1BD]">{CONTACT_INFO.serviceArea}</p>
+                    <p className="mt-0.5 text-xs text-[#D8E1E8]">{CONTACT_INFO.serviceArea}</p>
                   </div>
                 </div>
 
@@ -336,7 +476,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
                   href={`mailto:${CONTACT_INFO.email}`}
                   className="flex min-h-[40px] items-center gap-3 text-[#F4F6F8] hover:text-[#64C8F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] rounded"
                 >
-                  <Mail className="h-4 w-4 shrink-0 text-[#A3B1BD]" aria-hidden="true" />
+                  <Mail className="h-4 w-4 shrink-0 text-[#64C8F0]" aria-hidden="true" />
                   <span>{CONTACT_INFO.email}</span>
                 </a>
 
@@ -344,7 +484,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
                   href={CONTACT_INFO.phoneHref}
                   className="flex min-h-[40px] items-center gap-3 tabular-nums text-[#F4F6F8] hover:text-[#64C8F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] rounded"
                 >
-                  <Phone className="h-4 w-4 shrink-0 text-[#A3B1BD]" aria-hidden="true" />
+                  <Phone className="h-4 w-4 shrink-0 text-[#64C8F0]" aria-hidden="true" />
                   <span>{CONTACT_INFO.phoneDisplay}</span>
                 </a>
 
@@ -352,14 +492,14 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
                   href={CONTACT_INFO.mainSiteUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex min-h-[40px] items-center gap-3 text-[#A3B1BD] hover:text-[#F4F6F8] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] rounded"
+                  className="flex min-h-[40px] items-center gap-3 text-[#D8E1E8] hover:text-[#F4F6F8] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] rounded"
                 >
                   <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>Main Website: {CONTACT_INFO.mainSiteLabel}</span>
                 </a>
               </div>
 
-              <div className="mt-6 border-t border-white/10 pt-5 text-xs leading-relaxed text-[#A3B1BD]">
+              <div className="mt-6 border-t border-white/12 pt-5 text-xs leading-relaxed text-[#D8E1E8]">
                 Prefer a quick phone call or coffee in Central Point or Medford? Reach out directly
                 anytime—no call centers, no outsourced account managers.
               </div>
@@ -368,11 +508,11 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
         </div>
       </section>
 
-      {/* Quiet Editorial Footer with Clickable Research Citations */}
-      <footer className="border-t border-white/10 bg-[#0A0E12] py-12">
+      {/* Slim Clean Obsidian Footer Bar with Privacy Note & Clickable Research Citations */}
+      <footer className="border-t border-white/10 bg-[#0A0E12] py-10">
         <div className="mx-auto max-w-6xl px-5 sm:px-8 lg:px-10">
           <div className="grid gap-8 md:grid-cols-12">
-            <div className="md:col-span-5 space-y-3">
+            <div className="md:col-span-5 space-y-2.5">
               <p className="text-sm font-semibold text-[#F4F6F8]">
                 KCG Consulting · AI Field Guide
               </p>
@@ -385,7 +525,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
 
             <div className="md:col-span-7">
               <p className="text-xs font-semibold text-[#F4F6F8]">Cited Research Sources (2025–2026)</p>
-              <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+              <ul className="mt-2.5 grid gap-2 sm:grid-cols-2">
                 {RESEARCH_STATS.map((stat) => (
                   <li key={stat.id}>
                     <a
@@ -403,7 +543,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
             </div>
           </div>
 
-          <div className="mt-10 flex flex-col gap-3 border-t border-white/8 pt-6 text-xs text-[#A3B1BD] sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-8 flex flex-col gap-3 border-t border-white/8 pt-5 text-xs text-[#A3B1BD] sm:flex-row sm:items-center sm:justify-between">
             <p>© {new Date().getFullYear()} KCG Consulting · Central Point, Oregon</p>
             <div className="flex flex-wrap items-center gap-4">
               <a href="#why-ai" className="hover:text-[#F4F6F8] transition-colors">

@@ -1,6 +1,7 @@
-import React from 'react';
-import { ArrowUpRight, Check, Minus } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowRight, ArrowUpRight, Check, Minus } from 'lucide-react';
 import { AI_HELPS_WITH, AI_IS_NOT, RESEARCH_STATS } from '../data/fieldGuideContent';
+import { computeCostOfWaiting } from '../utils/diagnostic';
 import { REALITY_BEAT_WINDOWS } from '../utils/scrollMath';
 import { ScrollScrubVideoSection } from './ScrollScrubVideoSection';
 
@@ -9,7 +10,86 @@ const REALITY_BEATS = [
   { id: 'not', label: '02 · What AI Is Not' },
 ] as const;
 
+const RING_RADIUS = 20;
+const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+
 export const RealityCheckSection: React.FC = () => {
+  const researchSectionRef = useRef<HTMLElement | null>(null);
+
+  const [activeStatId, setActiveStatId] = useState<string>(RESEARCH_STATS[0].id);
+  const [glowAccent, setGlowAccent] = useState<'copper' | 'alpine'>(RESEARCH_STATS[0].accent);
+  const [adminHours, setAdminHours] = useState<number>(8);
+  const [missedLeads, setMissedLeads] = useState<number>(5);
+  const [countProgress, setCountProgress] = useState<number>(0);
+
+  // Smooth count-up when scrolled into view, respecting prefers-reduced-motion
+  useEffect(() => {
+    const el = researchSectionRef.current;
+    if (!el) return;
+
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReduced || typeof IntersectionObserver === 'undefined') {
+      setCountProgress(1);
+      return;
+    }
+
+    let rafId: number | null = null;
+    let started = false;
+
+    const startAnimation = () => {
+      if (started) return;
+      started = true;
+      const startTime = performance.now();
+      const duration = 950;
+
+      const tick = (now: number) => {
+        const raw = Math.min(1, (now - startTime) / duration);
+        const eased = 1 - Math.pow(1 - raw, 3);
+        setCountProgress(eased);
+        if (raw < 1) {
+          rafId = window.requestAnimationFrame(tick);
+        }
+      };
+
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          startAnimation();
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.18 }
+    );
+
+    observer.observe(el);
+
+    return () => {
+      observer.disconnect();
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
+  }, []);
+
+  const activeStat = useMemo(
+    () => RESEARCH_STATS.find((s) => s.id === activeStatId) ?? RESEARCH_STATS[0],
+    [activeStatId]
+  );
+
+  const waitingEstimate = useMemo(
+    () => computeCostOfWaiting(adminHours, missedLeads),
+    [adminHours, missedLeads]
+  );
+
+  const handleSelectStat = (id: string, accent: 'copper' | 'alpine') => {
+    setActiveStatId(id);
+    setGlowAccent(accent);
+  };
+
   return (
     <div id="why-ai" className="relative bg-[#0A0E12]">
       {/* Untinted Scroll-Scrubbed Twilight Lake With Twin Copper & Alpine-Blue Light Currents */}
@@ -137,59 +217,390 @@ export const RealityCheckSection: React.FC = () => {
         )}
       </ScrollScrubVideoSection>
 
-      {/* 4 Verified 2025–2026 Research Stat Cards */}
+      {/* Atmospheric Oregon Topographic Data Stage + Interactive Cost-of-Waiting Mini-Calculator */}
       <section
+        ref={researchSectionRef}
         aria-labelledby="research-heading"
-        className="relative border-t border-white/10 bg-[#0A0E12] py-20 sm:py-24"
+        data-testid="research-stage"
+        className="relative overflow-hidden border-t border-white/10 bg-[#0A0E12] py-20 sm:py-28"
       >
-        <div className="mx-auto max-w-6xl px-5 sm:px-8 lg:px-10">
+        {/* Subtle Full-Bleed Oregon Topographic Elevation Contours */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 1440 960"
+          preserveAspectRatio="xMidYMid slice"
+          className="pointer-events-none absolute inset-0 h-full w-full opacity-80"
+        >
+          <g fill="none" strokeWidth="1">
+            <path
+              d="M-120 170 C 160 95, 380 230, 680 155 C 980 80, 1210 205, 1560 120"
+              stroke="rgba(244,246,248,0.06)"
+            />
+            <path
+              d="M-140 245 C 140 165, 410 315, 720 225 C 1020 140, 1240 275, 1580 195"
+              stroke="rgba(244,246,248,0.05)"
+            />
+            <path
+              d="M-100 340 C 210 250, 440 420, 760 325 C 1060 235, 1260 360, 1560 280"
+              stroke="rgba(244,246,248,0.055)"
+            />
+            <path
+              d="M-120 455 C 180 375, 470 530, 790 435 C 1090 345, 1290 465, 1560 390"
+              stroke="rgba(244,246,248,0.045)"
+            />
+            <path
+              d="M-130 580 C 190 500, 460 660, 810 565 C 1110 480, 1310 595, 1580 515"
+              stroke="rgba(244,246,248,0.055)"
+            />
+            <path
+              d="M-110 705 C 220 625, 490 780, 830 685 C 1130 600, 1320 715, 1570 645"
+              stroke="rgba(244,246,248,0.05)"
+            />
+            <path
+              d="M-120 825 C 210 760, 520 895, 860 805 C 1160 730, 1340 835, 1560 770"
+              stroke="rgba(244,246,248,0.045)"
+            />
+            {/* Closed Ridge Contour Rings (Rogue Valley / Table Rocks motif) */}
+            <ellipse
+              cx="1180"
+              cy="220"
+              rx="290"
+              ry="120"
+              transform="rotate(-12 1180 220)"
+              stroke="rgba(58,167,214,0.11)"
+            />
+            <ellipse
+              cx="1180"
+              cy="220"
+              rx="210"
+              ry="82"
+              transform="rotate(-12 1180 220)"
+              stroke="rgba(58,167,214,0.09)"
+            />
+            <ellipse
+              cx="1180"
+              cy="220"
+              rx="130"
+              ry="48"
+              transform="rotate(-12 1180 220)"
+              stroke="rgba(58,167,214,0.08)"
+            />
+            <ellipse
+              cx="230"
+              cy="730"
+              rx="320"
+              ry="130"
+              transform="rotate(10 230 730)"
+              stroke="rgba(224,99,60,0.11)"
+            />
+            <ellipse
+              cx="230"
+              cy="730"
+              rx="225"
+              ry="88"
+              transform="rotate(10 230 730)"
+              stroke="rgba(224,99,60,0.085)"
+            />
+            <ellipse
+              cx="230"
+              cy="730"
+              rx="135"
+              ry="50"
+              transform="rotate(10 230 730)"
+              stroke="rgba(224,99,60,0.075)"
+            />
+          </g>
+        </svg>
+
+        {/* Soft Ambient Radial Glow That Shifts Between High Desert Copper & Alpine Blue */}
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute -top-24 -right-24 h-[520px] w-[520px] rounded-full blur-3xl transition-opacity duration-700 ${
+            glowAccent === 'alpine' ? 'opacity-100' : 'opacity-30'
+          }`}
+          style={{
+            background:
+              'radial-gradient(circle, rgba(58,167,214,0.22) 0%, rgba(58,167,214,0.06) 45%, transparent 72%)',
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute -bottom-24 -left-24 h-[520px] w-[520px] rounded-full blur-3xl transition-opacity duration-700 ${
+            glowAccent === 'copper' ? 'opacity-100' : 'opacity-30'
+          }`}
+          style={{
+            background:
+              'radial-gradient(circle, rgba(224,99,60,0.22) 0%, rgba(224,99,60,0.06) 45%, transparent 72%)',
+          }}
+        />
+
+        <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-8 lg:px-10">
           <div className="max-w-2xl">
             <p className="text-[13px] font-medium tracking-wide text-[#A3B1BD]">
               Verified 2025–2026 Data · Independent Research
             </p>
             <h3
               id="research-heading"
-              className="mt-3 text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-[#F4F6F8]"
+              className="mt-3 text-2xl sm:text-4xl font-semibold leading-[1.12] tracking-[-0.02em] text-[#F4F6F8]"
             >
               Why local owners are paying attention now
             </h3>
             <p className="mt-3 text-[15px] leading-relaxed text-[#A3B1BD]">
-              No made-up agency numbers. Every statistic below links directly to the published
-              study.
+              No made-up agency numbers. Tap any study below to see what it means for a Southern
+              Oregon shop—or estimate your own weekly hours below.
             </p>
           </div>
 
+          {/* Interactive 4-Stat Grid with Animated Count-Up & Circular SVG Progress Rings */}
           <div className="mt-10 grid gap-5 sm:grid-cols-2">
-            {RESEARCH_STATS.map((stat) => (
-              <article
-                key={stat.id}
-                className="flex flex-col justify-between rounded-2xl border border-white/10 bg-[#11171D] p-6 sm:p-7 transition-colors hover:border-white/20"
-              >
+            {RESEARCH_STATS.map((stat) => {
+              const isSelected = stat.id === activeStat.id;
+              const isCopper = stat.accent === 'copper';
+              const strokeColor = isCopper ? '#E0633C' : '#3AA7D6';
+              const accentTextClass = isCopper ? 'text-[#F2845C]' : 'text-[#64C8F0]';
+              const activeBorderClass = isSelected
+                ? isCopper
+                  ? 'border-[#E0633C]/60 bg-[#141B22]/90 shadow-[0_16px_48px_rgba(224,99,60,0.12)]'
+                  : 'border-[#3AA7D6]/60 bg-[#141B22]/90 shadow-[0_16px_48px_rgba(58,167,214,0.12)]'
+                : 'border-white/10 bg-[#11171D]/80 hover:border-white/22 hover:bg-[#141B22]/85';
+
+              const animatedVal = stat.percentValue * countProgress;
+              const formattedNumber = stat.decimals
+                ? `${animatedVal.toFixed(stat.decimals)}%`
+                : `${Math.round(animatedVal)}%`;
+              const dashOffset =
+                RING_CIRCUMFERENCE * (1 - (stat.percentValue / 100) * countProgress);
+
+              return (
+                <article
+                  key={stat.id}
+                  data-testid={`research-stat-${stat.id}`}
+                  data-active={isSelected ? 'true' : 'false'}
+                  className={`flex flex-col justify-between rounded-2xl border p-6 sm:p-7 backdrop-blur-md transition-all duration-300 ${activeBorderClass}`}
+                >
+                  <button
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => handleSelectStat(stat.id, stat.accent)}
+                    onFocus={() => handleSelectStat(stat.id, stat.accent)}
+                    className="w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] rounded-lg"
+                  >
+                    <div className="flex items-start justify-between gap-4">
+                      <div>
+                        <p className="text-4xl sm:text-[44px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-[#F4F6F8]">
+                          {formattedNumber}
+                        </p>
+                        <h4 className="mt-3.5 text-base sm:text-[17px] font-semibold leading-snug text-[#F4F6F8]">
+                          {stat.headline}
+                        </h4>
+                      </div>
+
+                      {/* Crisp SVG Circular Progress Ring */}
+                      <div className="relative h-14 w-14 shrink-0" aria-hidden="true">
+                        <svg viewBox="0 0 48 48" className="h-full w-full -rotate-90">
+                          <circle
+                            cx="24"
+                            cy="24"
+                            r={RING_RADIUS}
+                            fill="none"
+                            stroke="rgba(244,246,248,0.1)"
+                            strokeWidth="3.5"
+                          />
+                          <circle
+                            cx="24"
+                            cy="24"
+                            r={RING_RADIUS}
+                            fill="none"
+                            stroke={strokeColor}
+                            strokeWidth="3.5"
+                            strokeLinecap="round"
+                            strokeDasharray={RING_CIRCUMFERENCE}
+                            strokeDashoffset={dashOffset}
+                          />
+                        </svg>
+                        <span
+                          className={`absolute inset-0 flex items-center justify-center text-[10px] font-semibold tabular-nums ${accentTextClass}`}
+                        >
+                          {stat.figure}
+                        </span>
+                      </div>
+                    </div>
+
+                    <p className="mt-2.5 text-sm sm:text-[15px] leading-relaxed text-[#A3B1BD]">
+                      {stat.detail}
+                    </p>
+                  </button>
+
+                  <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/8 pt-4">
+                    <a
+                      href={stat.sourceUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-xs font-medium text-[#A3B1BD] hover:text-[#64C8F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] rounded"
+                    >
+                      <span>Source: {stat.sourceLabel}</span>
+                      <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    </a>
+                    <span
+                      className={`text-[11px] font-semibold transition-opacity ${
+                        isSelected ? `${accentTextClass} opacity-100` : 'text-[#A3B1BD]/70 opacity-80'
+                      }`}
+                    >
+                      {isSelected ? 'Spotlight active' : 'Tap for local takeaway'}
+                    </span>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+
+          {/* Active Spotlight Takeaway Bar ("What this means in Southern Oregon") */}
+          <div
+            data-testid="stat-spotlight"
+            aria-live="polite"
+            className="glass-panel mt-5 rounded-2xl px-6 py-5 transition-colors duration-300"
+          >
+            <p
+              className={`text-xs font-semibold tracking-wide ${
+                activeStat.accent === 'copper' ? 'text-[#F2845C]' : 'text-[#64C8F0]'
+              }`}
+            >
+              What this means in Southern Oregon · {activeStat.figure} ({activeStat.sourceLabel})
+            </p>
+            <p className="mt-2 text-sm sm:text-[15px] leading-relaxed text-[#F4F6F8]">
+              {activeStat.localTakeaway}
+            </p>
+          </div>
+
+          {/* Interactive "Quick Cost-of-Waiting" Mini-Calculator */}
+          <div
+            data-testid="cost-of-waiting-calculator"
+            className="glass-panel mt-8 rounded-2xl p-6 sm:p-8"
+          >
+            <div className="grid gap-8 lg:grid-cols-12 items-center">
+              {/* Sliders Column */}
+              <div className="lg:col-span-7 space-y-6">
                 <div>
-                  <p className="text-4xl sm:text-[44px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-[#F4F6F8]">
-                    {stat.figure}
+                  <p className="text-xs font-semibold tracking-wide text-[#F2845C]">
+                    Quick Cost-of-Waiting Check · Illustrative Estimate
                   </p>
-                  <h4 className="mt-4 text-base sm:text-[17px] font-semibold leading-snug text-[#F4F6F8]">
-                    {stat.headline}
+                  <h4 className="mt-1.5 text-xl sm:text-2xl font-semibold tracking-[-0.015em] text-[#F4F6F8]">
+                    What does a busy week add up to over a year?
                   </h4>
-                  <p className="mt-2.5 text-sm sm:text-[15px] leading-relaxed text-[#A3B1BD]">
-                    {stat.detail}
-                  </p>
                 </div>
 
-                <div className="mt-6 border-t border-white/8 pt-4">
-                  <a
-                    href={stat.sourceUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-[#A3B1BD] hover:text-[#64C8F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] rounded"
-                  >
-                    <span>Source: {stat.sourceLabel}</span>
-                    <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  </a>
+                {/* Slider 1: Admin Hours */}
+                <div>
+                  <div className="flex items-baseline justify-between gap-4">
+                    <label
+                      htmlFor="slider-admin-hours"
+                      className="text-sm font-medium text-[#E4EBF0]"
+                    >
+                      Hours your crew spends on repetitive quotes, emails &amp; admin each week
+                    </label>
+                    <span className="shrink-0 text-base font-semibold tabular-nums text-[#F2845C]">
+                      {adminHours} hrs/wk
+                    </span>
+                  </div>
+                  <input
+                    id="slider-admin-hours"
+                    type="range"
+                    min={2}
+                    max={30}
+                    step={1}
+                    value={adminHours}
+                    onChange={(e) => {
+                      setAdminHours(Number(e.target.value));
+                      setGlowAccent('copper');
+                    }}
+                    className="mt-3 h-2 w-full cursor-pointer appearance-none rounded-full bg-white/15 accent-[#E0633C]"
+                  />
+                  <div className="mt-1.5 flex justify-between text-[11px] tabular-nums text-[#A3B1BD]">
+                    <span>2 hrs/wk</span>
+                    <span>15 hrs/wk</span>
+                    <span>30 hrs/wk</span>
+                  </div>
                 </div>
-              </article>
-            ))}
+
+                {/* Slider 2: Missed/Delayed Leads */}
+                <div>
+                  <div className="flex items-baseline justify-between gap-4">
+                    <label
+                      htmlFor="slider-missed-leads"
+                      className="text-sm font-medium text-[#E4EBF0]"
+                    >
+                      Incoming calls or web leads missed/delayed per week
+                    </label>
+                    <span className="shrink-0 text-base font-semibold tabular-nums text-[#64C8F0]">
+                      {missedLeads} /wk
+                    </span>
+                  </div>
+                  <input
+                    id="slider-missed-leads"
+                    type="range"
+                    min={1}
+                    max={20}
+                    step={1}
+                    value={missedLeads}
+                    onChange={(e) => {
+                      setMissedLeads(Number(e.target.value));
+                      setGlowAccent('alpine');
+                    }}
+                    className="mt-3 h-2 w-full cursor-pointer appearance-none rounded-full bg-white/15 accent-[#3AA7D6]"
+                  />
+                  <div className="mt-1.5 flex justify-between text-[11px] tabular-nums text-[#A3B1BD]">
+                    <span>1 /wk</span>
+                    <span>10 /wk</span>
+                    <span>20 /wk</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Live Annualized Readout Column */}
+              <div className="lg:col-span-5 rounded-xl border border-white/12 bg-[#0A0E12]/80 p-5 sm:p-6 space-y-5">
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+                  <div className="border-b border-white/10 pb-4 sm:border-b-0 sm:pb-0 lg:border-b lg:pb-4">
+                    <p className="text-xs font-medium text-[#A3B1BD]">
+                      Admin hours spent per year (50 wks)
+                    </p>
+                    <p
+                      data-testid="calc-annual-admin"
+                      className="mt-1 text-3xl font-semibold tracking-[-0.02em] tabular-nums text-[#F4F6F8]"
+                    >
+                      {waitingEstimate.annualAdminHours.toLocaleString()} hrs/yr
+                    </p>
+                    <p className="mt-1 text-xs leading-relaxed text-[#F2845C] tabular-nums">
+                      ~{waitingEstimate.reclaimableHoursMin.toLocaleString()}–
+                      {waitingEstimate.reclaimableHoursMax.toLocaleString()} hrs/yr realistically
+                      reclaimable (35%–50% illustrative estimate)
+                    </p>
+                  </div>
+
+                  <div>
+                    <p className="text-xs font-medium text-[#A3B1BD]">
+                      Delayed / missed inquiries per year
+                    </p>
+                    <p
+                      data-testid="calc-annual-leads"
+                      className="mt-1 text-3xl font-semibold tracking-[-0.02em] tabular-nums text-[#64C8F0]"
+                    >
+                      {waitingEstimate.annualMissedLeads.toLocaleString()} leads/yr
+                    </p>
+                    <p className="mt-1 text-xs text-[#A3B1BD]">
+                      Prospects waiting while your crew is in the field.
+                    </p>
+                  </div>
+                </div>
+
+                <a
+                  href="#find-your-fit"
+                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#F4F6F8] px-5 py-2.5 text-xs sm:text-sm font-semibold text-[#0A0E12] hover:bg-white transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
+                >
+                  <span>Match These Numbers to a Path</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </a>
+              </div>
+            </div>
           </div>
         </div>
       </section>

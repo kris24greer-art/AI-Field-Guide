@@ -263,6 +263,36 @@ export function computePath1BendPricing(
   };
 }
 
+export interface CostOfWaitingEstimate {
+  adminHoursPerWeek: number;
+  missedLeadsPerWeek: number;
+  annualAdminHours: number;
+  reclaimableHoursMin: number;
+  reclaimableHoursMax: number;
+  annualMissedLeads: number;
+}
+
+/**
+ * Computes illustrative annual admin hours, realistic reclaimable range (~35%–50%),
+ * and annual delayed/missed inquiries based on a 50-working-week year.
+ */
+export function computeCostOfWaiting(
+  adminHoursPerWeek: number,
+  missedLeadsPerWeek: number
+): CostOfWaitingEstimate {
+  const safeAdmin = Math.min(30, Math.max(2, Math.round(Number.isFinite(adminHoursPerWeek) ? adminHoursPerWeek : 8)));
+  const safeLeads = Math.min(20, Math.max(1, Math.round(Number.isFinite(missedLeadsPerWeek) ? missedLeadsPerWeek : 5)));
+  const annualAdminHours = safeAdmin * 50;
+  return {
+    adminHoursPerWeek: safeAdmin,
+    missedLeadsPerWeek: safeLeads,
+    annualAdminHours,
+    reclaimableHoursMin: Math.round(annualAdminHours * 0.35),
+    reclaimableHoursMax: Math.round(annualAdminHours * 0.5),
+    annualMissedLeads: safeLeads * 50,
+  };
+}
+
 export interface ConsultationFormValues {
   fullName: string;
   businessName: string;

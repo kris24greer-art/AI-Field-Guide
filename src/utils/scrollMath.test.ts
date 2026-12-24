@@ -13,6 +13,7 @@ import {
   computeBendCenterProgress,
   RIVER_BEND_WINDOWS,
   REALITY_BEAT_WINDOWS,
+  DIAGNOSTIC_STOP_WINDOWS,
 } from './scrollMath';
 
 test('clamp keeps values within bounds and handles NaN', () => {
@@ -122,6 +123,28 @@ test('computeActiveBend supports 2-beat reality check travel gaps and windows', 
   assert.equal(computeActiveBend(0.95, REALITY_BEAT_WINDOWS), null);
 });
 
+test('computeActiveBend supports 3-stop diagnostic travel gaps and reveal windows', () => {
+  const travelGaps = [0.0, 0.04, 0.35, 0.40, 0.67, 0.71, 0.96, 1.0];
+  for (const p of travelGaps) {
+    assert.equal(
+      computeActiveBend(p, DIAGNOSTIC_STOP_WINDOWS),
+      null,
+      `Expected open-lake gap at progress ${p}`
+    );
+  }
+  assert.equal(computeActiveBend(0.07, DIAGNOSTIC_STOP_WINDOWS), 0);
+  assert.equal(computeActiveBend(0.20, DIAGNOSTIC_STOP_WINDOWS), 0);
+  assert.equal(computeActiveBend(0.34, DIAGNOSTIC_STOP_WINDOWS), 0);
+
+  assert.equal(computeActiveBend(0.42, DIAGNOSTIC_STOP_WINDOWS), 1);
+  assert.equal(computeActiveBend(0.54, DIAGNOSTIC_STOP_WINDOWS), 1);
+  assert.equal(computeActiveBend(0.65, DIAGNOSTIC_STOP_WINDOWS), 1);
+
+  assert.equal(computeActiveBend(0.72, DIAGNOSTIC_STOP_WINDOWS), 2);
+  assert.equal(computeActiveBend(0.83, DIAGNOSTIC_STOP_WINDOWS), 2);
+  assert.equal(computeActiveBend(0.94, DIAGNOSTIC_STOP_WINDOWS), 2);
+});
+
 test('computeBendCenterProgress lands squarely inside the requested bend reveal window', () => {
   for (let i = 0; i < RIVER_BEND_WINDOWS.length; i++) {
     const center = computeBendCenterProgress(i, RIVER_BEND_WINDOWS);
@@ -130,5 +153,9 @@ test('computeBendCenterProgress lands squarely inside the requested bend reveal 
   for (let i = 0; i < REALITY_BEAT_WINDOWS.length; i++) {
     const center = computeBendCenterProgress(i, REALITY_BEAT_WINDOWS);
     assert.equal(computeActiveBend(center, REALITY_BEAT_WINDOWS), i);
+  }
+  for (let i = 0; i < DIAGNOSTIC_STOP_WINDOWS.length; i++) {
+    const center = computeBendCenterProgress(i, DIAGNOSTIC_STOP_WINDOWS);
+    assert.equal(computeActiveBend(center, DIAGNOSTIC_STOP_WINDOWS), i);
   }
 });

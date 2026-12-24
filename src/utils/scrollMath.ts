@@ -39,6 +39,22 @@ export const REALITY_BEAT_WINDOWS: readonly RevealWindow[] = [
   { start: 0.55, end: 0.88 },
 ];
 
+/**
+ * Alternating open-lake travel zones and 3 stop reveal windows for the Diagnostic + Examples journey:
+ * - 0.00 - 0.07: open glowing lake
+ * - 0.07 - 0.34: Stop 01 — Interactive "Which Path Fits Your Business?" diagnostic
+ * - 0.34 - 0.42: open glowing lake transition
+ * - 0.42 - 0.65: Stop 02 — Fictional Example 1 (Applegate Ridge Plumbing)
+ * - 0.65 - 0.72: open glowing lake transition
+ * - 0.72 - 0.94: Stop 03 — Fictional Example 2 (Rogue Valley Hearth & Patio)
+ * - 0.94 - 1.00: open glowing lake exit
+ */
+export const DIAGNOSTIC_STOP_WINDOWS: readonly RevealWindow[] = [
+  { start: 0.07, end: 0.34 },
+  { start: 0.42, end: 0.65 },
+  { start: 0.72, end: 0.94 },
+];
+
 export function clamp(value: number, min: number, max: number): number {
   if (Number.isNaN(value)) return min;
   if (value < min) return min;

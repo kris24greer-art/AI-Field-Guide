@@ -1,8 +1,12 @@
 export interface ResearchStat {
   id: string;
   figure: string;
+  percentValue: number;
+  decimals?: number;
+  accent: 'copper' | 'alpine';
   headline: string;
   detail: string;
+  localTakeaway: string;
   sourceLabel: string;
   sourceUrl: string;
 }
@@ -56,18 +60,27 @@ export const RESEARCH_STATS: ResearchStat[] = [
   {
     id: 'st-louis-fed',
     figure: '39.2%',
+    percentValue: 39.2,
+    decimals: 1,
+    accent: 'alpine',
     headline: 'of U.S. workers used generative AI by Q2 2026',
     detail:
       'Workers report a 33% productivity boost per AI-assisted hour, and 33.5% of daily users save 4+ hours every week.',
+    localTakeaway:
+      'In the Rogue Valley, reclaiming 4+ hours a week means getting estimates out the same day instead of catching up on Sunday night.',
     sourceLabel: 'Federal Reserve Bank of St. Louis (FRED)',
     sourceUrl: 'https://fred.stlouisfed.org/blog/2026/08/does-generative-ai-save-time-at-work',
   },
   {
     id: 'us-chamber',
     figure: '58%',
+    percentValue: 58,
+    accent: 'copper',
     headline: 'of U.S. small businesses already use generative AI',
     detail:
       'Rather than shrinking headcount, 82% of AI-adopting small businesses grew their workforce as capacity expanded.',
+    localTakeaway:
+      'Local crews are not replacing good tradespeople—they are clearing office bottlenecks so the same shop can take on more profitable work.',
     sourceLabel: 'U.S. Chamber of Commerce',
     sourceUrl:
       'https://www.uschamber.com/technology/empowering-small-business-the-impact-of-technology-on-u-s-small-business',
@@ -75,18 +88,26 @@ export const RESEARCH_STATS: ResearchStat[] = [
   {
     id: 'salesforce-smb',
     figure: '85%',
+    percentValue: 85,
+    accent: 'copper',
     headline: 'of SMB leaders say AI is critical to staying competitive',
     detail:
       'Yet 54% lack in-house expertise to roll it out cleanly and juggle an average of 10 disconnected apps.',
+    localTakeaway:
+      'You do not need ten shiny apps—just a calm, private setup tailored to how your Southern Oregon team already quotes, schedules, and bills.',
     sourceLabel: 'Salesforce SMB Trends (Dec 2026)',
     sourceUrl: 'https://www.salesforce.com/news/stories/smb-ai-trends/',
   },
   {
     id: 'lead-response',
     figure: '56%',
+    percentValue: 56,
+    accent: 'alpine',
     headline: 'of local business phone calls are answered live',
     detail:
       '78% of callers move on after an unanswered call, and the average web lead waits 42 hours for a reply.',
+    localTakeaway:
+      'When a Medford or Grants Pass homeowner needs a quote while you are on a job site, replying in 30 seconds instead of 42 hours wins the job.',
     sourceLabel: 'Vendasta / CallRail / Invoca / HBR',
     sourceUrl: 'https://www.vendasta.com/blog/lead-response-time/',
   },
