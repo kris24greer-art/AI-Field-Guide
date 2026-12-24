@@ -76,6 +76,10 @@ export const PathComparisonSection: React.FC<PathComparisonSectionProps> = ({ on
             >
               Path 1 vs. Path 2 at a Glance
             </h2>
+            <p className="hero-text-shadow mt-2 text-sm sm:text-[15px] leading-relaxed text-[#F4F7FA]">
+              Compare both paths side by side so you can pick the right starting point before we
+              talk.
+            </p>
           </div>
         </SectionPhaseReveal>
 
@@ -206,28 +210,34 @@ export const PathComparisonSection: React.FC<PathComparisonSectionProps> = ({ on
                     <div className="flex flex-wrap items-baseline justify-between gap-x-2">
                       <dt className="text-[#C4D2DF]">Tier 2 · Website + Instant Reply</dt>
                       <dd className="font-semibold text-[#F4F7FA]">
-                        $995 <span className="font-normal text-[#BCCAD8]">($1,995 Std)</span> + $349/mo
+                        $995 Founding{' '}
+                        <span className="font-normal text-[#BCCAD8]">($1,995 Std)</span> + $349/mo
                       </dd>
                     </div>
                     <div className="flex flex-wrap items-baseline justify-between gap-x-2">
                       <dt className="text-[#C4D2DF]">Tier 2 + Operations Autopilot</dt>
                       <dd className="font-semibold text-[#F4F7FA]">
-                        $1,495 Founding + $498/mo
+                        $1,495 Founding{' '}
+                        <span className="font-normal text-[#BCCAD8]">($2,495 Std)</span> + $498/mo
                       </dd>
                     </div>
                     <div className="flex flex-wrap items-baseline justify-between gap-x-2">
                       <dt className="text-[#C4D2DF]">Tier 3 · Full Local Authority</dt>
                       <dd className="font-semibold text-[#F4F7FA]">
-                        From $2,995 Founding + From $895/mo
+                        From $2,995 Founding{' '}
+                        <span className="font-normal text-[#BCCAD8]">($3,995 Std)</span> + From
+                        $895/mo
                       </dd>
                     </div>
                   </dl>
                   <p className="mt-2.5 border-t border-white/12 pt-2 text-[11px] leading-snug text-[#C4D2DF]">
-                    Active Tier 2/3 clients also unlock{' '}
+                    Founding setup rates apply to the first 5 Southern Oregon partner spots. Active
+                    Tier 2/3 clients unlock{' '}
                     <span className="font-semibold text-[#F2845C]">
                       $250 off Path 1 + $149/mo Small Team Advisory
                     </span>
-                    .
+                    . Already love your site? Add standalone Operations Autopilot for{' '}
+                    <span className="font-semibold text-[#F4F7FA]">$500 setup + $149/mo</span>.
                   </p>
                 </div>
 

@@ -188,11 +188,16 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
               The fast-payback entry into AI workflows—train your existing staff while keeping your
               current website.
             </p>
-            <div className="mt-4 flex items-baseline justify-between border-t border-white/14 pt-3.5 text-sm">
-              <span className="text-xs text-[#BCCAD8]">Starting Rate</span>
-              <span className="font-semibold tabular-nums text-[#F4F7FA]">
-                From $750 + $199/mo
-              </span>
+            <div className="mt-4 border-t border-white/14 pt-3.5">
+              <div className="flex items-baseline justify-between gap-2 text-sm">
+                <span className="text-xs text-[#BCCAD8]">Starting Rate</span>
+                <span className="font-semibold tabular-nums text-[#F4F7FA]">
+                  From $750 setup + $199/mo
+                </span>
+              </div>
+              <p className="mt-1 text-[11px] leading-snug text-[#C4D2DF]">
+                1-Week Launch Sprint + Monthly Advisory · Keep your current website
+              </p>
             </div>
             <a
               href="#path-1"
@@ -336,9 +341,16 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
               The fast-payback entry into AI workflows—train your existing staff while keeping your
               current website.
             </p>
-            <div className="mt-3.5 flex items-baseline justify-between border-t border-white/14 pt-3 text-sm">
-              <span className="text-xs text-[#BCCAD8]">Starting Rate</span>
-              <span className="font-semibold tabular-nums text-[#F4F7FA]">From $750 + $199/mo</span>
+            <div className="mt-3.5 border-t border-white/14 pt-3">
+              <div className="flex items-baseline justify-between gap-2 text-sm">
+                <span className="text-xs text-[#BCCAD8]">Starting Rate</span>
+                <span className="font-semibold tabular-nums text-[#F4F7FA]">
+                  From $750 setup + $199/mo
+                </span>
+              </div>
+              <p className="mt-1 text-[11px] leading-snug text-[#C4D2DF]">
+                1-Week Launch Sprint + Monthly Advisory · Keep your current website
+              </p>
             </div>
             <a
               href="#path-1"
