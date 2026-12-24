@@ -160,7 +160,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                   {BUNDLE_INTRO_HIGHLIGHTS.map((chip) => (
                     <div
                       key={chip.label}
-                      className={`rounded-xl border px-3.5 py-2.5 bg-[#0A0E12]/74 ${
+                      className={`rounded-xl border backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] px-3.5 py-2.5 bg-[#0C1116]/52 ${
                         chip.accent === 'copper' ? 'border-[#E0633C]/38' : 'border-[#3AA7D6]/38'
                       }`}
                     >
@@ -181,7 +181,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                   tabIndex={activeBend === 0 ? 0 : -1}
                   data-testid="bundle-intro-next"
                   onClick={() => jumpToBend(1)}
-                  className="mt-3.5 inline-flex min-h-[36px] items-center gap-2 text-xs sm:text-sm font-semibold text-[#F4F7FA] hover:text-[#64C8F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] rounded"
+                  className="apple-glass-pill mt-4 inline-flex min-h-[36px] items-center gap-2 rounded-full px-4 py-1.5 text-xs sm:text-sm font-semibold text-[#F4F7FA] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
                 >
                   <span>Keep scrolling or click a stop below to build your plan</span>
                   <ArrowDown className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -202,16 +202,16 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                 className="glass-panel max-h-full w-full overflow-y-auto overflow-x-hidden rounded-2xl p-3.5 sm:p-4 lg:px-5 lg:py-4"
               >
                 {/* Mobile 2-Tab Switch so Stop 02 fits 375px-390px cleanly */}
-                <div className="mb-2.5 grid grid-cols-2 gap-1.5 rounded-full border border-white/16 bg-white/5 p-1 lg:hidden">
+                <div className="apple-glass-track mb-2.5 grid grid-cols-2 gap-1 rounded-full p-1 lg:hidden">
                   <button
                     type="button"
                     tabIndex={activeBend === 1 ? 0 : -1}
                     aria-pressed={mobilePanel === 'controls'}
                     onClick={() => setMobilePanel('controls')}
-                    className={`min-h-[32px] rounded-full px-2.5 py-1 text-xs font-semibold transition-colors ${
+                    className={`apple-bubble-btn min-h-[32px] rounded-full border px-2.5 py-1 text-xs font-semibold ${
                       mobilePanel === 'controls'
-                        ? 'bg-[#F4F7FA] text-[#0A0E12]'
-                        : 'text-[#DCE5EE] hover:text-white'
+                        ? 'border-white/40 bg-[#F4F7FA] text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.6)]'
+                        : 'border-transparent text-[#DCE5EE] hover:border-white/28 hover:bg-white/16 hover:text-white'
                     }`}
                   >
                     1. Build Plan
@@ -221,10 +221,10 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                     tabIndex={activeBend === 1 ? 0 : -1}
                     aria-pressed={mobilePanel === 'result'}
                     onClick={() => setMobilePanel('result')}
-                    className={`min-h-[32px] rounded-full px-2.5 py-1 text-xs font-semibold transition-colors ${
+                    className={`apple-bubble-btn min-h-[32px] rounded-full border px-2.5 py-1 text-xs font-semibold ${
                       mobilePanel === 'result'
-                        ? 'bg-[#F4F7FA] text-[#0A0E12]'
-                        : 'text-[#DCE5EE] hover:text-white'
+                        ? 'border-white/40 bg-[#F4F7FA] text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.6)]'
+                        : 'border-transparent text-[#DCE5EE] hover:border-white/28 hover:bg-white/16 hover:text-white'
                     }`}
                   >
                     2. Live Estimate
@@ -248,7 +248,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                       <legend className="text-xs font-semibold text-[#F4F7FA]">
                         1. Team Size
                       </legend>
-                      <div className="mt-1 grid grid-cols-3 gap-1.5">
+                      <div className="apple-glass-track mt-1 grid grid-cols-3 gap-1 rounded-full p-1">
                         {TEAM_OPTIONS.map((opt) => {
                           const selected = teamSize === opt.value;
                           return (
@@ -259,10 +259,10 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                               aria-pressed={selected}
                               data-testid={`builder-team-${opt.value}`}
                               onClick={() => setTeamSize(opt.value)}
-                              className={`min-h-[32px] min-w-0 rounded-lg border px-2 py-1 text-center text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] ${
+                              className={`apple-bubble-btn min-h-[32px] min-w-0 rounded-full border px-2 py-1 text-center text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] ${
                                 selected
-                                  ? 'border-[#F4F7FA] bg-[#F4F7FA] text-[#0A0E12]'
-                                  : 'border-white/16 bg-white/5 text-[#DCE5EE] hover:border-white/28 hover:bg-white/10'
+                                  ? 'border-white/40 bg-[#F4F7FA] text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.6)]'
+                                  : 'border-transparent text-[#DCE5EE] hover:border-white/28 hover:bg-white/16 hover:text-white'
                               }`}
                             >
                               {opt.label} people
@@ -277,17 +277,17 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                       <legend className="text-xs font-semibold text-[#F4F7FA]">
                         2. Toggle Any Combination
                       </legend>
-                      <div className="mt-1 space-y-1.5">
+                      <div className="mt-1.5 space-y-1.5">
                         <button
                           type="button"
                           tabIndex={activeBend === 1 ? 0 : -1}
                           aria-pressed={includePath1}
                           data-testid="builder-toggle-path1"
                           onClick={() => setIncludePath1((v) => !v)}
-                          className={`flex min-h-[34px] w-full min-w-0 items-center justify-between gap-2 rounded-lg border px-3 py-1 text-left text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2845C] ${
+                          className={`apple-bubble-btn flex min-h-[36px] w-full min-w-0 items-center justify-between gap-2 rounded-xl border px-3 py-1.5 text-left text-xs font-semibold backdrop-blur-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2845C] ${
                             includePath1
-                              ? 'border-[#F2845C]/80 bg-[#E0633C]/22 text-[#F4F7FA]'
-                              : 'border-white/16 bg-white/5 text-[#DCE5EE] hover:bg-white/10'
+                              ? 'border-[#F2845C]/80 bg-[#E0633C]/26 text-[#F4F7FA] shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]'
+                              : 'border-white/18 bg-[#0C1116]/52 text-[#DCE5EE] hover:border-white/28 hover:bg-white/16 hover:text-white'
                           }`}
                         >
                           <span className="min-w-0">Path 1: AI Team Training &amp; Advisory</span>
@@ -309,10 +309,10 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                           aria-pressed={includePath2}
                           data-testid="builder-toggle-path2"
                           onClick={() => setIncludePath2((v) => !v)}
-                          className={`flex min-h-[34px] w-full min-w-0 items-center justify-between gap-2 rounded-lg border px-3 py-1 text-left text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] ${
+                          className={`apple-bubble-btn flex min-h-[36px] w-full min-w-0 items-center justify-between gap-2 rounded-xl border px-3 py-1.5 text-left text-xs font-semibold backdrop-blur-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] ${
                             includePath2
-                              ? 'border-[#64C8F0]/80 bg-[#3AA7D6]/22 text-[#F4F7FA]'
-                              : 'border-white/16 bg-white/5 text-[#DCE5EE] hover:bg-white/10'
+                              ? 'border-[#64C8F0]/80 bg-[#3AA7D6]/26 text-[#F4F7FA] shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]'
+                              : 'border-white/18 bg-[#0C1116]/52 text-[#DCE5EE] hover:border-white/28 hover:bg-white/16 hover:text-white'
                           }`}
                         >
                           <span className="min-w-0">Path 2: Operations Autopilot &amp; Automation</span>
@@ -329,10 +329,10 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                         </button>
 
                         <div
-                          className={`rounded-lg border p-1.5 transition-colors ${
+                          className={`rounded-xl border p-1.5 backdrop-blur-md transition-colors ${
                             includeWebsite
-                              ? 'border-white/30 bg-white/[0.08]'
-                              : 'border-white/16 bg-white/5'
+                              ? 'border-white/28 bg-[#0C1116]/58 shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]'
+                              : 'border-white/18 bg-[#0C1116]/48'
                           }`}
                         >
                           <button
@@ -341,7 +341,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                             aria-pressed={includeWebsite}
                             data-testid="builder-toggle-website"
                             onClick={() => setIncludeWebsite((v) => !v)}
-                            className="flex min-h-[28px] w-full min-w-0 items-center justify-between gap-2 px-1.5 text-left text-xs font-semibold text-[#F4F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] rounded"
+                            className="apple-bubble-btn flex min-h-[30px] w-full min-w-0 items-center justify-between gap-2 rounded-lg px-2 text-left text-xs font-semibold text-[#F4F7FA] hover:bg-white/12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
                           >
                             <span className="min-w-0">New Local Website (Tier 1 / 2 / 3)</span>
                             <span
@@ -358,7 +358,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
 
                           {includeWebsite && (
                             <div
-                              className="mt-1.5 grid grid-cols-3 gap-1.5"
+                              className="apple-glass-track mt-1.5 grid grid-cols-3 gap-1 rounded-full p-1"
                               role="group"
                               aria-label="Select website tier"
                             >
@@ -372,10 +372,10 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                                     aria-pressed={active}
                                     data-testid={`builder-website-${t.value}`}
                                     onClick={() => setWebsiteTier(t.value)}
-                                    className={`min-h-[28px] rounded-md border px-2 py-0.5 text-[11px] font-semibold transition-colors ${
+                                    className={`apple-bubble-btn min-h-[28px] rounded-full border px-2 py-0.5 text-[11px] font-semibold ${
                                       active
-                                        ? 'border-[#64C8F0] bg-[#3AA7D6] text-[#0A0E12]'
-                                        : 'border-white/16 bg-[#0A0E12]/65 text-[#DCE5EE] hover:bg-white/10'
+                                        ? 'border-[#64C8F0]/80 bg-[#3AA7D6] text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]'
+                                        : 'border-transparent text-[#DCE5EE] hover:border-white/28 hover:bg-white/16 hover:text-white'
                                     }`}
                                   >
                                     {t.label}
@@ -393,17 +393,17 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                       <legend className="text-xs font-semibold text-[#F4F7FA]">
                         3. Rate Mode
                       </legend>
-                      <div className="mt-1 grid grid-cols-2 gap-1.5">
+                      <div className="apple-glass-track mt-1 grid grid-cols-2 gap-1 rounded-full p-1">
                         <button
                           type="button"
                           tabIndex={activeBend === 1 ? 0 : -1}
                           aria-pressed={rateMode === 'founding'}
                           data-testid="builder-rate-founding"
                           onClick={() => setRateMode('founding')}
-                          className={`min-h-[32px] min-w-0 rounded-lg border px-2 py-1 text-center text-[11px] sm:text-xs font-semibold transition-colors ${
+                          className={`apple-bubble-btn min-h-[32px] min-w-0 rounded-full border px-2 py-1 text-center text-[11px] sm:text-xs font-semibold ${
                             rateMode === 'founding'
-                              ? 'border-[#64C8F0] bg-[#3AA7D6] text-[#0A0E12]'
-                              : 'border-white/16 bg-white/5 text-[#DCE5EE] hover:bg-white/10'
+                              ? 'border-[#64C8F0]/80 bg-[#3AA7D6] text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]'
+                              : 'border-transparent text-[#DCE5EE] hover:border-white/28 hover:bg-white/16 hover:text-white'
                           }`}
                         >
                           Founding Partner · 5 Spots
@@ -414,10 +414,10 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                           aria-pressed={rateMode === 'standard'}
                           data-testid="builder-rate-standard"
                           onClick={() => setRateMode('standard')}
-                          className={`min-h-[32px] min-w-0 rounded-lg border px-2 py-1 text-center text-[11px] sm:text-xs font-semibold transition-colors ${
+                          className={`apple-bubble-btn min-h-[32px] min-w-0 rounded-full border px-2 py-1 text-center text-[11px] sm:text-xs font-semibold ${
                             rateMode === 'standard'
-                              ? 'border-[#F4F7FA] bg-[#F4F7FA] text-[#0A0E12]'
-                              : 'border-white/16 bg-white/5 text-[#DCE5EE] hover:bg-white/10'
+                              ? 'border-white/40 bg-[#F4F7FA] text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.6)]'
+                              : 'border-transparent text-[#DCE5EE] hover:border-white/28 hover:bg-white/16 hover:text-white'
                           }`}
                         >
                           Standard Rate
@@ -430,7 +430,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                       type="button"
                       tabIndex={activeBend === 1 ? 0 : -1}
                       onClick={() => setMobilePanel('result')}
-                      className="flex min-h-[38px] w-full min-w-0 items-center justify-between gap-2 rounded-xl bg-[#F4F7FA] px-3.5 py-2 text-xs font-semibold text-[#0A0E12] lg:hidden"
+                      className="apple-bubble-btn flex min-h-[38px] w-full min-w-0 items-center justify-between gap-2 rounded-full bg-[#F4F7FA] px-4 py-2 text-xs font-semibold text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.6)] lg:hidden"
                     >
                       <span className="min-w-0 truncate">
                         See Estimate: {recommendation.setupLabel} + {recommendation.monthlyLabel}
@@ -458,9 +458,9 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                     </p>
 
                     {/* Live Setup + Monthly Readout */}
-                    <dl className="mt-2.5 grid grid-cols-2 gap-3 rounded-xl border border-white/14 bg-[#0A0E12]/78 px-3.5 py-2.5">
+                    <dl className="mt-2.5 grid grid-cols-2 gap-3 rounded-xl border border-white/18 bg-[#0C1116]/52 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] px-3.5 py-2.5">
                       <div>
-                        <dt className="text-[11px] font-medium text-[#BCCAD8]">One-Time Setup</dt>
+                        <dt className="text-[11px] font-medium text-[#C4D2DF]">One-Time Setup</dt>
                         <dd
                           data-testid="builder-setup-total"
                           className="mt-0.5 text-lg font-semibold tabular-nums text-[#F4F7FA]"
@@ -468,8 +468,8 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                           {recommendation.setupLabel}
                         </dd>
                       </div>
-                      <div className="border-l border-white/12 pl-3">
-                        <dt className="text-[11px] font-medium text-[#BCCAD8]">Ongoing Monthly</dt>
+                      <div className="border-l border-white/14 pl-3">
+                        <dt className="text-[11px] font-medium text-[#C4D2DF]">Ongoing Monthly</dt>
                         <dd
                           data-testid="builder-monthly-total"
                           className="mt-0.5 text-lg font-semibold tabular-nums text-[#64C8F0]"
@@ -482,10 +482,10 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                     {recommendation.perkNote && (
                       <p
                         data-testid="builder-perk-note"
-                        className={`mt-2 rounded-lg border px-2.5 py-1.5 text-[11.5px] leading-snug ${
+                        className={`mt-2 rounded-xl border px-2.5 py-1.5 text-[11.5px] leading-snug backdrop-blur-md ${
                           recommendation.perkApplied
-                            ? 'border-[#E0633C]/45 bg-[#E0633C]/14 text-[#F2845C] font-medium'
-                            : 'border-[#3AA7D6]/35 bg-[#3AA7D6]/12 text-[#64C8F0]'
+                            ? 'border-[#E0633C]/45 bg-[#E0633C]/16 text-[#F2845C] font-medium'
+                            : 'border-[#3AA7D6]/38 bg-[#3AA7D6]/14 text-[#64C8F0]'
                         }`}
                       >
                         {recommendation.perkNote}
@@ -512,12 +512,12 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                           handleBookClick();
                           if (springScrollToHash('#book-call')) e.preventDefault();
                         }}
-                        className="inline-flex min-h-[38px] items-center justify-center gap-2 rounded-lg bg-[#F4F7FA] px-4 py-1.5 text-xs sm:text-sm font-semibold text-[#0A0E12] hover:bg-white transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
+                        className="apple-bubble-btn inline-flex min-h-[38px] items-center justify-center gap-2 rounded-full bg-[#F4F7FA] px-4 py-1.5 text-xs sm:text-sm font-semibold text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.6),0_8px_20px_rgba(0,0,0,0.3)] hover:bg-white whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
                       >
                         <span>Discuss This Plan With Kris</span>
                         <ArrowRight className="h-4 w-4" aria-hidden="true" />
                       </a>
-                      <span className="text-xs text-[#BCCAD8]">Free 15-min call · Zero pressure</span>
+                      <span className="text-xs text-[#C4D2DF]">Free 15-min call · Zero pressure</span>
                     </div>
                   </div>
                 </div>
@@ -549,7 +549,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                     <div
                       role="group"
                       aria-label="Compare Founding Partner and Standard website bundle rates"
-                      className="inline-grid grid-cols-2 gap-1 rounded-full border border-white/16 bg-white/5 p-1"
+                      className="apple-glass-track inline-grid grid-cols-2 gap-1 rounded-full p-1"
                     >
                       <button
                         type="button"
@@ -557,10 +557,10 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                         aria-pressed={matrixRateMode === 'founding'}
                         data-testid="matrix-rate-founding"
                         onClick={() => setMatrixRateMode('founding')}
-                        className={`min-h-[30px] rounded-full px-3 py-1 text-[11px] font-semibold transition-colors whitespace-nowrap ${
+                        className={`apple-bubble-btn min-h-[30px] rounded-full border px-3 py-1 text-[11px] font-semibold whitespace-nowrap ${
                           matrixRateMode === 'founding'
-                            ? 'bg-[#3AA7D6] text-[#0A0E12]'
-                            : 'text-[#DCE5EE] hover:text-white'
+                            ? 'border-[#64C8F0]/80 bg-[#3AA7D6] text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]'
+                            : 'border-transparent text-[#DCE5EE] hover:border-white/28 hover:bg-white/16 hover:text-white'
                         }`}
                       >
                         Founding (5 Spots)
@@ -571,10 +571,10 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                         aria-pressed={matrixRateMode === 'standard'}
                         data-testid="matrix-rate-standard"
                         onClick={() => setMatrixRateMode('standard')}
-                        className={`min-h-[30px] rounded-full px-3 py-1 text-[11px] font-semibold transition-colors whitespace-nowrap ${
+                        className={`apple-bubble-btn min-h-[30px] rounded-full border px-3 py-1 text-[11px] font-semibold whitespace-nowrap ${
                           matrixRateMode === 'standard'
-                            ? 'bg-[#F4F7FA] text-[#0A0E12]'
-                            : 'text-[#DCE5EE] hover:text-white'
+                            ? 'border-white/40 bg-[#F4F7FA] text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.6)]'
+                            : 'border-transparent text-[#DCE5EE] hover:border-white/28 hover:bg-white/16 hover:text-white'
                         }`}
                       >
                         Standard
@@ -590,16 +590,16 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                       matrixRateMode === 'founding' ? tier.foundingSetup : tier.standardSetup;
                     const borderAccent =
                       tier.accent === 'alpine'
-                        ? 'border-[#3AA7D6]/45 bg-[#0A0E12]/78'
+                        ? 'border-[#3AA7D6]/45 bg-[#0C1116]/54 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]'
                         : tier.accent === 'copper'
-                        ? 'border-[#E0633C]/40 bg-[#0A0E12]/74'
-                        : 'border-white/14 bg-[#0A0E12]/72';
+                        ? 'border-[#E0633C]/40 bg-[#0C1116]/52 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]'
+                        : 'border-white/18 bg-[#0C1116]/50 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]';
                     const badgeColor =
                       tier.accent === 'alpine'
                         ? 'text-[#64C8F0]'
                         : tier.accent === 'copper'
                         ? 'text-[#F2845C]'
-                        : 'text-[#BCCAD8]';
+                        : 'text-[#C4D2DF]';
 
                     return (
                       <article
@@ -661,7 +661,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                 <div
                   role="tablist"
                   aria-label="Switch fictional Southern Oregon business scenario"
-                  className="mt-2.5 grid grid-cols-2 gap-1.5 rounded-xl border border-white/14 bg-white/5 p-1"
+                  className="apple-glass-track mt-2.5 grid grid-cols-2 gap-1 rounded-full p-1"
                 >
                   {FICTIONAL_EXAMPLES.map((ex, idx) => {
                     const selected = activeExampleIdx === idx;
@@ -674,10 +674,10 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                         aria-selected={selected}
                         data-testid={`scenario-tab-${idx}`}
                         onClick={() => setActiveExampleIdx(idx as 0 | 1)}
-                        className={`min-h-[32px] rounded-lg px-2.5 py-1 text-[11px] sm:text-xs font-semibold transition-colors ${
+                        className={`apple-bubble-btn min-h-[32px] rounded-full border px-2.5 py-1 text-[11px] sm:text-xs font-semibold ${
                           selected
-                            ? 'bg-[#F4F7FA] text-[#0A0E12]'
-                            : 'text-[#DCE5EE] hover:text-white'
+                            ? 'border-white/40 bg-[#F4F7FA] text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.6)]'
+                            : 'border-transparent text-[#DCE5EE] hover:border-white/28 hover:bg-white/16 hover:text-white'
                         }`}
                       >
                         {ex.tabLabel}
@@ -690,7 +690,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                   <h3 className="text-lg sm:text-xl font-semibold tracking-[-0.018em] text-[#F4F7FA]">
                     {activeExample.businessName}
                   </h3>
-                  <p className="mt-0.5 text-xs font-medium text-[#BCCAD8]">{activeExample.town}</p>
+                  <p className="mt-0.5 text-xs font-medium text-[#C4D2DF]">{activeExample.town}</p>
                 </div>
 
                 {/* Interactive Before / After Flip Toggle */}
@@ -702,7 +702,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                   <div
                     role="group"
                     aria-label={`Compare before and after for ${activeExample.businessName}`}
-                    className="grid grid-cols-2 gap-1.5 rounded-full border border-white/14 bg-white/5 p-1"
+                    className="apple-glass-track grid grid-cols-2 gap-1 rounded-full p-1"
                   >
                     <button
                       type="button"
@@ -710,10 +710,10 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                       aria-pressed={scenarioPhase === 'before'}
                       data-testid="scenario-toggle-before"
                       onClick={() => setScenarioPhase('before')}
-                      className={`min-h-[32px] rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                      className={`apple-bubble-btn min-h-[32px] rounded-full border px-3 py-1 text-xs font-semibold ${
                         scenarioPhase === 'before'
-                          ? 'bg-[#F4F7FA] text-[#0A0E12]'
-                          : 'text-[#DCE5EE] hover:text-white'
+                          ? 'border-white/40 bg-[#F4F7FA] text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.6)]'
+                          : 'border-transparent text-[#DCE5EE] hover:border-white/28 hover:bg-white/16 hover:text-white'
                       }`}
                     >
                       {activeExample.beforeLabel}
@@ -724,12 +724,12 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                       aria-pressed={scenarioPhase === 'after'}
                       data-testid="scenario-toggle-after"
                       onClick={() => setScenarioPhase('after')}
-                      className={`min-h-[32px] rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                      className={`apple-bubble-btn min-h-[32px] rounded-full border px-3 py-1 text-xs font-semibold ${
                         scenarioPhase === 'after'
                           ? activeExample.accent === 'copper'
-                            ? 'bg-[#E0633C] text-[#0A0E12]'
-                            : 'bg-[#3AA7D6] text-[#0A0E12]'
-                          : 'text-[#DCE5EE] hover:text-white'
+                            ? 'border-[#F2845C]/80 bg-[#E0633C] text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]'
+                            : 'border-[#64C8F0]/80 bg-[#3AA7D6] text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]'
+                          : 'border-transparent text-[#DCE5EE] hover:border-white/28 hover:bg-white/16 hover:text-white'
                       }`}
                     >
                       {activeExample.afterLabel}
@@ -737,7 +737,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                   </div>
                 </div>
 
-                <div className="mt-3 rounded-xl border border-white/12 bg-[#0A0E12]/74 p-3">
+                <div className="mt-3 rounded-xl border border-white/18 bg-[#0C1116]/52 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] p-3">
                   <p
                     data-testid="scenario-narrative"
                     className="text-sm sm:text-[15px] leading-relaxed text-[#DCE5EE]"
@@ -778,7 +778,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                     return (
                       <div
                         key={tile.id}
-                        className="rounded-xl border border-white/14 bg-[#0A0E12]/74 p-3.5"
+                        className="rounded-xl border border-white/18 bg-[#0C1116]/52 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] p-3.5"
                       >
                         <div className="flex items-center gap-2">
                           <ShieldCheck
@@ -809,7 +809,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                     onClick={(e) => {
                       if (springScrollToHash('#book-call')) e.preventDefault();
                     }}
-                    className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg bg-[#F4F7FA] px-5 py-2 text-xs sm:text-sm font-semibold text-[#0A0E12] hover:bg-white transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
+                    className="apple-bubble-btn inline-flex min-h-[40px] items-center justify-center gap-2 rounded-full bg-[#F4F7FA] px-5 py-2 text-xs sm:text-sm font-semibold text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.6),0_8px_22px_rgba(0,0,0,0.3)] hover:bg-white whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
                   >
                     <span>Book Your Free 15-Min Call</span>
                     <ArrowDown className="h-4 w-4" aria-hidden="true" />
@@ -823,7 +823,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
               data-testid="diagnostic-waypoints"
               className="pointer-events-auto absolute bottom-4 sm:bottom-5 left-1/2 z-30 -translate-x-1/2 max-w-[calc(100%-0.75rem)]"
             >
-              <div className="glass-panel-compact rounded-2xl sm:rounded-full px-1.5 sm:px-2.5 pt-1.5 pb-1.5">
+              <div className="apple-glass-track rounded-2xl sm:rounded-full px-1.5 sm:px-2.5 pt-1.5 pb-1.5">
                 <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-2">
                   <InteractiveCue
                     variant="inline"
@@ -847,10 +847,10 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                           role="tab"
                           aria-selected={isActive}
                           onClick={() => jumpToBend(idx)}
-                          className={`min-h-[32px] sm:min-h-[34px] rounded-full px-1.5 sm:px-3 py-1 text-[10px] sm:text-xs font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] ${
+                          className={`apple-bubble-btn min-h-[32px] sm:min-h-[34px] rounded-full border px-1.5 sm:px-3 py-1 text-[10px] sm:text-xs font-semibold whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] ${
                             isActive
-                              ? 'bg-[#F4F7FA] text-[#0A0E12] waypoint-pill-active-light'
-                              : 'text-[#DCE5EE] hover:bg-white/10 hover:text-white'
+                              ? 'border-white/40 bg-[#F4F7FA] text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.6)] waypoint-pill-active-light'
+                              : 'border-transparent text-[#DCE5EE] hover:border-white/28 hover:bg-white/16 hover:text-white'
                           }`}
                         >
                           <span className="sm:hidden">{stop.mobileLabel}</span>

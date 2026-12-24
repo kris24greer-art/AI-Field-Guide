@@ -233,7 +233,7 @@ export const Navbar: React.FC = () => {
             <a
               href="#book-call"
               onClick={(e) => handleAnchorJump(e, '#book-call')}
-              className="hidden sm:inline-flex items-center justify-center rounded-full bg-[#F4F7FA] px-4 py-1.5 text-xs font-semibold text-[#0A0E12] shadow-[0_4px_14px_rgba(0,0,0,0.3)] hover:bg-white transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0E12]"
+              className="apple-bubble-btn hidden sm:inline-flex items-center justify-center rounded-full bg-[#F4F7FA] px-4 py-1.5 text-xs font-semibold text-[#0A0E12] shadow-[0_4px_14px_rgba(0,0,0,0.3)] hover:bg-white whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0E12]"
             >
               Book 15-Min Call
             </a>
@@ -244,7 +244,7 @@ export const Navbar: React.FC = () => {
               aria-expanded={mobileOpen}
               aria-controls="mobile-nav-drawer"
               aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              className="inline-flex lg:hidden h-10 w-10 items-center justify-center rounded-full border border-white/18 bg-white/8 text-[#F4F7FA] hover:bg-white/16 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
+              className="apple-glass-pill inline-flex lg:hidden h-10 w-10 items-center justify-center rounded-full text-[#F4F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
             >
               {mobileOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
             </button>

@@ -168,7 +168,7 @@ export const RealityCheckSection: React.FC = () => {
                 {BEAT_1_PILLS.map((pill) => (
                   <div
                     key={pill.value}
-                    className="rounded-xl border border-white/14 bg-[#0A0E12]/74 px-3 py-2.5"
+                    className="rounded-xl border border-white/18 bg-[#0C1116]/52 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] px-3 py-2.5"
                   >
                     <p className="text-base sm:text-lg font-semibold tabular-nums text-[#64C8F0]">
                       {pill.value}
@@ -182,7 +182,7 @@ export const RealityCheckSection: React.FC = () => {
                 type="button"
                 tabIndex={activeBend === 0 ? 0 : -1}
                 onClick={() => jumpToBend(1)}
-                className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#F4F7FA] hover:text-[#64C8F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] rounded"
+                className="apple-glass-pill mt-4 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold text-[#F4F7FA] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
               >
                 <span>Keep scrolling to see how it works</span>
                 <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
@@ -213,7 +213,7 @@ export const RealityCheckSection: React.FC = () => {
                 {BEAT_2_CHIPS.map((chip) => (
                   <div
                     key={chip.title}
-                    className="rounded-xl border border-white/14 bg-[#0A0E12]/74 px-3 py-2.5"
+                    className="rounded-xl border border-white/18 bg-[#0C1116]/52 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] px-3 py-2.5"
                   >
                     <div className="flex items-center gap-1.5">
                       <ShieldCheck
@@ -232,7 +232,7 @@ export const RealityCheckSection: React.FC = () => {
 
             {/* Minimal Floating Bottom Waypoint Pill Bar */}
             <div className="pointer-events-auto absolute bottom-5 left-1/2 z-30 -translate-x-1/2 max-w-[calc(100%-1.5rem)]">
-              <div className="glass-panel-compact rounded-full px-2.5 pt-2 pb-1.5">
+              <div className="apple-glass-track rounded-full px-2.5 pt-2 pb-1.5">
                 <div
                   className="flex items-center gap-1.5"
                   role="tablist"
@@ -247,10 +247,10 @@ export const RealityCheckSection: React.FC = () => {
                         role="tab"
                         aria-selected={isActive}
                         onClick={() => jumpToBend(idx)}
-                        className={`min-h-[34px] rounded-full px-3.5 py-1 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] ${
+                        className={`apple-bubble-btn min-h-[34px] rounded-full border px-3.5 py-1 text-xs font-semibold whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] ${
                           isActive
-                            ? 'bg-[#F4F7FA] text-[#0A0E12] waypoint-pill-active-light'
-                            : 'text-[#DCE5EE] hover:bg-white/10 hover:text-white'
+                            ? 'border-white/40 bg-[#F4F7FA] text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.6)] waypoint-pill-active-light'
+                            : 'border-transparent text-[#DCE5EE] hover:border-white/28 hover:bg-white/16 hover:text-white'
                         }`}
                       >
                         {beat.label}
@@ -425,9 +425,9 @@ export const RealityCheckSection: React.FC = () => {
               const accentTextClass = isCopper ? 'text-[#F2845C]' : 'text-[#64C8F0]';
               const activeBorderClass = isSelected
                 ? isCopper
-                  ? 'border-[#E0633C]/65 bg-[#141B22]/92 shadow-[0_16px_48px_rgba(224,99,60,0.14)]'
-                  : 'border-[#3AA7D6]/65 bg-[#141B22]/92 shadow-[0_16px_48px_rgba(58,167,214,0.14)]'
-                : 'border-white/14 bg-[#11171D]/86 hover:border-white/26 hover:bg-[#141B22]/90';
+                  ? 'border-[#E0633C]/65 bg-[#0C1116]/72 shadow-[inset_0_1px_0_rgba(255,255,255,0.24),0_16px_48px_rgba(224,99,60,0.16)]'
+                  : 'border-[#3AA7D6]/65 bg-[#0C1116]/72 shadow-[inset_0_1px_0_rgba(255,255,255,0.24),0_16px_48px_rgba(58,167,214,0.16)]'
+                : 'border-white/20 bg-[#0C1116]/62 shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] hover:border-white/30 hover:bg-white/[0.09] hover:scale-[1.015] active:scale-[0.99]';
 
               const animatedVal = stat.percentValue * countProgress;
               const formattedNumber = stat.decimals
@@ -441,7 +441,7 @@ export const RealityCheckSection: React.FC = () => {
                   key={stat.id}
                   data-testid={`research-stat-${stat.id}`}
                   data-active={isSelected ? 'true' : 'false'}
-                  className={`flex flex-col justify-between rounded-2xl border p-6 sm:p-7 backdrop-blur-md transition-all duration-300 ${activeBorderClass}`}
+                  className={`flex flex-col justify-between rounded-2xl border p-6 sm:p-7 backdrop-blur-xl transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${activeBorderClass}`}
                 >
                   <button
                     type="button"
@@ -630,10 +630,10 @@ export const RealityCheckSection: React.FC = () => {
               </div>
 
               {/* Live Annualized Readout Column */}
-              <div className="lg:col-span-5 rounded-xl border border-white/14 bg-[#0A0E12]/82 p-5 sm:p-6 space-y-5">
+              <div className="lg:col-span-5 rounded-xl border border-white/18 bg-[#0C1116]/54 backdrop-blur-lg shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] p-5 sm:p-6 space-y-5">
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
                   <div className="border-b border-white/12 pb-4 sm:border-b-0 sm:pb-0 lg:border-b lg:pb-4">
-                    <p className="text-xs font-medium text-[#BCCAD8]">
+                    <p className="text-xs font-medium text-[#C4D2DF]">
                       Admin hours spent per year (50 wks)
                     </p>
                     <p
@@ -650,7 +650,7 @@ export const RealityCheckSection: React.FC = () => {
                   </div>
 
                   <div>
-                    <p className="text-xs font-medium text-[#BCCAD8]">
+                    <p className="text-xs font-medium text-[#C4D2DF]">
                       Delayed / missed inquiries per year
                     </p>
                     <p
@@ -659,7 +659,7 @@ export const RealityCheckSection: React.FC = () => {
                     >
                       {waitingEstimate.annualMissedLeads.toLocaleString()} leads/yr
                     </p>
-                    <p className="mt-1 text-xs text-[#BCCAD8]">
+                    <p className="mt-1 text-xs text-[#C4D2DF]">
                       Prospects waiting while your crew is in the field.
                     </p>
                   </div>
@@ -670,7 +670,7 @@ export const RealityCheckSection: React.FC = () => {
                   onClick={(e) => {
                     if (springScrollToHash('#find-your-fit')) e.preventDefault();
                   }}
-                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#F4F7FA] px-5 py-2.5 text-xs sm:text-sm font-semibold text-[#0A0E12] hover:bg-white transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
+                  className="apple-bubble-btn inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#F4F7FA] px-5 py-2.5 text-xs sm:text-sm font-semibold text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.6),0_8px_22px_rgba(0,0,0,0.3)] hover:bg-white whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
                 >
                   <span>Match These Numbers to a Path</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />

@@ -469,7 +469,7 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
         ref={viewportRef}
         className="sticky top-0 h-screen w-full overflow-hidden bg-[#0A0E12]"
       >
-        {/* Media wrapper: subtle boundary dissolve ONLY at progress 0.00-0.04 & 0.96-1.00; 100% untinted in between */}
+        {/* Media wrapper: subtle boundary dissolve ONLY at progress 0.00-0.02 & 0.98-1.00; 100% untinted in between */}
         <div
           ref={mediaLayerRef}
           data-testid={id ? `scrub-media-${id}` : undefined}
@@ -524,15 +524,15 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
           </div>
         )}
 
-        {/* Soft feathered obsidian top/bottom edge blends + subtle hairline seams — center stays 100% untinted */}
+        {/* Subtle h-14 edge feathers + hairline seams — keeps canyon and evergreen river scenes bright */}
         <SectionSeam className="pointer-events-none absolute inset-x-0 top-0 z-[6]" />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 z-[5] h-36 bg-gradient-to-b from-[#0A0E12] via-[#0A0E12]/55 to-transparent"
+          className="pointer-events-none absolute inset-x-0 top-0 z-[5] h-14 bg-gradient-to-b from-[#0A0E12]/70 to-transparent"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-36 bg-gradient-to-t from-[#0A0E12] via-[#0A0E12]/55 to-transparent"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-14 bg-gradient-to-t from-[#0A0E12]/70 to-transparent"
         />
         <SectionSeam className="pointer-events-none absolute inset-x-0 bottom-0 z-[6]" />
 

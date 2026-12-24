@@ -178,7 +178,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({ activePolicy, onClose })
             onClick={onClose}
             aria-label={`Close ${doc.title}`}
             data-testid="legal-modal-close"
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-white/16 bg-white/6 text-[#F4F7FA] hover:bg-white/14 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
+            className="apple-glass-pill inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#F4F7FA] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -196,13 +196,13 @@ export const LegalModal: React.FC<LegalModalProps> = ({ activePolicy, onClose })
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/16 px-6 py-4">
-          <p className="text-xs text-[#BCCAD8]">
+          <p className="text-xs text-[#C4D2DF]">
             KCG Consulting · Central Point, OR · {CONTACT_INFO.email}
           </p>
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex min-h-[40px] items-center justify-center rounded-lg bg-[#F4F7FA] px-4 py-2 text-xs sm:text-sm font-semibold text-[#0A0E12] hover:bg-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
+            className="apple-bubble-btn inline-flex min-h-[40px] items-center justify-center rounded-full bg-[#F4F7FA] px-5 py-2 text-xs sm:text-sm font-semibold text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.6)] hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
           >
             Close
           </button>

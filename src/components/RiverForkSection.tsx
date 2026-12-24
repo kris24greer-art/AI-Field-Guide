@@ -106,15 +106,15 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
         02. Choose Your River — AI Team Training vs. Full AI Automation
       </h2>
 
-      {/* Soft top and bottom obsidian edge feathers ONLY — zero scrim over river artwork */}
+      {/* Subtle h-14 edge feathers ONLY — keeps red canyon & evergreen rivers bright and unmuddied */}
       <SectionSeam className="pointer-events-none absolute inset-x-0 top-0 z-25" />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 z-20 h-36 bg-gradient-to-b from-[#0A0E12] via-[#0A0E12]/55 to-transparent"
+        className="pointer-events-none absolute inset-x-0 top-0 z-20 h-14 bg-gradient-to-b from-[#0A0E12]/70 to-transparent"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-36 bg-gradient-to-t from-[#0A0E12] via-[#0A0E12]/55 to-transparent"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-14 bg-gradient-to-t from-[#0A0E12]/70 to-transparent"
       />
       <SectionSeam className="pointer-events-none absolute inset-x-0 bottom-0 z-25" />
 
@@ -212,7 +212,7 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
             <a
               href="#path-1"
               onClick={(e) => handleEnterRiverClick(e, 'red', '#path-1')}
-              className="mt-2 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#E0633C] px-5 py-2.5 text-sm font-semibold text-[#0A0E12] hover:bg-[#F2845C] transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2845C]"
+              className="apple-bubble-btn mt-2 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#E0633C] px-5 py-2.5 text-sm font-semibold text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_8px_22px_rgba(224,99,60,0.28)] hover:bg-[#F2845C] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2845C]"
             >
               <span>Enter the Red River</span>
               <ArrowDown className="h-4 w-4" aria-hidden="true" />
@@ -273,7 +273,7 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
             <a
               href="#path-2"
               onClick={(e) => handleEnterRiverClick(e, 'blue', '#path-2')}
-              className="mt-2 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#3AA7D6] px-5 py-2.5 text-sm font-semibold text-[#0A0E12] hover:bg-[#64C8F0] transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
+              className="apple-bubble-btn mt-2 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#3AA7D6] px-5 py-2.5 text-sm font-semibold text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_8px_22px_rgba(58,167,214,0.28)] hover:bg-[#64C8F0] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
             >
               <span>Enter the Blue River</span>
               <ArrowDown className="h-4 w-4" aria-hidden="true" />
@@ -301,12 +301,12 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
           className="absolute inset-0 h-full w-full object-cover object-center opacity-100 transition-transform duration-700 ease-out"
         />
 
-        {/* Segmented Toggle Over Full-Bleed Artwork */}
+        {/* Segmented Frosted-Glass Capsule Switcher Over Full-Bleed Artwork */}
         <div className="relative z-20 mb-4 flex justify-center">
           <div
             role="tablist"
             aria-label="Choose a river path"
-            className="glass-panel-compact inline-grid w-full max-w-sm grid-cols-2 gap-1 rounded-full p-1"
+            className="apple-glass-track inline-grid w-full max-w-sm grid-cols-2 gap-1 rounded-full p-1"
           >
             <button
               type="button"
@@ -314,10 +314,10 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
               aria-selected={selectedNextRiver === 'red'}
               data-testid="mobile-fork-tab-red"
               onClick={() => handleMobileSelect('red')}
-              className={`min-h-[38px] rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
+              className={`apple-bubble-btn min-h-[38px] rounded-full border px-3 py-1.5 text-xs font-semibold ${
                 selectedNextRiver === 'red'
-                  ? 'bg-[#E0633C] text-[#0A0E12]'
-                  : 'text-[#DCE5EE] hover:bg-white/10'
+                  ? 'border-[#F2845C]/80 bg-[#E0633C] text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]'
+                  : 'border-transparent text-[#DCE5EE] hover:border-white/28 hover:bg-white/16 hover:text-white'
               }`}
             >
               Red River · Training
@@ -328,10 +328,10 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
               aria-selected={selectedNextRiver === 'blue'}
               data-testid="mobile-fork-tab-blue"
               onClick={() => handleMobileSelect('blue')}
-              className={`min-h-[38px] rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
+              className={`apple-bubble-btn min-h-[38px] rounded-full border px-3 py-1.5 text-xs font-semibold ${
                 selectedNextRiver === 'blue'
-                  ? 'bg-[#3AA7D6] text-[#0A0E12]'
-                  : 'text-[#DCE5EE] hover:bg-white/10'
+                  ? 'border-[#64C8F0]/80 bg-[#3AA7D6] text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]'
+                  : 'border-transparent text-[#DCE5EE] hover:border-white/28 hover:bg-white/16 hover:text-white'
               }`}
             >
               Blue River · Automation
@@ -364,7 +364,7 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
             <a
               href="#path-1"
               onClick={(e) => handleEnterRiverClick(e, 'red', '#path-1')}
-              className="mt-2 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#E0633C] px-4 py-2.5 text-sm font-semibold text-[#0A0E12]"
+              className="apple-bubble-btn mt-2 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#E0633C] px-4 py-2.5 text-sm font-semibold text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] hover:bg-[#F2845C]"
             >
               <span>Enter the Red River</span>
               <ArrowDown className="h-4 w-4" aria-hidden="true" />
@@ -394,7 +394,7 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
             <a
               href="#path-2"
               onClick={(e) => handleEnterRiverClick(e, 'blue', '#path-2')}
-              className="mt-2 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#3AA7D6] px-4 py-2.5 text-sm font-semibold text-[#0A0E12]"
+              className="apple-bubble-btn mt-2 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#3AA7D6] px-4 py-2.5 text-sm font-semibold text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] hover:bg-[#64C8F0]"
             >
               <span>Enter the Blue River</span>
               <ArrowDown className="h-4 w-4" aria-hidden="true" />

@@ -320,14 +320,15 @@ export function computeCardPhaseFromZone(index: number, zone: number): CardPhase
 }
 
 /**
- * Computes subtle cinema boundary dissolve opacity ONLY at the very start (`0.00 -> 0.04`)
- * and very end (`0.96 -> 1.00`) of a sticky track, locking at exact `1.0` everywhere
- * between `0.04` and `0.96` so the center landscape stays 100% untinted.
+ * Computes subtle cinema boundary dissolve opacity ONLY at the outermost 2% edge
+ * (`0.00 -> 0.02` and `0.98 -> 1.00`) with a bright 0.65 floor, locking at exact `1.0`
+ * everywhere between `0.02` and `0.98` so warm red/copper canyon and evergreen rivers
+ * never dip into muddy dark brown on entry or exit.
  */
 export function computeBoundaryDissolveOpacity(
   progress: number,
-  edgeWidth = 0.04,
-  edgeFloor = 0.22
+  edgeWidth = 0.02,
+  edgeFloor = 0.65
 ): number {
   const p = clamp(progress, 0, 1);
   if (edgeWidth <= 0) return 1;

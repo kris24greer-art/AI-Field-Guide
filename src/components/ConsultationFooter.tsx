@@ -282,7 +282,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
                   <div className="flex flex-wrap items-center gap-3">
                     <a
                       href={buildConsultationMailto(submittedValues)}
-                      className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-lg bg-[#F4F7FA] px-5 py-2.5 text-sm font-semibold text-[#0A0E12] hover:bg-white transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
+                      className="apple-bubble-btn inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-[#F4F7FA] px-5 py-2.5 text-sm font-semibold text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.6),0_8px_22px_rgba(0,0,0,0.3)] hover:bg-white whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
                     >
                       <Mail className="h-4 w-4" aria-hidden="true" />
                       <span>Send Pre-Filled Email to Kris</span>
@@ -290,7 +290,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
 
                     <a
                       href={CONTACT_INFO.phoneHref}
-                      className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-lg border border-white/18 bg-white/6 px-5 py-2.5 text-sm font-semibold text-[#F4F7FA] hover:bg-white/14 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
+                      className="apple-glass-pill inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-[#F4F7FA] hover:text-white whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
                     >
                       <Phone className="h-4 w-4" aria-hidden="true" />
                       <span>Call {CONTACT_INFO.phoneDisplay}</span>
@@ -299,7 +299,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
                     <button
                       type="button"
                       onClick={handleReset}
-                      className="min-h-[44px] px-3 text-xs font-medium text-[#BCCAD8] hover:text-[#F4F7FA] transition-colors"
+                      className="apple-glass-pill min-h-[42px] rounded-full px-4 text-xs font-medium text-[#DCE5EE] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
                     >
                       Edit details
                     </button>
@@ -329,7 +329,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
                         placeholder="e.g., Jordan Vance"
                         aria-invalid={Boolean(errors.fullName)}
                         aria-describedby={errors.fullName ? 'err-full-name' : undefined}
-                        className="mt-2 block min-h-[46px] w-full rounded-xl border border-white/18 bg-[#0A0E12]/78 px-4 py-2.5 text-sm text-[#F4F7FA] placeholder:text-[#BCCAD8]/90 focus:border-[#64C8F0] focus:outline-none focus:ring-2 focus:ring-[#64C8F0]/35"
+                        className="apple-glass-input mt-2 block min-h-[46px] w-full rounded-xl px-4 py-2.5 text-sm text-[#F4F7FA] placeholder:text-[#C4D2DF]/85 focus:outline-none"
                       />
                       {errors.fullName && (
                         <p id="err-full-name" role="alert" className="mt-1.5 text-xs font-medium text-[#F2845C]">
@@ -360,7 +360,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
                         placeholder="e.g., Applegate Ridge Plumbing"
                         aria-invalid={Boolean(errors.businessName)}
                         aria-describedby={errors.businessName ? 'err-business-name' : undefined}
-                        className="mt-2 block min-h-[46px] w-full rounded-xl border border-white/18 bg-[#0A0E12]/78 px-4 py-2.5 text-sm text-[#F4F7FA] placeholder:text-[#BCCAD8]/90 focus:border-[#64C8F0] focus:outline-none focus:ring-2 focus:ring-[#64C8F0]/35"
+                        className="apple-glass-input mt-2 block min-h-[46px] w-full rounded-xl px-4 py-2.5 text-sm text-[#F4F7FA] placeholder:text-[#C4D2DF]/85 focus:outline-none"
                       />
                       {errors.businessName && (
                         <p id="err-business-name" role="alert" className="mt-1.5 text-xs font-medium text-[#F2845C]">
@@ -390,7 +390,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
                       placeholder="name@company.com or (541) 555-0199"
                       aria-invalid={Boolean(errors.contact)}
                       aria-describedby={errors.contact ? 'err-contact' : undefined}
-                      className="mt-2 block min-h-[46px] w-full rounded-xl border border-white/18 bg-[#0A0E12]/78 px-4 py-2.5 text-sm text-[#F4F7FA] placeholder:text-[#BCCAD8]/90 focus:border-[#64C8F0] focus:outline-none focus:ring-2 focus:ring-[#64C8F0]/35"
+                      className="apple-glass-input mt-2 block min-h-[46px] w-full rounded-xl px-4 py-2.5 text-sm text-[#F4F7FA] placeholder:text-[#C4D2DF]/85 focus:outline-none"
                     />
                     {errors.contact && (
                       <p id="err-contact" role="alert" className="mt-1.5 text-xs font-medium text-[#F2845C]">
@@ -422,10 +422,10 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
                         const isSelected = selectedInterest === pill.value;
                         const activeStyle =
                           pill.value === 'path-1'
-                            ? 'border-[#F2845C] bg-[#E0633C] text-[#0A0E12]'
+                            ? 'apple-bubble-btn border border-[#F2845C]/80 bg-[#E0633C] text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_8px_20px_rgba(224,99,60,0.26)]'
                             : pill.value === 'path-2'
-                            ? 'border-[#64C8F0] bg-[#3AA7D6] text-[#0A0E12]'
-                            : 'border-[#F4F7FA] bg-[#F4F7FA] text-[#0A0E12]';
+                            ? 'apple-bubble-btn border border-[#64C8F0]/80 bg-[#3AA7D6] text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_8px_20px_rgba(58,167,214,0.26)]'
+                            : 'apple-bubble-btn border border-white/40 bg-[#F4F7FA] text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.6),0_8px_20px_rgba(0,0,0,0.28)]';
 
                         return (
                           <button
@@ -434,10 +434,10 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
                             aria-pressed={isSelected}
                             data-testid={`interest-pill-${pill.value}`}
                             onClick={() => onInterestChange(pill.value)}
-                            className={`min-h-[40px] rounded-full border px-4 py-1.5 text-xs sm:text-[13px] font-semibold transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] ${
+                            className={`min-h-[40px] rounded-full px-4 py-1.5 text-xs sm:text-[13px] font-semibold whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] ${
                               isSelected
                                 ? activeStyle
-                                : 'border-white/18 bg-[#0A0E12]/72 text-[#DCE5EE] hover:border-white/32 hover:bg-white/10'
+                                : 'apple-glass-pill text-[#DCE5EE] hover:text-white'
                             }`}
                           >
                             {pill.label}
@@ -461,12 +461,12 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
                       value={note}
                       onChange={(e) => setNote(e.target.value)}
                       placeholder="What takes up the most time in your week right now? (Optional)"
-                      className="mt-2 block w-full rounded-xl border border-white/18 bg-[#0A0E12]/78 px-4 py-3 text-sm text-[#F4F7FA] placeholder:text-[#BCCAD8]/90 focus:border-[#64C8F0] focus:outline-none focus:ring-2 focus:ring-[#64C8F0]/35"
+                      className="apple-glass-input mt-2 block w-full rounded-xl px-4 py-3 text-sm text-[#F4F7FA] placeholder:text-[#C4D2DF]/85 focus:outline-none"
                     />
                   </div>
 
                   {/* Required Unchecked-by-Default Explicit Consent Checkbox */}
-                  <div className="rounded-xl border border-white/14 bg-[#0A0E12]/65 p-3.5">
+                  <div className="rounded-xl border border-white/18 bg-[#0C1116]/50 backdrop-blur-lg shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] p-3.5">
                     <label
                       htmlFor="consult-consent"
                       className="flex items-start gap-3 cursor-pointer"
@@ -525,7 +525,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
                     <button
                       type="submit"
                       data-testid="consult-submit-btn"
-                      className="inline-flex min-h-[48px] items-center justify-center rounded-lg bg-[#F4F7FA] px-6 py-3 text-sm font-semibold text-[#0A0E12] hover:bg-white transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0E12]"
+                      className="apple-bubble-btn inline-flex min-h-[48px] items-center justify-center rounded-full bg-[#F4F7FA] px-6 py-3 text-sm font-semibold text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.34)] hover:bg-white whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0E12]"
                     >
                       Request 15-Min Call
                     </button>

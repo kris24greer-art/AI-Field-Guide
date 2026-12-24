@@ -207,13 +207,14 @@ test('computeSectionZone and computeCardPhaseFromZone track upcoming, active, an
   assert.equal(computeCardPhaseFromZone(2, onBend2), 'upcoming');
 });
 
-test('computeBoundaryDissolveOpacity eases only in [0..0.04] and [0.96..1] and stays exact 1.0 in between', () => {
-  assert.ok(computeBoundaryDissolveOpacity(0) < 0.3);
-  assert.ok(computeBoundaryDissolveOpacity(0.02) > computeBoundaryDissolveOpacity(0));
-  assert.ok(computeBoundaryDissolveOpacity(0.02) < 1);
-  assert.equal(computeBoundaryDissolveOpacity(0.04), 1);
+test('computeBoundaryDissolveOpacity eases only in [0..0.02] and [0.98..1] with a bright 0.65 floor and stays exact 1.0 in between', () => {
+  assert.equal(computeBoundaryDissolveOpacity(0), 0.65);
+  assert.ok(computeBoundaryDissolveOpacity(0.01) > 0.65);
+  assert.ok(computeBoundaryDissolveOpacity(0.01) < 1);
+  assert.equal(computeBoundaryDissolveOpacity(0.02), 1);
   assert.equal(computeBoundaryDissolveOpacity(0.5), 1);
-  assert.equal(computeBoundaryDissolveOpacity(0.96), 1);
-  assert.ok(computeBoundaryDissolveOpacity(0.98) < 1);
-  assert.ok(computeBoundaryDissolveOpacity(1) < 0.3);
+  assert.equal(computeBoundaryDissolveOpacity(0.98), 1);
+  assert.ok(computeBoundaryDissolveOpacity(0.99) > 0.65);
+  assert.ok(computeBoundaryDissolveOpacity(0.99) < 1);
+  assert.equal(computeBoundaryDissolveOpacity(1), 0.65);
 });

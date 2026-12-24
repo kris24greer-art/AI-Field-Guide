@@ -54,15 +54,15 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
     ? 'bg-gradient-to-r from-[#E0633C] to-[#F2845C]'
     : 'bg-gradient-to-r from-[#3AA7D6] to-[#64C8F0]';
   const accentBtn = isCopper
-    ? 'bg-[#E0633C] text-[#0A0E12] hover:bg-[#F2845C] focus-visible:ring-[#F2845C]'
-    : 'bg-[#3AA7D6] text-[#0A0E12] hover:bg-[#64C8F0] focus-visible:ring-[#64C8F0]';
+    ? 'bg-[#E0633C] text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_8px_22px_rgba(224,99,60,0.28)] hover:bg-[#F2845C] focus-visible:ring-[#F2845C]'
+    : 'bg-[#3AA7D6] text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_8px_22px_rgba(58,167,214,0.28)] hover:bg-[#64C8F0] focus-visible:ring-[#64C8F0]';
   const activeWaypointClass = isCopper
-    ? 'bg-[#E0633C] text-[#0A0E12]'
-    : 'bg-[#3AA7D6] text-[#0A0E12]';
+    ? 'border-[#F2845C]/80 bg-[#E0633C] text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]'
+    : 'border-[#64C8F0]/80 bg-[#3AA7D6] text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]';
   const activePillClass = isCopper
-    ? 'bg-[#E0633C] text-[#0A0E12] border-[#F2845C]'
-    : 'bg-[#3AA7D6] text-[#0A0E12] border-[#64C8F0]';
-  const statBorderClass = isCopper ? 'border-[#E0633C]/28' : 'border-[#3AA7D6]/28';
+    ? 'bg-[#E0633C] text-[#0A0E12] border-[#F2845C]/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]'
+    : 'bg-[#3AA7D6] text-[#0A0E12] border-[#64C8F0]/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]';
+  const statBorderClass = isCopper ? 'border-[#E0633C]/32' : 'border-[#3AA7D6]/32';
 
   return (
     <ScrollScrubVideoSection
@@ -133,14 +133,14 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                     {bend.statCallouts.map((stat) => (
                       <div
                         key={stat.value}
-                        className={`rounded-xl border ${statBorderClass} bg-[#0A0E12]/74 px-3.5 py-2.5`}
+                        className={`rounded-xl border ${statBorderClass} bg-[#0C1116]/52 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] px-3.5 py-2.5`}
                       >
                         <p
                           className={`text-xl sm:text-2xl font-semibold leading-tight tracking-[-0.02em] tabular-nums ${accentText}`}
                         >
                           {stat.value}
                         </p>
-                        <p className="mt-0.5 text-[11px] font-medium text-[#BCCAD8]">
+                        <p className="mt-0.5 text-[11px] font-medium text-[#C4D2DF]">
                           {stat.label}
                         </p>
                       </div>
@@ -199,7 +199,7 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                       />
                     </div>
                     <div
-                      className="grid grid-cols-3 gap-1.5"
+                      className="apple-glass-track grid grid-cols-3 gap-1 rounded-full p-1"
                       role="group"
                       aria-label="Path 1 team size pricing"
                     >
@@ -213,10 +213,10 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                             aria-pressed={selected}
                             data-testid={`path-1-team-${pill.value}`}
                             onClick={() => setPath1TeamSize(pill.value)}
-                            className={`min-h-[38px] rounded-lg border px-2 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2845C] ${
+                            className={`apple-bubble-btn min-h-[36px] rounded-full border px-2 py-1 text-xs font-semibold whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2845C] ${
                               selected
                                 ? activePillClass
-                                : 'border-white/16 bg-white/5 text-[#DCE5EE] hover:bg-white/12'
+                                : 'border-transparent text-[#DCE5EE] hover:border-white/28 hover:bg-white/16 hover:text-white'
                             }`}
                           >
                             {pill.label}
@@ -226,24 +226,24 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                     </div>
 
                     <div
-                      className="rounded-xl border border-white/14 bg-[#0A0E12]/78 p-3.5"
+                      className="rounded-xl border border-white/18 bg-[#0C1116]/52 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] p-3.5"
                       data-testid="path-1-live-pricing"
                     >
                       <div className="grid grid-cols-2 gap-3">
                         <div>
-                          <p className="text-[11px] font-medium text-[#BCCAD8]">1-Week Launch Sprint</p>
+                          <p className="text-[11px] font-medium text-[#C4D2DF]">1-Week Launch Sprint</p>
                           <p className="mt-0.5 text-xl font-semibold tabular-nums text-[#F4F7FA]">
                             {path1Pricing.sprintPrice}
                           </p>
                         </div>
-                        <div className="border-l border-white/12 pl-3">
-                          <p className="text-[11px] font-medium text-[#BCCAD8]">Monthly Advisory</p>
+                        <div className="border-l border-white/14 pl-3">
+                          <p className="text-[11px] font-medium text-[#C4D2DF]">Monthly Advisory</p>
                           <p className="mt-0.5 text-xl font-semibold tabular-nums text-[#F2845C]">
                             {path1Pricing.monthlyPrice}
                           </p>
                         </div>
                       </div>
-                      <p className="mt-2 border-t border-white/12 pt-2 text-xs text-[#BCCAD8]">
+                      <p className="mt-2 border-t border-white/14 pt-2 text-xs text-[#C4D2DF]">
                         {path1Pricing.advisoryFormat}
                       </p>
                     </div>
@@ -260,7 +260,7 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                       />
                     </div>
                     <div
-                      className="grid grid-cols-2 gap-1.5"
+                      className="apple-glass-track grid grid-cols-2 gap-1 rounded-full p-1"
                       role="group"
                       aria-label="Compare Path 2 automation scopes"
                     >
@@ -270,10 +270,10 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                         aria-pressed={path2Scope === 'autopilot'}
                         data-testid="path-2-scope-autopilot"
                         onClick={() => setPath2Scope('autopilot')}
-                        className={`min-h-[38px] rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] ${
+                        className={`apple-bubble-btn min-h-[36px] rounded-full border px-2.5 py-1 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] ${
                           path2Scope === 'autopilot'
                             ? activePillClass
-                            : 'border-white/16 bg-white/5 text-[#DCE5EE] hover:bg-white/12'
+                            : 'border-transparent text-[#DCE5EE] hover:border-white/28 hover:bg-white/16 hover:text-white'
                         }`}
                       >
                         Operations Autopilot
@@ -284,10 +284,10 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                         aria-pressed={path2Scope === 'custom'}
                         data-testid="path-2-scope-custom"
                         onClick={() => setPath2Scope('custom')}
-                        className={`min-h-[38px] rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] ${
+                        className={`apple-bubble-btn min-h-[36px] rounded-full border px-2.5 py-1 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] ${
                           path2Scope === 'custom'
                             ? activePillClass
-                            : 'border-white/16 bg-white/5 text-[#DCE5EE] hover:bg-white/12'
+                            : 'border-transparent text-[#DCE5EE] hover:border-white/28 hover:bg-white/16 hover:text-white'
                         }`}
                       >
                         Custom Multi-Step Workflows
@@ -295,7 +295,7 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                     </div>
 
                     <div
-                      className="rounded-xl border border-white/14 bg-[#0A0E12]/78 p-3.5"
+                      className="rounded-xl border border-white/18 bg-[#0C1116]/52 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] p-3.5"
                       data-testid="path-2-live-scope"
                     >
                       {path2Scope === 'autopilot' ? (
@@ -362,7 +362,7 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                         onSelectInterest?.();
                         if (springScrollToHash('#book-call')) e.preventDefault();
                       }}
-                      className={`inline-flex min-h-[42px] items-center justify-center gap-2 rounded-lg px-5 py-2 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0E12] ${accentBtn}`}
+                      className={`apple-bubble-btn inline-flex min-h-[42px] items-center justify-center gap-2 rounded-full px-5 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0E12] ${accentBtn}`}
                     >
                       <span>{ctaLabel}</span>
                       <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -375,7 +375,7 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
 
           {/* Sleek Minimal Floating Bottom River Waypoints Pill Bar */}
           <div className="pointer-events-auto absolute bottom-5 left-1/2 z-30 -translate-x-1/2 max-w-[calc(100%-1rem)]">
-            <div className="glass-panel-compact rounded-2xl sm:rounded-full px-2.5 pt-1.5 pb-1.5">
+            <div className="apple-glass-track rounded-2xl sm:rounded-full px-2.5 pt-1.5 pb-1.5">
               <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-2">
                 <InteractiveCue
                   variant="inline"
@@ -402,10 +402,10 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                         role="tab"
                         aria-selected={isActive}
                         onClick={() => jumpToBend(idx)}
-                        className={`min-h-[34px] rounded-full px-2.5 sm:px-3.5 py-1 text-xs font-semibold tabular-nums transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+                        className={`apple-bubble-btn min-h-[34px] rounded-full border px-2.5 sm:px-3.5 py-1 text-xs font-semibold tabular-nums whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
                           isActive
                             ? `${activeWaypointClass} ${activePulseClass}`
-                            : 'text-[#DCE5EE] hover:bg-white/10 hover:text-white'
+                            : 'border-transparent text-[#DCE5EE] hover:border-white/28 hover:bg-white/16 hover:text-white'
                         }`}
                       >
                         Bend {bend.number}

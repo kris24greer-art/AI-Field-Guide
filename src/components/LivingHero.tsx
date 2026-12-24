@@ -171,7 +171,7 @@ export const LivingHero: React.FC = () => {
                 onClick={(e) => {
                   if (springScrollToHash('#river-fork')) e.preventDefault();
                 }}
-                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg bg-[#F4F7FA] px-6 py-3 text-sm font-semibold text-[#0A0E12] shadow-[0_8px_28px_rgba(0,0,0,0.45)] hover:bg-white transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0E12]"
+                className="apple-bubble-btn inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-[#F4F7FA] px-6 py-3 text-sm font-semibold text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.6),0_8px_28px_rgba(0,0,0,0.42)] hover:bg-white whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0E12]"
               >
                 <span>Explore the Two Paths</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -182,7 +182,7 @@ export const LivingHero: React.FC = () => {
                 onClick={(e) => {
                   if (springScrollToHash('#book-call')) e.preventDefault();
                 }}
-                className="glass-panel-compact inline-flex min-h-[48px] items-center justify-center rounded-lg px-6 py-3 text-sm font-semibold text-[#F4F7FA] hover:bg-[#0A0E12]/95 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
+                className="apple-glass-pill nav-link-shadow inline-flex min-h-[48px] items-center justify-center rounded-full px-6 py-3 text-sm font-semibold text-[#F4F7FA] hover:text-white whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
               >
                 Book a Free 15-Min Call
               </a>
@@ -191,7 +191,7 @@ export const LivingHero: React.FC = () => {
         </div>
       </div>
 
-      {/* Subtle Scroll Cue in normal flex flow so it never collides with hero CTAs on short screens */}
+      {/* Subtle Frosted-Glass Scroll Cue in normal flex flow so it never collides with hero CTAs */}
       <div className="relative z-10 mt-4 flex justify-center">
         <a
           href="#why-ai"
@@ -200,10 +200,10 @@ export const LivingHero: React.FC = () => {
             if (springScrollToHash('#why-ai')) e.preventDefault();
           }}
           aria-label="Scroll to The Reality Check"
-          className="hero-text-shadow inline-flex flex-col items-center gap-1.5 rounded-md px-3 py-1 text-xs font-medium text-[#F4F7FA] hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
+          className="apple-glass-pill nav-link-shadow inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium text-[#F4F7FA] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
         >
           <span>Scroll the field guide</span>
-          <ArrowDown className="animate-scroll-cue h-4 w-4" aria-hidden="true" />
+          <ArrowDown className="animate-scroll-cue h-3.5 w-3.5" aria-hidden="true" />
         </a>
       </div>
 
