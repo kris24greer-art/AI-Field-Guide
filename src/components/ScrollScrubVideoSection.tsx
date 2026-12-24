@@ -303,9 +303,16 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
 
     syncCanvasSize();
 
+    const vv = window.visualViewport;
     if (typeof ResizeObserver === 'undefined') {
       window.addEventListener('resize', syncCanvasSize, { passive: true });
-      return () => window.removeEventListener('resize', syncCanvasSize);
+      window.addEventListener('orientationchange', syncCanvasSize, { passive: true });
+      vv?.addEventListener('resize', syncCanvasSize, { passive: true });
+      return () => {
+        window.removeEventListener('resize', syncCanvasSize);
+        window.removeEventListener('orientationchange', syncCanvasSize);
+        vv?.removeEventListener('resize', syncCanvasSize);
+      };
     }
 
     const observer = new ResizeObserver(() => {
@@ -313,10 +320,14 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
     });
     observer.observe(viewport);
     window.addEventListener('resize', syncCanvasSize, { passive: true });
+    window.addEventListener('orientationchange', syncCanvasSize, { passive: true });
+    vv?.addEventListener('resize', syncCanvasSize, { passive: true });
 
     return () => {
       observer.disconnect();
       window.removeEventListener('resize', syncCanvasSize);
+      window.removeEventListener('orientationchange', syncCanvasSize);
+      vv?.removeEventListener('resize', syncCanvasSize);
     };
   }, [reducedMotion, drawCurrentFrame]);
 
@@ -467,7 +478,7 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
     >
       <div
         ref={viewportRef}
-        className="sticky top-0 h-screen w-full overflow-hidden bg-[#0A0E12]"
+        className="sticky top-0 h-[100dvh] w-full overflow-hidden bg-[#0A0E12]"
       >
         {/* Media wrapper: subtle boundary dissolve ONLY at progress 0.00-0.02 & 0.98-1.00; 100% untinted in between */}
         <div

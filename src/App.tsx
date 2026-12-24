@@ -11,29 +11,34 @@ import { PATH_1_BENDS, PATH_2_BENDS } from './data/fieldGuideContent';
 import { ConsultationInterest } from './utils/diagnostic';
 import { getOrderedRivers, RiverChoice } from './utils/riverRouting';
 import { useMagneticScroll } from './utils/magneticScroll';
+import { useGuidedTour } from './utils/guidedTour';
+import { GuidedTourHUD, GuidedTourProvider } from './components/GuidedTourUI';
 
 export default function App() {
   const [selectedInterest, setSelectedInterest] = useState<ConsultationInterest>('not-sure');
   const [selectedNextRiver, setSelectedNextRiver] = useState<RiverChoice>('red');
 
   useMagneticScroll(selectedNextRiver);
+  const guidedTour = useGuidedTour(selectedNextRiver);
 
   const orderedRivers = getOrderedRivers(selectedNextRiver);
 
   return (
-    <div className="min-h-screen bg-[#0A0E12] text-[#F4F6F8]">
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[120] focus:inline-flex focus:min-h-[44px] focus:items-center focus:rounded-lg focus:bg-[#F4F6F8] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[#0A0E12] focus:shadow-[0_12px_32px_rgba(0,0,0,0.65)] focus:outline-none focus:ring-2 focus:ring-[#64C8F0]"
-      >
-        Skip to main content
-      </a>
+    <GuidedTourProvider controller={guidedTour}>
+      <div className="min-h-screen bg-[#0A0E12] text-[#F4F6F8]">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[120] focus:inline-flex focus:min-h-[44px] focus:items-center focus:rounded-lg focus:bg-[#F4F6F8] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[#0A0E12] focus:shadow-[0_12px_32px_rgba(0,0,0,0.65)] focus:outline-none focus:ring-2 focus:ring-[#64C8F0]"
+        >
+          Skip to main content
+        </a>
 
-      <Navbar />
+        <Navbar />
+        <GuidedTourHUD />
 
-      <main id="main-content" tabIndex={-1} className="focus:outline-none">
-        {/* Section 01: Interactive Living Hero */}
-        <LivingHero />
+        <main id="main-content" tabIndex={-1} className="focus:outline-none">
+          {/* Section 01: Interactive Living Hero */}
+          <LivingHero />
 
         {/* Section 02: The Reality Check + 4 Verified 2025–2026 Research Stats */}
         <RealityCheckSection />
@@ -85,12 +90,13 @@ export default function App() {
         {/* Section 07: Full-Screen Side-by-Side Path 1 vs Path 2 Comparison (Second-to-Last Card) */}
         <PathComparisonSection onSelectPath={setSelectedInterest} />
 
-        {/* Section 08: Consultation Form, Direct Local Contact & Footer */}
-        <ConsultationFooter
-          selectedInterest={selectedInterest}
-          onInterestChange={setSelectedInterest}
-        />
-      </main>
-    </div>
+          {/* Section 08: Consultation Form, Direct Local Contact & Footer */}
+          <ConsultationFooter
+            selectedInterest={selectedInterest}
+            onInterestChange={setSelectedInterest}
+          />
+        </main>
+      </div>
+    </GuidedTourProvider>
   );
 }

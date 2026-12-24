@@ -53,6 +53,7 @@ export interface MagneticGuardContext {
   isEditableFocused: boolean;
   isDialogOpen: boolean;
   isProgrammaticScroll: boolean;
+  isGuidedTourActive?: boolean;
   currentY: number;
   footerTopY: number | null;
 }
@@ -296,6 +297,7 @@ export function shouldSuppressMagneticSnap(ctx: MagneticGuardContext): boolean {
   if (ctx.isEditableFocused) return true;
   if (ctx.isDialogOpen) return true;
   if (ctx.isProgrammaticScroll) return true;
+  if (ctx.isGuidedTourActive) return true;
   if (ctx.footerTopY !== null && ctx.currentY > ctx.footerTopY + 12) return true;
   return false;
 }
@@ -324,6 +326,18 @@ interface ActiveSpringState {
 let activeSpring: ActiveSpringState | null = null;
 let programmaticScrollFlag = false;
 let programmaticGraceTimeout: number | null = null;
+let externalSnapSuppressed = false;
+
+export function setMagneticSnapSuppressed(suppressed: boolean): void {
+  externalSnapSuppressed = suppressed;
+  if (suppressed) {
+    cancelActiveSpringScroll(true);
+  }
+}
+
+export function isMagneticSnapSuppressed(): boolean {
+  return externalSnapSuppressed;
+}
 
 function setProgrammaticFlag(active: boolean, immediate = false) {
   if (typeof window === 'undefined') return;
@@ -705,6 +719,7 @@ export function useMagneticScroll(selectedNextRiver: RiverChoice): void {
         isEditableFocused: isEditableElement(document.activeElement),
         isDialogOpen: document.querySelector('[role="dialog"]') !== null,
         isProgrammaticScroll: isProgrammaticSpringScrollActive(),
+        isGuidedTourActive: externalSnapSuppressed,
         currentY,
         footerTopY: footerTopRef.current,
       });
@@ -729,13 +744,15 @@ export function useMagneticScroll(selectedNextRiver: RiverChoice): void {
 
     const scheduleIdleSettle = () => {
       clearIdleTimer();
-      if (isProgrammaticSpringScrollActive() || touchActiveRef.current) return;
+      if (isProgrammaticSpringScrollActive() || externalSnapSuppressed || touchActiveRef.current) {
+        return;
+      }
       idleTimerRef.current = window.setTimeout(runMagneticSettle, MAGNETIC_IDLE_DELAY_MS);
     };
 
     const onScroll = () => {
       const currentY = window.scrollY;
-      if (isProgrammaticSpringScrollActive()) {
+      if (isProgrammaticSpringScrollActive() || externalSnapSuppressed) {
         resetGestureOrigin(currentY);
         return;
       }

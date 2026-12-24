@@ -5,6 +5,7 @@ import { computePath1BendPricing, TeamSize } from '../utils/diagnostic';
 import { RIVER_BEND_WINDOWS } from '../utils/scrollMath';
 import { springScrollToHash } from '../utils/magneticScroll';
 import { ScrollScrubVideoSection } from './ScrollScrubVideoSection';
+import { TourCardPauseButton } from './GuidedTourUI';
 
 interface RiverJourneySectionProps {
   id: string;
@@ -98,12 +99,12 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
       posterSrc={posterSrc}
       videoAlt={videoAlt}
       revealWindows={RIVER_BEND_WINDOWS}
-      trackHeightClass="h-[520vh] md:h-[640vh]"
+      trackHeightClass="h-[440vh] md:h-[640vh]"
     >
       {({ activeBend, getCardPhase, jumpToBend, progressBarRef }) => (
         <div className="relative h-full w-full">
           {/* Compact Top-Left Path Title */}
-          <div className="pointer-events-none absolute top-[72px] left-5 right-5 z-20 sm:top-[76px] sm:left-8 lg:left-12">
+          <div className="pointer-events-none absolute top-[64px] left-4 right-4 z-20 sm:top-[76px] sm:left-8 lg:left-12">
             <div className="flex flex-wrap items-center gap-2">
               <p className={`eyebrow-glass-pill text-xs sm:text-[13px] font-semibold tracking-wide ${accentText}`}>
                 {sectionKicker}
@@ -114,7 +115,7 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                 </span>
               )}
             </div>
-            <h2 className="hero-text-shadow mt-2 text-lg sm:text-2xl font-semibold tracking-[-0.02em] text-[#F4F7FA]">
+            <h2 className="hero-text-shadow mt-1.5 sm:mt-2 text-base sm:text-2xl font-semibold tracking-[-0.02em] text-[#F4F7FA]">
               {pathTitle}
             </h2>
           </div>
@@ -144,9 +145,9 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                 data-testid={`${id}-bend-card-${bend.number}`}
                 data-visible={isVisible ? 'true' : 'false'}
                 data-phase={phase}
-                className={`glass-panel absolute bottom-24 sm:bottom-22 z-20 max-h-[calc(100dvh-13.5rem)] overflow-y-auto w-auto ${
+                className={`glass-panel absolute bottom-[76px] sm:bottom-22 z-20 max-h-[calc(100dvh-12.5rem)] overflow-y-auto w-auto ${
                   isPath2ScopeBend ? 'max-w-xl' : 'max-w-lg'
-                } rounded-2xl p-5 sm:p-6 will-change-transform ${positionClass} ${phaseMotionClass}`}
+                } rounded-2xl p-4 sm:p-6 will-change-transform ${positionClass} ${phaseMotionClass}`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/14 pb-2.5">
                   <p className={`text-xs font-semibold tabular-nums ${accentText}`}>
@@ -156,11 +157,14 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                     </span>
                     <span className="font-medium text-[#DCE5EE]">{bend.shortLabel}</span>
                   </p>
-                  {isPath1PricingBend && (
-                    <span className="inline-flex items-center rounded-full border border-[#F2845C]/50 bg-[#E0633C]/22 px-2.5 py-0.5 text-[10.5px] font-semibold text-[#F2845C]">
-                      Recommended for 99% of Owners
-                    </span>
-                  )}
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {isPath1PricingBend && (
+                      <span className="inline-flex items-center rounded-full border border-[#F2845C]/50 bg-[#E0633C]/22 px-2.5 py-0.5 text-[10.5px] font-semibold text-[#F2845C]">
+                        Recommended for 99% of Owners
+                      </span>
+                    )}
+                    <TourCardPauseButton tabIndex={isVisible ? 0 : -1} />
+                  </div>
                 </div>
 
                 {/* Big Scannable Primary-Source Stat Callouts */}

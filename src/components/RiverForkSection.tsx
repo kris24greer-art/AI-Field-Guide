@@ -3,6 +3,7 @@ import { ArrowDown } from 'lucide-react';
 import { resolveNextRiverUpdate, RiverChoice } from '../utils/riverRouting';
 import { springScrollToHash } from '../utils/magneticScroll';
 import { SectionSeam } from './SectionPhaseReveal';
+import { TourCardPauseButton } from './GuidedTourUI';
 
 interface RiverForkSectionProps {
   selectedNextRiver: RiverChoice;
@@ -118,8 +119,8 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
       <SectionSeam className="pointer-events-none absolute inset-x-0 bottom-0 z-25" />
 
       {/* Floating Top Center Intent Pill + Live Next-River Indicator */}
-      <div className="pointer-events-none absolute top-20 sm:top-22 left-1/2 z-30 flex w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 flex-col items-center gap-2">
-        <div className="pointer-events-auto glass-panel-compact flex flex-wrap items-center justify-center gap-2 rounded-2xl sm:rounded-full px-4 py-2">
+      <div className="pointer-events-none absolute top-16 sm:top-22 left-1/2 z-30 flex w-[calc(100%-1.5rem)] max-w-2xl -translate-x-1/2 flex-col items-center gap-2">
+        <div className="pointer-events-auto glass-panel-compact flex flex-wrap items-center justify-center gap-2 rounded-2xl sm:rounded-full px-3.5 sm:px-4 py-1.5 sm:py-2">
           <span className="px-1 text-xs sm:text-[13px] font-semibold tracking-wide text-[#F4F7FA]">
             02. Choose Your River
           </span>
@@ -143,6 +144,7 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
             />
             <span>{isBlueNext ? 'Scrolling Next: Blue River ↓' : 'Scrolling Next: Red River ↓'}</span>
           </span>
+          <TourCardPauseButton />
         </div>
       </div>
 
@@ -271,7 +273,7 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
       </div>
 
       {/* MOBILE: Clean Interactive Segmented Toggle Over Full-Bleed Untinted Artwork */}
-      <div className="relative flex min-h-[100dvh] flex-col justify-end px-4 pb-8 pt-56 md:hidden">
+      <div className="relative flex min-h-[100dvh] flex-col justify-end px-4 pb-6 pt-24 md:hidden">
         <img
           src={
             selectedNextRiver === 'red'

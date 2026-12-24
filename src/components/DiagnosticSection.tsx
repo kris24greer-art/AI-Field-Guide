@@ -15,6 +15,7 @@ import {
 import { DIAGNOSTIC_STOP_WINDOWS } from '../utils/scrollMath';
 import { springScrollToHash } from '../utils/magneticScroll';
 import { ScrollScrubVideoSection } from './ScrollScrubVideoSection';
+import { TourCardPauseButton } from './GuidedTourUI';
 
 interface DiagnosticSectionProps {
   onSelectRecommendation: (interest: ConsultationInterest) => void;
@@ -99,7 +100,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
       posterSrc="/media/frames/lake-lines/0001.webp?v=5"
       videoAlt="Pacific Northwest twilight mountain lake illuminating with twin copper and alpine-blue light currents"
       revealWindows={DIAGNOSTIC_STOP_WINDOWS}
-      trackHeightClass="h-[600vh] md:h-[700vh]"
+      trackHeightClass="h-[500vh] md:h-[700vh]"
       enableSkyClouds={false}
     >
       {({ activeBend, getCardPhase, jumpToBend, progressBarRef }) => {
@@ -116,7 +117,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
             {/* Compact Top-Left Editorial Header with explicit safe-zone height */}
             <div
               data-testid="diagnostic-header"
-              className="pointer-events-none absolute top-[66px] left-5 right-5 z-20 sm:top-[70px] sm:left-8 lg:left-12 max-w-xl"
+              className="pointer-events-none absolute top-[62px] left-4 right-4 z-20 sm:top-[70px] sm:left-8 lg:left-12 max-w-xl"
             >
               <p className="eyebrow-glass-pill text-[11.5px] sm:text-xs font-medium tracking-wide text-[#F4F7FA]">
                 <span>Lake Fit-Check</span>
@@ -127,7 +128,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
               </p>
               <h2
                 id="diagnostic-heading"
-                className="hero-text-shadow mt-1.5 text-lg sm:text-2xl font-semibold leading-[1.12] tracking-[-0.02em] text-[#F4F7FA]"
+                className="hero-text-shadow mt-1 sm:mt-1.5 text-base sm:text-2xl font-semibold leading-[1.12] tracking-[-0.02em] text-[#F4F7FA]"
               >
                 Build your exact AI &amp; website plan.
               </h2>
@@ -139,12 +140,15 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
               data-testid="diagnostic-stop-0"
               data-visible={activeBend === 0 ? 'true' : 'false'}
               data-phase={getCardPhase(0)}
-              className={`absolute inset-x-4 sm:inset-x-8 lg:inset-x-12 top-[134px] sm:top-[142px] bottom-[84px] sm:bottom-[68px] z-20 flex items-center will-change-transform ${stopPhaseClass(0)}`}
+              className={`absolute inset-x-4 sm:inset-x-8 lg:inset-x-12 top-[116px] sm:top-[140px] bottom-[74px] sm:bottom-[68px] z-20 flex items-center will-change-transform ${stopPhaseClass(0)}`}
             >
-              <article className="glass-panel max-h-full overflow-y-auto w-full max-w-2xl rounded-2xl p-5 sm:p-6">
-                <p className="text-xs sm:text-[13px] font-semibold tracking-wide text-[#64C8F0]">
-                  Where Both Currents Meet · Website + AI Bundles
-                </p>
+              <article className="glass-panel max-h-full overflow-y-auto w-full max-w-2xl rounded-2xl p-4 sm:p-6">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xs sm:text-[13px] font-semibold tracking-wide text-[#64C8F0]">
+                    Where Both Currents Meet · Website + AI Bundles
+                  </p>
+                  <TourCardPauseButton tabIndex={activeBend === 0 ? 0 : -1} />
+                </div>
                 <h3 className="mt-1.5 text-xl sm:text-[28px] font-semibold leading-[1.14] tracking-[-0.022em] text-[#F4F7FA]">
                   One Partner. Website + AI Built to Work Together.
                 </h3>
@@ -194,12 +198,15 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
               data-testid="diagnostic-stop-1"
               data-visible={activeBend === 1 ? 'true' : 'false'}
               data-phase={getCardPhase(1)}
-              className={`absolute inset-x-4 sm:inset-x-6 lg:inset-x-10 top-[132px] sm:top-[138px] bottom-[84px] sm:bottom-[68px] z-20 mx-auto flex max-w-5xl items-center will-change-transform ${stopPhaseClass(1)}`}
+              className={`absolute inset-x-4 sm:inset-x-6 lg:inset-x-10 top-[116px] sm:top-[140px] bottom-[74px] sm:bottom-[68px] z-20 mx-auto flex max-w-5xl items-center will-change-transform ${stopPhaseClass(1)}`}
             >
               <div
                 data-testid="bundle-builder-card"
                 className="glass-panel max-h-full w-full overflow-y-auto overflow-x-hidden rounded-2xl p-3.5 sm:p-4 lg:px-5 lg:py-4"
               >
+                <div className="mb-2 flex items-center justify-end empty:hidden">
+                  <TourCardPauseButton tabIndex={activeBend === 1 ? 0 : -1} />
+                </div>
                 {/* Mobile 2-Tab Switch so Stop 02 fits 375px-390px cleanly */}
                 <div className="apple-glass-track mb-2.5 grid grid-cols-2 gap-1 rounded-full p-1 lg:hidden">
                   <button
@@ -530,7 +537,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
               data-testid="diagnostic-stop-2"
               data-visible={activeBend === 2 ? 'true' : 'false'}
               data-phase={getCardPhase(2)}
-              className={`absolute inset-x-4 sm:inset-x-6 lg:inset-x-10 top-[132px] sm:top-[138px] bottom-[84px] sm:bottom-[68px] z-20 mx-auto flex max-w-5xl items-center will-change-transform ${stopPhaseClass(2)}`}
+              className={`absolute inset-x-4 sm:inset-x-6 lg:inset-x-10 top-[116px] sm:top-[140px] bottom-[74px] sm:bottom-[68px] z-20 mx-auto flex max-w-5xl items-center will-change-transform ${stopPhaseClass(2)}`}
             >
               <div className="glass-panel max-h-full w-full overflow-y-auto rounded-2xl p-4 sm:p-5">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/14 pb-3">
@@ -543,12 +550,14 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                     </h3>
                   </div>
 
-                  {/* Founding Partner vs Standard Rate Switch */}
-                  <div
-                    role="group"
-                    aria-label="Compare Founding Partner and Standard website bundle rates"
-                    className="apple-glass-track inline-grid grid-cols-2 gap-1 rounded-full p-1"
-                  >
+                  <div className="flex flex-wrap items-center gap-2">
+                    <TourCardPauseButton tabIndex={activeBend === 2 ? 0 : -1} />
+                    {/* Founding Partner vs Standard Rate Switch */}
+                    <div
+                      role="group"
+                      aria-label="Compare Founding Partner and Standard website bundle rates"
+                      className="apple-glass-track inline-grid grid-cols-2 gap-1 rounded-full p-1"
+                    >
                       <button
                         type="button"
                         tabIndex={activeBend === 2 ? 0 : -1}
@@ -577,6 +586,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                       >
                         Standard
                       </button>
+                    </div>
                   </div>
                 </div>
 
@@ -641,7 +651,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
               data-testid="diagnostic-stop-3"
               data-visible={activeBend === 3 ? 'true' : 'false'}
               data-phase={getCardPhase(3)}
-              className={`absolute inset-x-4 sm:inset-x-8 lg:inset-x-12 top-[132px] sm:top-[138px] bottom-[84px] sm:bottom-[68px] z-20 flex items-center will-change-transform ${stopPhaseClass(3)}`}
+              className={`absolute inset-x-4 sm:inset-x-8 lg:inset-x-12 top-[116px] sm:top-[140px] bottom-[74px] sm:bottom-[68px] z-20 flex items-center will-change-transform ${stopPhaseClass(3)}`}
             >
               <article className="glass-panel max-h-full overflow-y-auto w-full max-w-xl rounded-2xl p-4 sm:p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/14 pb-2.5">
@@ -652,6 +662,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                   >
                     04 / 05 · {activeExample.pathLabel}
                   </p>
+                  <TourCardPauseButton tabIndex={activeBend === 3 ? 0 : -1} />
                 </div>
 
                 {/* Dual-Tab Business Switcher */}
@@ -751,7 +762,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
               data-testid="diagnostic-stop-4"
               data-visible={activeBend === 4 ? 'true' : 'false'}
               data-phase={getCardPhase(4)}
-              className={`absolute inset-x-4 sm:inset-x-6 lg:inset-x-10 top-[132px] sm:top-[138px] bottom-[84px] sm:bottom-[68px] z-20 mx-auto flex max-w-4xl items-center will-change-transform ${stopPhaseClass(4)}`}
+              className={`absolute inset-x-4 sm:inset-x-6 lg:inset-x-10 top-[116px] sm:top-[140px] bottom-[74px] sm:bottom-[68px] z-20 mx-auto flex max-w-4xl items-center will-change-transform ${stopPhaseClass(4)}`}
             >
               <div className="glass-panel max-h-full w-full overflow-y-auto rounded-2xl p-4 sm:p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/14 pb-2.5">
@@ -763,6 +774,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                       Before you spend a dollar on AI
                     </h3>
                   </div>
+                  <TourCardPauseButton tabIndex={activeBend === 4 ? 0 : -1} />
                 </div>
 
                 <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
@@ -814,11 +826,11 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
             {/* Sleek Floating Bottom 5-Stop Waypoints Pill Bar */}
             <div
               data-testid="diagnostic-waypoints"
-              className="pointer-events-auto absolute bottom-4 sm:bottom-5 left-1/2 z-30 -translate-x-1/2 max-w-[calc(100%-0.75rem)]"
+              className="pointer-events-auto absolute bottom-4 sm:bottom-5 left-1/2 z-30 -translate-x-1/2 max-w-[calc(100vw-1rem)]"
             >
               <div className="apple-glass-track rounded-full px-1.5 sm:px-2.5 pt-1.5 pb-1.5">
                 <div
-                  className="flex items-center gap-0.5 sm:gap-1"
+                  className="flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
                   role="tablist"
                   aria-label="Bottom lake bundle and decision stops"
                 >
@@ -831,7 +843,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                           role="tab"
                           aria-selected={isActive}
                           onClick={() => jumpToBend(idx)}
-                          className={`apple-bubble-btn min-h-[32px] sm:min-h-[34px] rounded-full border px-1.5 sm:px-3 py-1 text-[10px] sm:text-xs font-semibold whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] ${
+                          className={`apple-bubble-btn min-h-[34px] rounded-full border px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] ${
                             isActive
                               ? 'border-white/40 bg-[#F4F7FA] text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.6)] waypoint-pill-active-light'
                               : 'border-transparent text-[#DCE5EE] hover:border-white/28 hover:bg-white/16 hover:text-white'

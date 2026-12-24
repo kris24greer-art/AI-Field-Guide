@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowRight } from 'lucide-react';
+import { ArrowDown, ArrowRight, Pause, Play } from 'lucide-react';
 import { useBlobVideoUrl } from '../utils/useBlobVideoUrl';
 import { springScrollToHash } from '../utils/magneticScroll';
 import { SectionSeam } from './SectionPhaseReveal';
+import { useGuidedTourContext } from './GuidedTourUI';
 
 const HERO_VIDEO_SRC = '/media/hero-lake-loop-video.mp4?v=9';
 const HERO_POSTER_SRC = '/media/hero-lake-plain.jpeg?v=9';
@@ -15,6 +16,7 @@ export const LivingHero: React.FC = () => {
   const [videoFailed, setVideoFailed] = useState(false);
   const [isHeroVisible, setIsHeroVisible] = useState(true);
 
+  const tour = useGuidedTourContext();
   const resolvedHeroUrl = useBlobVideoUrl(HERO_VIDEO_SRC, !reducedMotion);
 
   useEffect(() => {
@@ -107,7 +109,7 @@ export const LivingHero: React.FC = () => {
     <section
       ref={sectionRef}
       id="top"
-      className="relative flex min-h-[100dvh] w-full flex-col justify-between overflow-hidden bg-[#0A0E12] pt-20 pb-7 sm:pt-24 sm:pb-8"
+      className="relative flex min-h-[100dvh] w-full flex-col justify-between overflow-hidden bg-[#0A0E12] pt-20 pb-5 sm:pt-24 sm:pb-8"
     >
       {/* Full-bleed untinted 4K looping twilight lake video playing from RAM at 100% native clarity */}
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
@@ -117,7 +119,7 @@ export const LivingHero: React.FC = () => {
           fetchPriority="high"
           decoding="async"
           referrerPolicy="no-referrer"
-          className="h-full w-full object-cover object-center opacity-100"
+          className="h-full w-full object-cover object-[50%_40%] md:object-center opacity-100"
         />
         {!reducedMotion && !videoFailed && resolvedHeroUrl && (
           <video
@@ -131,19 +133,19 @@ export const LivingHero: React.FC = () => {
             preload="auto"
             onError={() => setVideoFailed(true)}
             aria-label="Looping Pacific Northwest mountain lake at twilight"
-            className="absolute inset-0 h-full w-full object-cover object-center opacity-100"
+            className="absolute inset-0 h-full w-full object-cover object-[50%_40%] md:object-center opacity-100"
           />
         )}
       </div>
 
       {/* Balanced vertical centering inside flex-1 so CTAs always stay separated from the bottom scroll cue */}
-      <div className="relative z-10 flex flex-1 items-center py-6 sm:py-10">
+      <div className="relative z-10 flex flex-1 items-center py-3 sm:py-10">
         <div
           ref={heroContentRef}
           className="mx-auto w-full max-w-6xl px-5 sm:px-8 lg:px-10 will-change-transform"
         >
           <div className="max-w-2xl">
-            <p className="eyebrow-glass-pill text-[12.5px] sm:text-[13px] font-medium tracking-wide text-[#F4F7FA]">
+            <p className="eyebrow-glass-pill text-[12px] sm:text-[13px] font-medium tracking-wide text-[#F4F7FA]">
               <span>Southern Oregon Field Guide</span>
               <span className="text-[#BCCAD8]" aria-hidden="true">
                 ·
@@ -153,25 +155,25 @@ export const LivingHero: React.FC = () => {
               </span>
             </p>
 
-            <h1 className="hero-text-shadow mt-4 text-[clamp(2.15rem,4.4vw,3.75rem)] font-semibold leading-[1.08] tracking-[-0.025em] text-[#F4F7FA]">
+            <h1 className="hero-text-shadow mt-3.5 sm:mt-4 text-[32px] leading-[1.08] sm:text-5xl lg:text-[clamp(3rem,4.4vw,3.75rem)] font-semibold tracking-[-0.025em] text-[#F4F7FA]">
               Practical AI for Southern Oregon Businesses — Without the Hype.
             </h1>
 
-            <p className="hero-text-shadow mt-4 sm:mt-5 max-w-xl text-base sm:text-lg leading-relaxed text-[#F4F7FA]">
+            <p className="hero-text-shadow mt-3.5 sm:mt-5 max-w-xl text-[15px] sm:text-lg leading-relaxed text-[#F4F7FA]">
               A plain-English field guide to what AI actually does for a local business, what it
               costs, and two straightforward ways to put it to work.
             </p>
 
             <div
               data-testid="hero-cta-group"
-              className="mt-7 sm:mt-8 flex flex-wrap items-center gap-3.5"
+              className="mt-5 sm:mt-8 flex flex-wrap items-center gap-2.5 sm:gap-3.5"
             >
               <a
                 href="#river-fork"
                 onClick={(e) => {
                   if (springScrollToHash('#river-fork')) e.preventDefault();
                 }}
-                className="apple-bubble-btn inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-[#F4F7FA] px-6 py-3 text-sm font-semibold text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.6),0_8px_28px_rgba(0,0,0,0.42)] hover:bg-white whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0E12]"
+                className="apple-bubble-btn inline-flex min-h-[44px] sm:min-h-[48px] items-center justify-center gap-2 rounded-full bg-[#F4F7FA] px-5 sm:px-6 py-2.5 sm:py-3 text-sm font-semibold text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.6),0_8px_28px_rgba(0,0,0,0.42)] hover:bg-white whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0E12]"
               >
                 <span>Explore the Two Paths</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -182,17 +184,45 @@ export const LivingHero: React.FC = () => {
                 onClick={(e) => {
                   if (springScrollToHash('#book-call')) e.preventDefault();
                 }}
-                className="apple-glass-pill nav-link-shadow inline-flex min-h-[48px] items-center justify-center rounded-full px-6 py-3 text-sm font-semibold text-[#F4F7FA] hover:text-white whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
+                className="apple-glass-pill nav-link-shadow inline-flex min-h-[44px] sm:min-h-[48px] items-center justify-center rounded-full px-5 sm:px-6 py-2.5 sm:py-3 text-sm font-semibold text-[#F4F7FA] hover:text-white whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
               >
                 Book a Free 15-Min Call
               </a>
+
+              <button
+                type="button"
+                data-tour-control="true"
+                data-testid="hero-guided-tour-btn"
+                aria-pressed={Boolean(tour?.isActive)}
+                onClick={() => {
+                  if (!tour) return;
+                  if (tour.isActive) {
+                    tour.togglePause();
+                  } else {
+                    tour.startTour();
+                  }
+                }}
+                className="apple-glass-pill nav-link-shadow inline-flex min-h-[44px] sm:min-h-[48px] items-center justify-center gap-2 rounded-full px-5 py-2.5 sm:py-3 text-sm font-semibold text-[#F4F7FA] hover:text-white whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
+              >
+                {tour?.isActive && !tour.isPaused ? (
+                  <>
+                    <Pause className="h-3.5 w-3.5 fill-current text-[#64C8F0]" aria-hidden="true" />
+                    <span>Pause Tour</span>
+                  </>
+                ) : (
+                  <>
+                    <Play className="h-3.5 w-3.5 fill-current text-[#64C8F0]" aria-hidden="true" />
+                    <span>{tour?.isActive ? 'Resume Tour' : 'Guided Tour'}</span>
+                  </>
+                )}
+              </button>
             </div>
           </div>
         </div>
       </div>
 
       {/* Subtle Frosted-Glass Scroll Cue in normal flex flow so it never collides with hero CTAs */}
-      <div className="relative z-10 mt-4 flex justify-center">
+      <div className="relative z-10 mt-3 sm:mt-4 flex justify-center">
         <a
           href="#why-ai"
           data-testid="hero-scroll-cue"
@@ -210,7 +240,7 @@ export const LivingHero: React.FC = () => {
       {/* Soft bottom obsidian edge feather ONLY — seamless melt into the first lake */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-36 bg-gradient-to-t from-[#0A0E12] via-[#0A0E12]/55 to-transparent"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-16 sm:h-24 bg-gradient-to-t from-[#0A0E12] via-[#0A0E12]/55 to-transparent"
       />
       <SectionSeam className="pointer-events-none absolute inset-x-0 bottom-0 z-[6]" />
     </section>

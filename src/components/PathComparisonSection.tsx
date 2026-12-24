@@ -3,6 +3,7 @@ import { ArrowRight, Check } from 'lucide-react';
 import { ConsultationInterest } from '../utils/diagnostic';
 import { springScrollToHash } from '../utils/magneticScroll';
 import { SectionPhaseReveal, SectionSeam } from './SectionPhaseReveal';
+import { TourCardPauseButton } from './GuidedTourUI';
 
 interface PathComparisonSectionProps {
   onSelectPath: (interest: ConsultationInterest) => void;
@@ -38,18 +39,22 @@ export const PathComparisonSection: React.FC<PathComparisonSectionProps> = ({ on
       id="compare-paths"
       data-testid="path-comparison-section"
       aria-labelledby="path-comparison-heading"
-      className="relative flex min-h-[100dvh] w-full flex-col justify-center overflow-hidden bg-[#0A0E12] py-16 sm:py-20 lg:py-16"
+      className="relative flex min-h-[100dvh] w-full flex-col justify-center overflow-x-clip bg-[#0A0E12] py-14 sm:py-20 lg:py-16"
     >
-      {/* Full-Bleed 4K Twilight Lake Panoramic Still (100% clarity, zero dark scrim) */}
-      <img
-        src="/media/lake-lines-still.jpeg?v=5"
-        alt=""
-        aria-hidden="true"
-        loading="lazy"
-        decoding="async"
-        referrerPolicy="no-referrer"
-        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-100"
-      />
+      {/* Sticky 100dvh 4K Twilight Lake Panoramic Still (never stretches on tall mobile screens) */}
+      <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+        <div className="sticky top-0 h-[100dvh] w-full overflow-hidden">
+          <img
+            src="/media/lake-lines-still.jpeg?v=5"
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            decoding="async"
+            referrerPolicy="no-referrer"
+            className="h-full w-full object-cover object-center opacity-100"
+          />
+        </div>
+      </div>
 
       {/* Subtle h-14 Top & Bottom Obsidian Edge Feathers ONLY */}
       <SectionSeam className="pointer-events-none absolute inset-x-0 top-0 z-20" />
@@ -67,9 +72,12 @@ export const PathComparisonSection: React.FC<PathComparisonSectionProps> = ({ on
         {/* Centered Header */}
         <SectionPhaseReveal>
           <div className="mx-auto max-w-2xl text-center">
-            <p className="eyebrow-glass-pill text-xs sm:text-[13px] font-medium tracking-wide text-[#F4F7FA]">
-              <span>Side-by-Side Comparison</span>
-            </p>
+            <div className="inline-flex flex-wrap items-center justify-center gap-2">
+              <p className="eyebrow-glass-pill text-xs sm:text-[13px] font-medium tracking-wide text-[#F4F7FA]">
+                <span>Side-by-Side Comparison</span>
+              </p>
+              <TourCardPauseButton />
+            </div>
             <h2
               id="path-comparison-heading"
               className="hero-text-shadow mt-2.5 text-2xl sm:text-4xl font-semibold leading-[1.12] tracking-[-0.022em] text-[#F4F7FA]"
@@ -89,7 +97,7 @@ export const PathComparisonSection: React.FC<PathComparisonSectionProps> = ({ on
             {/* LEFT CARD — Path 1: AI Team Training & Workflows (Copper) */}
             <article
               data-testid="compare-card-path-1"
-              className="glass-panel flex flex-col justify-between rounded-2xl border-[#E0633C]/45 p-5 sm:p-6 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-[1.015] hover:border-[#F2845C]/70 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_22px_50px_rgba(224,99,60,0.2)] motion-reduce:transition-none motion-reduce:hover:scale-100"
+              className="glass-panel flex flex-col justify-between rounded-2xl border-[#E0633C]/45 p-4 sm:p-6 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-[1.015] hover:border-[#F2845C]/70 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_22px_50px_rgba(224,99,60,0.2)] motion-reduce:transition-none motion-reduce:hover:scale-100"
             >
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -165,7 +173,7 @@ export const PathComparisonSection: React.FC<PathComparisonSectionProps> = ({ on
             {/* RIGHT CARD — Path 2: Done-For-You Website + AI Automation (Alpine Blue) */}
             <article
               data-testid="compare-card-path-2"
-              className="glass-panel flex flex-col justify-between rounded-2xl border-[#3AA7D6]/45 p-5 sm:p-6 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-[1.015] hover:border-[#64C8F0]/70 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_22px_50px_rgba(58,167,214,0.2)] motion-reduce:transition-none motion-reduce:hover:scale-100"
+              className="glass-panel flex flex-col justify-between rounded-2xl border-[#3AA7D6]/45 p-4 sm:p-6 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-[1.015] hover:border-[#64C8F0]/70 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_22px_50px_rgba(58,167,214,0.2)] motion-reduce:transition-none motion-reduce:hover:scale-100"
             >
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2">

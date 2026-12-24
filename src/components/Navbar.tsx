@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Menu, X } from 'lucide-react';
+import { ArrowUpRight, Menu, Play, Square, X } from 'lucide-react';
 import { CONTACT_INFO } from '../data/fieldGuideContent';
 import { springScrollToHash } from '../utils/magneticScroll';
+import { useGuidedTourContext } from './GuidedTourUI';
 
 type NavPillKey = 'why-ai' | 'path-1' | 'path-2' | 'find-your-fit' | 'main-site';
 
@@ -30,6 +31,7 @@ export const Navbar: React.FC = () => {
   });
 
   const navLinkRefs = useRef<Partial<Record<NavPillKey, HTMLAnchorElement | null>>>({});
+  const tour = useGuidedTourContext();
 
   const activePillKey: NavPillKey | null = hoveredKey ?? activeSection;
 
@@ -228,8 +230,41 @@ export const Navbar: React.FC = () => {
             </a>
           </nav>
 
-          {/* Zone 3: Single Primary Action + Mobile Menu Toggle */}
+          {/* Zone 3: Guided Tour Pill + Primary Action + Mobile Menu Toggle */}
           <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              data-tour-control="true"
+              data-testid="nav-tour-toggle"
+              aria-pressed={Boolean(tour?.isActive)}
+              aria-label={tour?.isActive ? 'Stop Guided Tour' : 'Start Guided Tour'}
+              onClick={() => {
+                if (!tour) return;
+                if (tour.isActive) {
+                  tour.stopTour();
+                } else {
+                  tour.startTour();
+                }
+              }}
+              className={`apple-glass-pill nav-link-shadow inline-flex min-h-[34px] items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] ${
+                tour?.isActive
+                  ? 'border-[#64C8F0]/55 text-white'
+                  : 'text-[#F4F7FA] hover:text-white'
+              }`}
+            >
+              {tour?.isActive ? (
+                <>
+                  <Square className="h-3 w-3 fill-current text-[#64C8F0]" aria-hidden="true" />
+                  <span>Stop Tour</span>
+                </>
+              ) : (
+                <>
+                  <Play className="h-3 w-3 fill-current text-[#64C8F0]" aria-hidden="true" />
+                  <span>Tour</span>
+                </>
+              )}
+            </button>
+
             <a
               href="#book-call"
               onClick={(e) => handleAnchorJump(e, '#book-call')}
@@ -280,7 +315,34 @@ export const Navbar: React.FC = () => {
               <span>Main Website (kcgconsultingor.com)</span>
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </a>
-            <div className="pt-2">
+            <div className="pt-2 flex flex-col gap-2">
+              <button
+                type="button"
+                data-tour-control="true"
+                data-testid="mobile-nav-tour-toggle"
+                onClick={() => {
+                  setMobileOpen(false);
+                  if (!tour) return;
+                  if (tour.isActive) {
+                    tour.stopTour();
+                  } else {
+                    tour.startTour();
+                  }
+                }}
+                className="apple-glass-pill flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold text-[#F4F7FA] hover:text-white transition-colors"
+              >
+                {tour?.isActive ? (
+                  <>
+                    <Square className="h-3.5 w-3.5 fill-current text-[#64C8F0]" aria-hidden="true" />
+                    <span>Stop Guided Tour</span>
+                  </>
+                ) : (
+                  <>
+                    <Play className="h-3.5 w-3.5 fill-current text-[#64C8F0]" aria-hidden="true" />
+                    <span>Start Guided Tour</span>
+                  </>
+                )}
+              </button>
               <a
                 href="#book-call"
                 onClick={(e) => handleAnchorJump(e, '#book-call')}

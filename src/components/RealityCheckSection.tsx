@@ -6,6 +6,7 @@ import { REALITY_BEAT_WINDOWS } from '../utils/scrollMath';
 import { springScrollToHash } from '../utils/magneticScroll';
 import { ScrollScrubVideoSection } from './ScrollScrubVideoSection';
 import { SectionPhaseReveal, SectionSeam } from './SectionPhaseReveal';
+import { TourCardPauseButton } from './GuidedTourUI';
 
 const REALITY_BEATS = [
   { id: 'hook', label: '01 · The Reality Hook' },
@@ -114,7 +115,7 @@ export const RealityCheckSection: React.FC = () => {
         posterSrc="/media/frames/lake-lines/0001.webp?v=5"
         videoAlt="Pacific Northwest twilight mountain lake illuminating with twin copper and alpine-blue light currents"
         revealWindows={REALITY_BEAT_WINDOWS}
-        trackHeightClass="h-[340vh] md:h-[420vh]"
+        trackHeightClass="h-[280vh] md:h-[420vh]"
         enableSkyClouds={false}
       >
         {({ activeBend, getCardPhase, jumpToBend, progressBarRef }) => {
@@ -130,7 +131,7 @@ export const RealityCheckSection: React.FC = () => {
           return (
           <div className="relative h-full w-full">
             {/* Compact Top-Left Editorial Header */}
-            <div className="pointer-events-none absolute top-[72px] left-5 right-5 z-20 sm:top-[76px] sm:left-8 lg:left-12 max-w-xl">
+            <div className="pointer-events-none absolute top-[64px] left-4 right-4 z-20 sm:top-[76px] sm:left-8 lg:left-12 max-w-xl">
               <p className="eyebrow-glass-pill text-xs sm:text-[13px] font-medium tracking-wide text-[#F4F7FA]">
                 <span>01. The Reality Check</span>
                 <span className="text-[#BCCAD8]" aria-hidden="true">
@@ -138,7 +139,7 @@ export const RealityCheckSection: React.FC = () => {
                 </span>
                 <span className="text-[#DCE5EE]">Plain English, Zero Buzzwords</span>
               </p>
-              <h2 className="hero-text-shadow mt-2 text-xl sm:text-3xl font-semibold leading-[1.14] tracking-[-0.02em] text-[#F4F7FA]">
+              <h2 className="hero-text-shadow mt-1.5 sm:mt-2 text-lg leading-tight sm:text-3xl font-semibold sm:leading-[1.14] tracking-[-0.02em] text-[#F4F7FA]">
                 What practical AI actually looks like on a Tuesday afternoon.
               </h2>
             </div>
@@ -149,30 +150,33 @@ export const RealityCheckSection: React.FC = () => {
               data-testid="reality-beat-0"
               data-visible={activeBend === 0 ? 'true' : 'false'}
               data-phase={beat0Phase}
-              className={`glass-panel absolute bottom-22 sm:bottom-24 left-4 right-4 mx-auto md:mx-0 md:right-auto md:left-8 lg:left-12 z-20 w-auto max-w-xl rounded-2xl p-5 sm:p-6 will-change-transform ${phaseClass(beat0Phase)}`}
+              className={`glass-panel absolute bottom-[76px] sm:bottom-24 left-4 right-4 mx-auto md:mx-0 md:right-auto md:left-8 lg:left-12 z-20 max-h-[calc(100dvh-13rem)] overflow-y-auto w-auto max-w-xl rounded-2xl p-4 sm:p-6 will-change-transform ${phaseClass(beat0Phase)}`}
             >
-              <p className="text-xs font-semibold tracking-wide text-[#64C8F0]">
-                01 · Why You&apos;re Seeing Competitors Move Faster
-              </p>
-              <h3 className="mt-2 text-2xl sm:text-[28px] font-semibold leading-[1.12] tracking-[-0.02em] text-[#F4F7FA]">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs font-semibold tracking-wide text-[#64C8F0]">
+                  01 · Why You&apos;re Seeing Competitors Move Faster
+                </p>
+                <TourCardPauseButton tabIndex={activeBend === 0 ? 0 : -1} />
+              </div>
+              <h3 className="mt-2 text-xl sm:text-[28px] font-semibold leading-[1.12] tracking-[-0.02em] text-[#F4F7FA]">
                 They didn&apos;t hire 3 more office staff.
               </h3>
-              <p className="mt-2.5 text-[15px] sm:text-base leading-relaxed text-[#DCE5EE]">
+              <p className="mt-2 sm:mt-2.5 text-sm sm:text-base leading-relaxed text-[#DCE5EE]">
                 Practical AI is quietly giving everyday local shops hours back every single
                 week—without adding payroll.
               </p>
 
               {/* 3 Compact Visual Stat Pills */}
-              <div className="mt-4 grid grid-cols-3 gap-2">
+              <div className="mt-3.5 sm:mt-4 grid grid-cols-3 gap-1.5 sm:gap-2">
                 {BEAT_1_PILLS.map((pill) => (
                   <div
                     key={pill.value}
-                    className="rounded-xl border border-white/18 bg-[#0C1116]/66 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] px-3 py-2.5"
+                    className="rounded-xl border border-white/18 bg-[#0C1116]/66 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] px-2 py-2 sm:px-3 sm:py-2.5"
                   >
-                    <p className="text-base sm:text-lg font-semibold tabular-nums text-[#64C8F0]">
+                    <p className="text-sm sm:text-lg font-semibold tabular-nums text-[#64C8F0]">
                       {pill.value}
                     </p>
-                    <p className="mt-0.5 text-xs leading-snug text-[#DCE5EE]">{pill.label}</p>
+                    <p className="mt-0.5 text-[11px] sm:text-xs leading-snug text-[#DCE5EE]">{pill.label}</p>
                   </div>
                 ))}
               </div>
@@ -181,7 +185,7 @@ export const RealityCheckSection: React.FC = () => {
                 type="button"
                 tabIndex={activeBend === 0 ? 0 : -1}
                 onClick={() => jumpToBend(1)}
-                className="apple-glass-pill mt-4 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold text-[#F4F7FA] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
+                className="apple-glass-pill mt-3.5 sm:mt-4 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold text-[#F4F7FA] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
               >
                 <span>Keep scrolling to see how it works</span>
                 <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
@@ -194,25 +198,28 @@ export const RealityCheckSection: React.FC = () => {
               data-testid="reality-beat-1"
               data-visible={activeBend === 1 ? 'true' : 'false'}
               data-phase={beat1Phase}
-              className={`glass-panel absolute bottom-22 sm:bottom-24 left-4 right-4 mx-auto md:mx-0 md:left-auto md:right-8 lg:right-12 z-20 w-auto max-w-xl rounded-2xl p-5 sm:p-6 will-change-transform ${phaseClass(beat1Phase)}`}
+              className={`glass-panel absolute bottom-[76px] sm:bottom-24 left-4 right-4 mx-auto md:mx-0 md:left-auto md:right-8 lg:right-12 z-20 max-h-[calc(100dvh-13rem)] overflow-y-auto w-auto max-w-xl rounded-2xl p-4 sm:p-6 will-change-transform ${phaseClass(beat1Phase)}`}
             >
-              <p className="text-xs font-semibold tracking-wide text-[#F2845C]">
-                02 · Plain English, Zero Hype
-              </p>
-              <h3 className="mt-2 text-2xl sm:text-[28px] font-semibold leading-[1.12] tracking-[-0.02em] text-[#F4F7FA]">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs font-semibold tracking-wide text-[#F2845C]">
+                  02 · Plain English, Zero Hype
+                </p>
+                <TourCardPauseButton tabIndex={activeBend === 1 ? 0 : -1} />
+              </div>
+              <h3 className="mt-2 text-xl sm:text-[28px] font-semibold leading-[1.12] tracking-[-0.02em] text-[#F4F7FA]">
                 No robots. No IT department. No gimmicks.
               </h3>
-              <p className="mt-2.5 text-[15px] sm:text-base leading-relaxed text-[#DCE5EE]">
+              <p className="mt-2 sm:mt-2.5 text-sm sm:text-base leading-relaxed text-[#DCE5EE]">
                 Keep your crew, keep your voice, and start with 1–2 real bottlenecks in a single
                 week.
               </p>
 
               {/* 3 Compact Visual Contrast Chips */}
-              <div className="mt-4 grid gap-2 sm:grid-cols-3">
+              <div className="mt-3.5 sm:mt-4 grid gap-2 sm:grid-cols-3">
                 {BEAT_2_CHIPS.map((chip) => (
                   <div
                     key={chip.title}
-                    className="rounded-xl border border-white/18 bg-[#0C1116]/66 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] px-3 py-2.5"
+                    className="rounded-xl border border-white/18 bg-[#0C1116]/66 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] px-3 py-2 sm:py-2.5"
                   >
                     <div className="flex items-center gap-1.5">
                       <ShieldCheck
@@ -391,20 +398,23 @@ export const RealityCheckSection: React.FC = () => {
 
         <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-8 lg:px-10">
           <SectionPhaseReveal>
-            <div className="max-w-2xl">
-              <p className="text-[13px] font-medium tracking-wide text-[#BCCAD8]">
-                Verified 2025–2026 Data · Independent Research
-              </p>
-              <h3
-                id="research-heading"
-                className="mt-3 text-2xl sm:text-4xl font-semibold leading-[1.12] tracking-[-0.02em] text-[#F4F7FA]"
-              >
-                Why local owners are paying attention now
-              </h3>
-              <p className="mt-3 text-[15px] sm:text-base leading-relaxed text-[#DCE5EE]">
-                No made-up agency numbers. Tap any study below to see what it means for a Southern
-                Oregon shop—or estimate your own weekly hours below.
-              </p>
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div className="max-w-2xl">
+                <p className="text-[13px] font-medium tracking-wide text-[#BCCAD8]">
+                  Verified 2025–2026 Data · Independent Research
+                </p>
+                <h3
+                  id="research-heading"
+                  className="mt-3 text-2xl sm:text-4xl font-semibold leading-[1.12] tracking-[-0.02em] text-[#F4F7FA]"
+                >
+                  Why local owners are paying attention now
+                </h3>
+                <p className="mt-3 text-[15px] sm:text-base leading-relaxed text-[#DCE5EE]">
+                  No made-up agency numbers. Tap any study below to see what it means for a Southern
+                  Oregon shop—or estimate your own weekly hours below.
+                </p>
+              </div>
+              <TourCardPauseButton className="shrink-0" />
             </div>
           </SectionPhaseReveal>
 
