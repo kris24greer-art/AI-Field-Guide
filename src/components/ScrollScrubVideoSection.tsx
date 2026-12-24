@@ -12,6 +12,7 @@ import {
   RevealWindow,
   RIVER_BEND_WINDOWS,
 } from '../utils/scrollMath';
+import { SectionSeam } from './SectionPhaseReveal';
 
 export interface ScrollScrubRenderProps {
   activeBend: number | null;
@@ -28,6 +29,7 @@ interface ScrollScrubVideoSectionProps {
   videoAlt: string;
   revealWindows?: readonly RevealWindow[];
   trackHeightClass?: string;
+  enableSkyClouds?: boolean;
   children: (props: ScrollScrubRenderProps) => React.ReactNode;
 }
 
@@ -167,12 +169,15 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
   videoAlt,
   revealWindows = RIVER_BEND_WINDOWS,
   trackHeightClass = 'h-[520vh] md:h-[640vh]',
+  enableSkyClouds = false,
   children,
 }) => {
   const trackRef = useRef<HTMLDivElement | null>(null);
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const progressBarRef = useRef<HTMLDivElement | null>(null);
+  const upperCloudRef = useRef<HTMLDivElement | null>(null);
+  const lowerCloudRef = useRef<HTMLDivElement | null>(null);
 
   const [activeBend, setActiveBend] = useState<number | null>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -333,6 +338,15 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
         progressBarRef.current.style.transform = `scaleX(${Math.max(0.01, visualProgress)})`;
       }
 
+      if (enableSkyClouds && !reducedMotion) {
+        if (upperCloudRef.current) {
+          upperCloudRef.current.style.transform = `translate3d(${(-visualProgress * 18).toFixed(3)}%, 0, 0)`;
+        }
+        if (lowerCloudRef.current) {
+          lowerCloudRef.current.style.transform = `translate3d(${(-visualProgress * 10).toFixed(3)}%, 0, 0)`;
+        }
+      }
+
       if (!reducedMotion) {
         drawCurrentFrame(false);
       }
@@ -391,7 +405,7 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
         rafIdRef.current = null;
       }
     };
-  }, [revealWindows, reducedMotion, drawCurrentFrame]);
+  }, [revealWindows, reducedMotion, drawCurrentFrame, enableSkyClouds]);
 
   const jumpToBend = (bendIndex: number) => {
     const track = trackRef.current;
@@ -422,7 +436,7 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
         <img
           src={posterSrc}
           alt={videoAlt}
-          loading="lazy"
+          loading="eager"
           decoding="async"
           referrerPolicy="no-referrer"
           className="absolute inset-0 h-full w-full object-cover object-center opacity-100"
@@ -439,15 +453,44 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
           />
         )}
 
-        {/* Narrow feathered obsidian top/bottom edge blends — center 85%+ stays 100% untinted */}
+        {/* Scroll-linked upper-sky twilight clouds — strictly confined to top 48% and masked to 0% before ridgeline */}
+        {enableSkyClouds && (
+          <div
+            aria-hidden="true"
+            data-testid={id ? `sky-clouds-${id}` : 'sky-clouds'}
+            className="twilight-sky-mask pointer-events-none absolute inset-x-0 top-0 z-[4] h-[48%] overflow-hidden"
+          >
+            {/* Upper cool alpine twilight wisps: -18% scroll drift + gentle ambient float */}
+            <div
+              ref={upperCloudRef}
+              className="absolute inset-y-0 left-0 w-[142%] will-change-transform"
+              style={{ transform: 'translate3d(0%, 0, 0)' }}
+            >
+              <div className="twilight-cloud-upper h-full w-full blur-[22px] opacity-90" />
+            </div>
+
+            {/* Horizon dusk peach-gold mist band: -10% scroll drift + gentle ambient float */}
+            <div
+              ref={lowerCloudRef}
+              className="absolute inset-y-0 left-0 w-[132%] will-change-transform"
+              style={{ transform: 'translate3d(0%, 0, 0)' }}
+            >
+              <div className="twilight-cloud-lower h-full w-full blur-[26px] opacity-85" />
+            </div>
+          </div>
+        )}
+
+        {/* Narrow feathered obsidian top/bottom edge blends + subtle hairline seams — center stays 100% untinted */}
+        <SectionSeam className="pointer-events-none absolute inset-x-0 top-0 z-[6]" />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 z-[5] h-20 bg-gradient-to-b from-[#0A0E12] to-transparent"
+          className="pointer-events-none absolute inset-x-0 top-0 z-[5] h-24 bg-gradient-to-b from-[#0A0E12] to-transparent"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-20 bg-gradient-to-t from-[#0A0E12] to-transparent"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-24 bg-gradient-to-t from-[#0A0E12] to-transparent"
         />
+        <SectionSeam className="pointer-events-none absolute inset-x-0 bottom-0 z-[6]" />
 
         {/* Foreground content sits strictly in compact glass cards */}
         <div className="relative z-10 h-full w-full pointer-events-none">

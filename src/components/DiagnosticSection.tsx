@@ -32,17 +32,24 @@ const WEBSITE_TIER_OPTIONS: Array<{ value: WebsiteTier; label: string }> = [
   { value: 'tier-3', label: 'Tier 3' },
 ];
 
+const BUNDLE_INTRO_HIGHLIGHTS = [
+  { value: '5 Spots', label: 'Founding Local Partner Spots', accent: 'alpine' as const },
+  { value: '$250 Off', label: 'Launch Sprint Bundle Discount', accent: 'copper' as const },
+  { value: '$149/mo', label: 'Bundled Small Team Advisory', accent: 'alpine' as const },
+] as const;
+
 const DIAGNOSTIC_STOPS = [
-  { id: 'bundle-builder', mobileLabel: '01 Builder', desktopLabel: '01 Bundle Builder' },
-  { id: 'website-bundles', mobileLabel: '02 Bundles', desktopLabel: '02 Website Bundles' },
-  { id: 'scenarios', mobileLabel: '03 Examples', desktopLabel: '03 Examples' },
-  { id: 'checklist', mobileLabel: '04 Checklist', desktopLabel: '04 Checklist' },
+  { id: 'bundle-intro', mobileLabel: '01 Bundles', desktopLabel: '01 Bundles' },
+  { id: 'bundle-builder', mobileLabel: '02 Builder', desktopLabel: '02 Builder' },
+  { id: 'website-bundles', mobileLabel: '03 Tiers', desktopLabel: '03 Tiers' },
+  { id: 'scenarios', mobileLabel: '04 Examples', desktopLabel: '04 Examples' },
+  { id: 'checklist', mobileLabel: '05 Checklist', desktopLabel: '05 Checklist' },
 ] as const;
 
 export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
   onSelectRecommendation,
 }) => {
-  // Stop 01: Multi-select Bundle & Fit Builder state
+  // Stop 02: Multi-select Bundle & Fit Builder state
   const [teamSize, setTeamSize] = useState<TeamSize>('1-5');
   const [includePath1, setIncludePath1] = useState(true);
   const [includePath2, setIncludePath2] = useState(false);
@@ -51,10 +58,10 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
   const [rateMode, setRateMode] = useState<RateMode>('founding');
   const [mobilePanel, setMobilePanel] = useState<'controls' | 'result'>('controls');
 
-  // Stop 02: Comparison matrix rate toggle
+  // Stop 03: Comparison matrix rate toggle
   const [matrixRateMode, setMatrixRateMode] = useState<RateMode>('founding');
 
-  // Stop 03: Dual-tab scenarios + Before/After flip
+  // Stop 04: Dual-tab scenarios + Before/After flip
   const [activeExampleIdx, setActiveExampleIdx] = useState<0 | 1>(0);
   const [scenarioPhase, setScenarioPhase] = useState<'before' | 'after'>('after');
 
@@ -92,7 +99,8 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
       posterSrc="/media/lake-lines-still.jpeg"
       videoAlt="Pacific Northwest twilight mountain lake illuminating with twin copper and alpine-blue light currents"
       revealWindows={DIAGNOSTIC_STOP_WINDOWS}
-      trackHeightClass="h-[540vh] md:h-[640vh]"
+      trackHeightClass="h-[600vh] md:h-[700vh]"
+      enableSkyClouds
     >
       {({ activeBend, jumpToBend, progressBarRef }) => (
         <div className="relative h-full w-full">
@@ -113,42 +121,101 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
             </h2>
           </div>
 
-          {/* STOP 01: Interactive Multi-Select Bundle & Fit Builder */}
-          <div
+          {/* STOP 01: Catchy Website + AI Bundle Intro Card (FIRST mention of bundles on the site) */}
+          <article
             aria-hidden={activeBend !== 0}
             data-testid="diagnostic-stop-0"
             data-visible={activeBend === 0 ? 'true' : 'false'}
-            className={`absolute inset-x-4 sm:inset-x-6 lg:inset-x-10 bottom-25 sm:bottom-22 z-20 mx-auto max-w-5xl transition-all duration-500 ease-out will-change-transform ${
+            className={`glass-panel absolute bottom-26 sm:bottom-24 left-4 right-4 mx-auto md:mx-0 md:right-auto md:left-8 lg:left-12 z-20 w-auto max-w-2xl rounded-2xl p-5 sm:p-7 shadow-[0_24px_64px_rgba(0,0,0,0.55)] transition-all duration-500 ease-out will-change-transform ${
               activeBend === 0
                 ? 'pointer-events-auto opacity-100 translate-y-0'
                 : 'pointer-events-none opacity-0 translate-y-3'
             }`}
           >
-            <div className="glass-panel max-h-[calc(100dvh-13.5rem)] sm:max-h-[calc(100dvh-11.5rem)] overflow-y-auto overflow-x-hidden rounded-2xl p-4 sm:p-5 lg:p-6 shadow-[0_24px_64px_rgba(0,0,0,0.55)]">
-              {/* Mobile 2-Tab Switch so Stop 01 fits 375px-390px cleanly */}
-              <div className="mb-3 grid grid-cols-2 gap-1.5 rounded-full border border-white/12 bg-white/5 p-1 lg:hidden">
+            <p className="text-xs sm:text-[13px] font-semibold tracking-wide text-[#64C8F0]">
+              Where Both Currents Meet · Website + AI Bundles
+            </p>
+            <h3 className="mt-2 text-2xl sm:text-[32px] font-semibold leading-[1.12] tracking-[-0.022em] text-[#F4F6F8]">
+              One Partner. Website + AI Built to Work Together.
+            </h3>
+            <p className="mt-3 text-[15px] sm:text-base leading-relaxed text-[#E6EDF3]">
+              Already love your website? Run either AI path standalone. Ready to upgrade your site
+              too? Bundle it with Path 1 or Path 2 to unlock Founding Partner rates and $250 off
+              Team Training.
+            </p>
+
+            {/* 3 Crisp Highlight Chips */}
+            <div className="mt-4 grid gap-2 sm:grid-cols-3">
+              {BUNDLE_INTRO_HIGHLIGHTS.map((chip) => (
+                <div
+                  key={chip.label}
+                  className={`rounded-xl border px-3.5 py-2.5 bg-[#0A0E12]/72 ${
+                    chip.accent === 'copper' ? 'border-[#E0633C]/35' : 'border-[#3AA7D6]/35'
+                  }`}
+                >
+                  <p
+                    className={`text-base sm:text-lg font-semibold tabular-nums ${
+                      chip.accent === 'copper' ? 'text-[#F2845C]' : 'text-[#64C8F0]'
+                    }`}
+                  >
+                    {chip.value}
+                  </p>
+                  <p className="mt-0.5 text-xs leading-snug text-[#E6EDF3]">{chip.label}</p>
+                </div>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              tabIndex={activeBend === 0 ? 0 : -1}
+              data-testid="bundle-intro-next"
+              onClick={() => jumpToBend(1)}
+              className="mt-4 inline-flex min-h-[38px] items-center gap-2 text-xs sm:text-sm font-semibold text-[#F4F6F8] hover:text-[#64C8F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] rounded"
+            >
+              <span>Keep scrolling or click a stop below to build your plan</span>
+              <ArrowDown className="h-4 w-4 shrink-0" aria-hidden="true" />
+            </button>
+          </article>
+
+          {/* STOP 02: Interactive Multi-Select Bundle & Fit Builder */}
+          <div
+            aria-hidden={activeBend !== 1}
+            data-testid="diagnostic-stop-1"
+            data-visible={activeBend === 1 ? 'true' : 'false'}
+            className={`absolute inset-x-4 sm:inset-x-6 lg:inset-x-10 bottom-25 sm:bottom-22 z-20 mx-auto max-w-5xl transition-all duration-500 ease-out will-change-transform ${
+              activeBend === 1
+                ? 'pointer-events-auto opacity-100 translate-y-0'
+                : 'pointer-events-none opacity-0 translate-y-3'
+            }`}
+          >
+            <div
+              data-testid="bundle-builder-card"
+              className="glass-panel max-h-[calc(100dvh-13.5rem)] sm:max-h-[calc(100dvh-11.5rem)] overflow-y-auto overflow-x-hidden rounded-2xl p-4 sm:p-5 lg:p-6 shadow-[0_24px_64px_rgba(0,0,0,0.55)]"
+            >
+              {/* Mobile 2-Tab Switch so Stop 02 fits 375px-390px cleanly */}
+              <div className="mb-3 grid grid-cols-2 gap-1.5 rounded-full border border-white/14 bg-white/5 p-1 lg:hidden">
                 <button
                   type="button"
-                  tabIndex={activeBend === 0 ? 0 : -1}
+                  tabIndex={activeBend === 1 ? 0 : -1}
                   aria-pressed={mobilePanel === 'controls'}
                   onClick={() => setMobilePanel('controls')}
                   className={`min-h-[34px] rounded-full px-2.5 py-1 text-xs font-semibold transition-colors ${
                     mobilePanel === 'controls'
                       ? 'bg-[#F4F6F8] text-[#0A0E12]'
-                      : 'text-[#D8E1E8] hover:text-white'
+                      : 'text-[#E6EDF3] hover:text-white'
                   }`}
                 >
                   1. Build Plan
                 </button>
                 <button
                   type="button"
-                  tabIndex={activeBend === 0 ? 0 : -1}
+                  tabIndex={activeBend === 1 ? 0 : -1}
                   aria-pressed={mobilePanel === 'result'}
                   onClick={() => setMobilePanel('result')}
                   className={`min-h-[34px] rounded-full px-2.5 py-1 text-xs font-semibold transition-colors ${
                     mobilePanel === 'result'
                       ? 'bg-[#F4F6F8] text-[#0A0E12]'
-                      : 'text-[#D8E1E8] hover:text-white'
+                      : 'text-[#E6EDF3] hover:text-white'
                   }`}
                 >
                   2. Live Estimate
@@ -179,14 +246,14 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                           <button
                             key={opt.value}
                             type="button"
-                            tabIndex={activeBend === 0 ? 0 : -1}
+                            tabIndex={activeBend === 1 ? 0 : -1}
                             aria-pressed={selected}
                             data-testid={`builder-team-${opt.value}`}
                             onClick={() => setTeamSize(opt.value)}
                             className={`min-h-[36px] min-w-0 rounded-lg border px-2 py-1 text-center text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] ${
                               selected
                                 ? 'border-[#F4F6F8] bg-[#F4F6F8] text-[#0A0E12]'
-                                : 'border-white/14 bg-white/5 text-[#D8E1E8] hover:border-white/25 hover:bg-white/10'
+                                : 'border-white/14 bg-white/5 text-[#E6EDF3] hover:border-white/25 hover:bg-white/10'
                             }`}
                           >
                             {opt.label} people
@@ -204,14 +271,14 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                     <div className="mt-1.5 space-y-1.5">
                       <button
                         type="button"
-                        tabIndex={activeBend === 0 ? 0 : -1}
+                        tabIndex={activeBend === 1 ? 0 : -1}
                         aria-pressed={includePath1}
                         data-testid="builder-toggle-path1"
                         onClick={() => setIncludePath1((v) => !v)}
                         className={`flex min-h-[38px] w-full min-w-0 items-center justify-between gap-2 rounded-lg border px-3 py-1.5 text-left text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2845C] ${
                           includePath1
                             ? 'border-[#F2845C]/80 bg-[#E0633C]/22 text-[#F4F6F8]'
-                            : 'border-white/14 bg-white/5 text-[#D8E1E8] hover:bg-white/10'
+                            : 'border-white/14 bg-white/5 text-[#E6EDF3] hover:bg-white/10'
                         }`}
                       >
                         <span className="min-w-0">Path 1: AI Team Training &amp; Advisory</span>
@@ -229,14 +296,14 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
 
                       <button
                         type="button"
-                        tabIndex={activeBend === 0 ? 0 : -1}
+                        tabIndex={activeBend === 1 ? 0 : -1}
                         aria-pressed={includePath2}
                         data-testid="builder-toggle-path2"
                         onClick={() => setIncludePath2((v) => !v)}
                         className={`flex min-h-[38px] w-full min-w-0 items-center justify-between gap-2 rounded-lg border px-3 py-1.5 text-left text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] ${
                           includePath2
                             ? 'border-[#64C8F0]/80 bg-[#3AA7D6]/22 text-[#F4F6F8]'
-                            : 'border-white/14 bg-white/5 text-[#D8E1E8] hover:bg-white/10'
+                            : 'border-white/14 bg-white/5 text-[#E6EDF3] hover:bg-white/10'
                         }`}
                       >
                         <span className="min-w-0">Path 2: Operations Autopilot &amp; Automation</span>
@@ -261,7 +328,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                       >
                         <button
                           type="button"
-                          tabIndex={activeBend === 0 ? 0 : -1}
+                          tabIndex={activeBend === 1 ? 0 : -1}
                           aria-pressed={includeWebsite}
                           data-testid="builder-toggle-website"
                           onClick={() => setIncludeWebsite((v) => !v)}
@@ -292,14 +359,14 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                                 <button
                                   key={t.value}
                                   type="button"
-                                  tabIndex={activeBend === 0 ? 0 : -1}
+                                  tabIndex={activeBend === 1 ? 0 : -1}
                                   aria-pressed={active}
                                   data-testid={`builder-website-${t.value}`}
                                   onClick={() => setWebsiteTier(t.value)}
                                   className={`min-h-[30px] rounded-md border px-2 py-1 text-[11px] font-semibold transition-colors ${
                                     active
                                       ? 'border-[#64C8F0] bg-[#3AA7D6] text-[#0A0E12]'
-                                      : 'border-white/15 bg-[#0A0E12]/60 text-[#D8E1E8] hover:bg-white/10'
+                                      : 'border-white/15 bg-[#0A0E12]/60 text-[#E6EDF3] hover:bg-white/10'
                                   }`}
                                 >
                                   {t.label}
@@ -320,28 +387,28 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                     <div className="mt-1.5 grid grid-cols-2 gap-1.5">
                       <button
                         type="button"
-                        tabIndex={activeBend === 0 ? 0 : -1}
+                        tabIndex={activeBend === 1 ? 0 : -1}
                         aria-pressed={rateMode === 'founding'}
                         data-testid="builder-rate-founding"
                         onClick={() => setRateMode('founding')}
                         className={`min-h-[36px] min-w-0 rounded-lg border px-2 py-1 text-center text-[11px] sm:text-xs font-semibold transition-colors ${
                           rateMode === 'founding'
                             ? 'border-[#64C8F0] bg-[#3AA7D6] text-[#0A0E12]'
-                            : 'border-white/14 bg-white/5 text-[#D8E1E8] hover:bg-white/10'
+                            : 'border-white/14 bg-white/5 text-[#E6EDF3] hover:bg-white/10'
                         }`}
                       >
                         Founding Local Partner · 5 Spots
                       </button>
                       <button
                         type="button"
-                        tabIndex={activeBend === 0 ? 0 : -1}
+                        tabIndex={activeBend === 1 ? 0 : -1}
                         aria-pressed={rateMode === 'standard'}
                         data-testid="builder-rate-standard"
                         onClick={() => setRateMode('standard')}
                         className={`min-h-[36px] min-w-0 rounded-lg border px-2 py-1 text-center text-[11px] sm:text-xs font-semibold transition-colors ${
                           rateMode === 'standard'
                             ? 'border-[#F4F6F8] bg-[#F4F6F8] text-[#0A0E12]'
-                            : 'border-white/14 bg-white/5 text-[#D8E1E8] hover:bg-white/10'
+                            : 'border-white/14 bg-white/5 text-[#E6EDF3] hover:bg-white/10'
                         }`}
                       >
                         Standard Rate
@@ -352,7 +419,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                   {/* Mobile Quick Peek to Flip Straight to Live Estimate */}
                   <button
                     type="button"
-                    tabIndex={activeBend === 0 ? 0 : -1}
+                    tabIndex={activeBend === 1 ? 0 : -1}
                     onClick={() => setMobilePanel('result')}
                     className="flex min-h-[40px] w-full min-w-0 items-center justify-between gap-2 rounded-xl bg-[#F4F6F8] px-3.5 py-2 text-xs font-semibold text-[#0A0E12] lg:hidden"
                   >
@@ -372,19 +439,19 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                   }`}
                 >
                   <p className={`text-xs font-semibold tracking-wide ${accentLabelClass}`}>
-                    {recommendation.badgeLabel}
+                    02 / 05 · {recommendation.badgeLabel}
                   </p>
                   <h3 className="mt-1.5 text-lg sm:text-xl font-semibold leading-snug tracking-[-0.018em] text-[#F4F6F8]">
                     {recommendation.headline}
                   </h3>
-                  <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-[#D8E1E8]">
+                  <p className="mt-1.5 text-sm sm:text-[15px] leading-relaxed text-[#E6EDF3]">
                     {recommendation.summary}
                   </p>
 
                   {/* Live Setup + Monthly Readout */}
                   <dl className="mt-3.5 grid grid-cols-2 gap-3 rounded-xl border border-white/12 bg-[#0A0E12]/75 p-3.5">
                     <div>
-                      <dt className="text-[11px] font-medium text-[#A3B1BD]">One-Time Setup</dt>
+                      <dt className="text-[11px] font-medium text-[#C4D0DA]">One-Time Setup</dt>
                       <dd
                         data-testid="builder-setup-total"
                         className="mt-0.5 text-lg sm:text-xl font-semibold tabular-nums text-[#F4F6F8]"
@@ -393,7 +460,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                       </dd>
                     </div>
                     <div className="border-l border-white/10 pl-3">
-                      <dt className="text-[11px] font-medium text-[#A3B1BD]">Ongoing Monthly</dt>
+                      <dt className="text-[11px] font-medium text-[#C4D0DA]">Ongoing Monthly</dt>
                       <dd
                         data-testid="builder-monthly-total"
                         className="mt-0.5 text-lg sm:text-xl font-semibold tabular-nums text-[#64C8F0]"
@@ -420,7 +487,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                     {recommendation.includedItems.map((item) => (
                       <li
                         key={item}
-                        className="flex items-start gap-2 text-xs leading-snug text-[#F4F6F8]"
+                        className="flex items-start gap-2 text-xs sm:text-[13px] leading-snug text-[#E6EDF3]"
                       >
                         <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#64C8F0]" aria-hidden="true" />
                         <span>{item}</span>
@@ -431,27 +498,27 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                   <div className="mt-4 flex flex-wrap items-center gap-3">
                     <a
                       href="#book-call"
-                      tabIndex={activeBend === 0 ? 0 : -1}
+                      tabIndex={activeBend === 1 ? 0 : -1}
                       onClick={handleBookClick}
                       className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-lg bg-[#F4F6F8] px-5 py-2 text-xs sm:text-sm font-semibold text-[#0A0E12] hover:bg-white transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
                     >
                       <span>Discuss This Plan With Kris</span>
                       <ArrowRight className="h-4 w-4" aria-hidden="true" />
                     </a>
-                    <span className="text-xs text-[#A3B1BD]">Free 15-min call · Zero pressure</span>
+                    <span className="text-xs text-[#C4D0DA]">Free 15-min call · Zero pressure</span>
                   </div>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* STOP 02: Website + AI Bundle Comparison Matrix */}
+          {/* STOP 03: Website + AI Bundle Comparison Matrix */}
           <div
-            aria-hidden={activeBend !== 1}
-            data-testid="diagnostic-stop-1"
-            data-visible={activeBend === 1 ? 'true' : 'false'}
+            aria-hidden={activeBend !== 2}
+            data-testid="diagnostic-stop-2"
+            data-visible={activeBend === 2 ? 'true' : 'false'}
             className={`absolute inset-x-4 sm:inset-x-6 lg:inset-x-10 bottom-25 sm:bottom-22 z-20 mx-auto max-w-5xl transition-all duration-500 ease-out will-change-transform ${
-              activeBend === 1
+              activeBend === 2
                 ? 'pointer-events-auto opacity-100 translate-y-0'
                 : 'pointer-events-none opacity-0 translate-y-3'
             }`}
@@ -460,7 +527,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/12 pb-3.5">
                 <div>
                   <p className="text-xs font-semibold text-[#64C8F0]">
-                    02 / 04 · Website + AI Bundle Tiers
+                    03 / 05 · Website + AI Bundle Tiers
                   </p>
                   <h3 className="mt-0.5 text-lg sm:text-xl font-semibold text-[#F4F6F8]">
                     Pair a fast Southern Oregon site with Path 1 or Path 2
@@ -477,28 +544,28 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                   >
                     <button
                       type="button"
-                      tabIndex={activeBend === 1 ? 0 : -1}
+                      tabIndex={activeBend === 2 ? 0 : -1}
                       aria-pressed={matrixRateMode === 'founding'}
                       data-testid="matrix-rate-founding"
                       onClick={() => setMatrixRateMode('founding')}
                       className={`min-h-[30px] rounded-full px-3 py-1 text-[11px] font-semibold transition-colors whitespace-nowrap ${
                         matrixRateMode === 'founding'
                           ? 'bg-[#3AA7D6] text-[#0A0E12]'
-                          : 'text-[#D8E1E8] hover:text-white'
+                          : 'text-[#E6EDF3] hover:text-white'
                       }`}
                     >
                       Founding (5 Spots)
                     </button>
                     <button
                       type="button"
-                      tabIndex={activeBend === 1 ? 0 : -1}
+                      tabIndex={activeBend === 2 ? 0 : -1}
                       aria-pressed={matrixRateMode === 'standard'}
                       data-testid="matrix-rate-standard"
                       onClick={() => setMatrixRateMode('standard')}
                       className={`min-h-[30px] rounded-full px-3 py-1 text-[11px] font-semibold transition-colors whitespace-nowrap ${
                         matrixRateMode === 'standard'
                           ? 'bg-[#F4F6F8] text-[#0A0E12]'
-                          : 'text-[#D8E1E8] hover:text-white'
+                          : 'text-[#E6EDF3] hover:text-white'
                       }`}
                     >
                       Standard
@@ -538,14 +605,16 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                         <h4 className="mt-1 text-base font-semibold text-[#F4F6F8]">{tier.title}</h4>
                         <div className="mt-2 flex items-baseline gap-2 tabular-nums">
                           {matrixRateMode === 'founding' && (
-                            <span className="text-xs text-[#A3B1BD] line-through">
+                            <span className="text-xs text-[#C4D0DA] line-through">
                               {tier.standardSetup}
                             </span>
                           )}
                           <span className="text-xl font-semibold text-[#F4F6F8]">{activeSetup}</span>
                           <span className="text-xs font-medium text-[#64C8F0]">+ {tier.monthly}</span>
                         </div>
-                        <p className="mt-2 text-xs leading-relaxed text-[#D8E1E8]">{tier.summary}</p>
+                        <p className="mt-2 text-xs sm:text-[13px] leading-relaxed text-[#E6EDF3]">
+                          {tier.summary}
+                        </p>
                       </div>
 
                       {tier.perkHighlight && (
@@ -560,13 +629,13 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
             </div>
           </div>
 
-          {/* STOP 03: Real Workweek Scenarios (Dual-Tab + Interactive Before/After Flip) */}
+          {/* STOP 04: Real Workweek Scenarios (Dual-Tab + Interactive Before/After Flip) */}
           <article
-            aria-hidden={activeBend !== 2}
-            data-testid="diagnostic-stop-2"
-            data-visible={activeBend === 2 ? 'true' : 'false'}
+            aria-hidden={activeBend !== 3}
+            data-testid="diagnostic-stop-3"
+            data-visible={activeBend === 3 ? 'true' : 'false'}
             className={`glass-panel absolute bottom-26 sm:bottom-24 left-4 right-4 mx-auto md:mx-0 md:right-auto md:left-8 lg:left-12 z-20 w-auto max-w-xl rounded-2xl p-5 sm:p-6 shadow-[0_24px_64px_rgba(0,0,0,0.55)] transition-all duration-500 ease-out will-change-transform ${
-              activeBend === 2
+              activeBend === 3
                 ? 'pointer-events-auto opacity-100 translate-y-0'
                 : 'pointer-events-none opacity-0 translate-y-3'
             }`}
@@ -577,7 +646,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                   activeExample.accent === 'copper' ? 'text-[#F2845C]' : 'text-[#64C8F0]'
                 }`}
               >
-                03 / 04 · {activeExample.pathLabel}
+                04 / 05 · {activeExample.pathLabel}
               </p>
             </div>
 
@@ -594,14 +663,14 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                     key={ex.id}
                     type="button"
                     role="tab"
-                    tabIndex={activeBend === 2 ? 0 : -1}
+                    tabIndex={activeBend === 3 ? 0 : -1}
                     aria-selected={selected}
                     data-testid={`scenario-tab-${idx}`}
                     onClick={() => setActiveExampleIdx(idx as 0 | 1)}
                     className={`min-h-[34px] rounded-lg px-2.5 py-1 text-[11px] sm:text-xs font-semibold transition-colors ${
                       selected
                         ? 'bg-[#F4F6F8] text-[#0A0E12]'
-                        : 'text-[#D8E1E8] hover:text-white'
+                        : 'text-[#E6EDF3] hover:text-white'
                     }`}
                   >
                     {ex.tabLabel}
@@ -614,7 +683,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
               <h3 className="text-xl font-semibold tracking-[-0.018em] text-[#F4F6F8]">
                 {activeExample.businessName}
               </h3>
-              <p className="mt-0.5 text-xs font-medium text-[#A3B1BD]">{activeExample.town}</p>
+              <p className="mt-0.5 text-xs font-medium text-[#C4D0DA]">{activeExample.town}</p>
             </div>
 
             {/* Interactive Before / After Flip Toggle */}
@@ -630,21 +699,21 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
               >
                 <button
                   type="button"
-                  tabIndex={activeBend === 2 ? 0 : -1}
+                  tabIndex={activeBend === 3 ? 0 : -1}
                   aria-pressed={scenarioPhase === 'before'}
                   data-testid="scenario-toggle-before"
                   onClick={() => setScenarioPhase('before')}
                   className={`min-h-[34px] rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
                     scenarioPhase === 'before'
                       ? 'bg-[#F4F6F8] text-[#0A0E12]'
-                      : 'text-[#D8E1E8] hover:text-white'
+                      : 'text-[#E6EDF3] hover:text-white'
                   }`}
                 >
                   {activeExample.beforeLabel}
                 </button>
                 <button
                   type="button"
-                  tabIndex={activeBend === 2 ? 0 : -1}
+                  tabIndex={activeBend === 3 ? 0 : -1}
                   aria-pressed={scenarioPhase === 'after'}
                   data-testid="scenario-toggle-after"
                   onClick={() => setScenarioPhase('after')}
@@ -653,7 +722,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                       ? activeExample.accent === 'copper'
                         ? 'bg-[#E0633C] text-[#0A0E12]'
                         : 'bg-[#3AA7D6] text-[#0A0E12]'
-                      : 'text-[#D8E1E8] hover:text-white'
+                      : 'text-[#E6EDF3] hover:text-white'
                   }`}
                 >
                   {activeExample.afterLabel}
@@ -664,24 +733,24 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
             <div className="mt-3.5 rounded-xl border border-white/10 bg-[#0A0E12]/72 p-3.5">
               <p
                 data-testid="scenario-narrative"
-                className="text-sm leading-relaxed text-[#F4F6F8]"
+                className="text-[15px] sm:text-base leading-relaxed text-[#E6EDF3]"
               >
                 {scenarioPhase === 'after' ? activeExample.after : activeExample.before}
               </p>
             </div>
 
             <p className="mt-3.5 border-t border-white/10 pt-3 text-xs sm:text-sm font-semibold text-[#F4F6F8]">
-              Result: <span className="font-normal text-[#D8E1E8]">{activeExample.outcome}</span>
+              Result: <span className="font-normal text-[#E6EDF3]">{activeExample.outcome}</span>
             </p>
           </article>
 
-          {/* STOP 04: "Before You Spend a Dollar on AI" Owner Checklist */}
+          {/* STOP 05: "Before You Spend a Dollar on AI" Owner Checklist */}
           <div
-            aria-hidden={activeBend !== 3}
-            data-testid="diagnostic-stop-3"
-            data-visible={activeBend === 3 ? 'true' : 'false'}
+            aria-hidden={activeBend !== 4}
+            data-testid="diagnostic-stop-4"
+            data-visible={activeBend === 4 ? 'true' : 'false'}
             className={`absolute inset-x-4 sm:inset-x-6 lg:inset-x-10 bottom-25 sm:bottom-22 z-20 mx-auto max-w-4xl transition-all duration-500 ease-out will-change-transform ${
-              activeBend === 3
+              activeBend === 4
                 ? 'pointer-events-auto opacity-100 translate-y-0'
                 : 'pointer-events-none opacity-0 translate-y-3'
             }`}
@@ -690,7 +759,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/12 pb-3">
                 <div>
                   <p className="text-xs font-semibold text-[#F2845C]">
-                    04 / 04 · Owner Decision Checklist
+                    05 / 05 · Owner Decision Checklist
                   </p>
                   <h3 className="mt-0.5 text-xl sm:text-2xl font-semibold tracking-[-0.018em] text-[#F4F6F8]">
                     Before you spend a dollar on AI
@@ -717,7 +786,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                           {tile.title}
                         </h4>
                       </div>
-                      <p className="mt-1.5 text-xs sm:text-[13px] leading-relaxed text-[#D8E1E8]">
+                      <p className="mt-1.5 text-sm leading-relaxed text-[#E6EDF3]">
                         {tile.detail}
                       </p>
                     </div>
@@ -726,12 +795,12 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
               </div>
 
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3 pt-1">
-                <p className="text-xs text-[#C4D0DA]">
+                <p className="text-xs sm:text-sm text-[#E6EDF3]">
                   Ready to map your first 1–2 wins in plain English?
                 </p>
                 <a
                   href="#book-call"
-                  tabIndex={activeBend === 3 ? 0 : -1}
+                  tabIndex={activeBend === 4 ? 0 : -1}
                   className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-lg bg-[#F4F6F8] px-5 py-2 text-xs sm:text-sm font-semibold text-[#0A0E12] hover:bg-white transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
                 >
                   <span>Book Your Free 15-Min Call</span>
@@ -741,12 +810,12 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
             </div>
           </div>
 
-          {/* Sleek Floating Bottom 4-Stop Waypoints Pill Bar */}
+          {/* Sleek Floating Bottom 5-Stop Waypoints Pill Bar */}
           <div
             data-testid="diagnostic-waypoints"
             className="pointer-events-auto absolute bottom-5 left-1/2 z-30 -translate-x-1/2 max-w-[calc(100%-0.75rem)]"
           >
-            <div className="glass-panel-compact rounded-2xl sm:rounded-full px-2 sm:px-2.5 pt-1.5 pb-1.5 shadow-[0_12px_36px_rgba(0,0,0,0.45)]">
+            <div className="glass-panel-compact rounded-2xl sm:rounded-full px-1.5 sm:px-2.5 pt-1.5 pb-1.5 shadow-[0_12px_36px_rgba(0,0,0,0.45)]">
               <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-2">
                 <InteractiveCue
                   variant="inline"
@@ -770,10 +839,10 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                         role="tab"
                         aria-selected={isActive}
                         onClick={() => jumpToBend(idx)}
-                        className={`min-h-[32px] sm:min-h-[34px] rounded-full px-2 sm:px-3 py-1 text-[10.5px] sm:text-xs font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] ${
+                        className={`min-h-[32px] sm:min-h-[34px] rounded-full px-1.5 sm:px-3 py-1 text-[10px] sm:text-xs font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] ${
                           isActive
                             ? 'bg-[#F4F6F8] text-[#0A0E12]'
-                            : 'text-[#E4EBF0]/85 hover:bg-white/10 hover:text-white'
+                            : 'text-[#E6EDF3]/90 hover:bg-white/10 hover:text-white'
                         }`}
                       >
                         <span className="sm:hidden">{stop.mobileLabel}</span>

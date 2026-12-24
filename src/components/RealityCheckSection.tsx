@@ -5,6 +5,7 @@ import { computeCostOfWaiting } from '../utils/diagnostic';
 import { REALITY_BEAT_WINDOWS } from '../utils/scrollMath';
 import { ScrollScrubVideoSection } from './ScrollScrubVideoSection';
 import { InteractiveCue } from './InteractiveCue';
+import { SectionPhaseReveal, SectionSeam } from './SectionPhaseReveal';
 
 const REALITY_BEATS = [
   { id: 'hook', label: '01 · The Reality Hook' },
@@ -114,6 +115,7 @@ export const RealityCheckSection: React.FC = () => {
         videoAlt="Pacific Northwest twilight mountain lake illuminating with twin copper and alpine-blue light currents"
         revealWindows={REALITY_BEAT_WINDOWS}
         trackHeightClass="h-[340vh] md:h-[420vh]"
+        enableSkyClouds
       >
         {({ activeBend, jumpToBend, progressBarRef }) => (
           <div className="relative h-full w-full">
@@ -148,7 +150,7 @@ export const RealityCheckSection: React.FC = () => {
               <h3 className="mt-2 text-2xl sm:text-[28px] font-semibold leading-[1.12] tracking-[-0.02em] text-[#F4F6F8]">
                 They didn&apos;t hire 3 more office staff.
               </h3>
-              <p className="mt-2.5 text-sm sm:text-[15px] leading-relaxed text-[#D8E1E8]">
+              <p className="mt-2.5 text-[15px] sm:text-base leading-relaxed text-[#E6EDF3]">
                 Practical AI is quietly giving everyday local shops hours back every single
                 week—without adding payroll.
               </p>
@@ -163,7 +165,7 @@ export const RealityCheckSection: React.FC = () => {
                     <p className="text-base sm:text-lg font-semibold tabular-nums text-[#64C8F0]">
                       {pill.value}
                     </p>
-                    <p className="mt-0.5 text-[11px] leading-snug text-[#D8E1E8]">{pill.label}</p>
+                    <p className="mt-0.5 text-xs leading-snug text-[#E6EDF3]">{pill.label}</p>
                   </div>
                 ))}
               </div>
@@ -172,7 +174,7 @@ export const RealityCheckSection: React.FC = () => {
                 type="button"
                 tabIndex={activeBend === 0 ? 0 : -1}
                 onClick={() => jumpToBend(1)}
-                className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#F4F6F8]/90 hover:text-[#64C8F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] rounded"
+                className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#F4F6F8] hover:text-[#64C8F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] rounded"
               >
                 <span>Keep scrolling to see how it works</span>
                 <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
@@ -196,7 +198,7 @@ export const RealityCheckSection: React.FC = () => {
               <h3 className="mt-2 text-2xl sm:text-[28px] font-semibold leading-[1.12] tracking-[-0.02em] text-[#F4F6F8]">
                 No robots. No IT department. No gimmicks.
               </h3>
-              <p className="mt-2.5 text-sm sm:text-[15px] leading-relaxed text-[#D8E1E8]">
+              <p className="mt-2.5 text-[15px] sm:text-base leading-relaxed text-[#E6EDF3]">
                 Keep your crew, keep your voice, and start with 1–2 real bottlenecks in a single
                 week.
               </p>
@@ -217,7 +219,7 @@ export const RealityCheckSection: React.FC = () => {
                         {chip.title}
                       </p>
                     </div>
-                    <p className="mt-1 text-[11px] leading-snug text-[#A3B1BD]">{chip.sub}</p>
+                    <p className="mt-1 text-xs leading-snug text-[#E6EDF3]/90">{chip.sub}</p>
                   </div>
                 ))}
               </div>
@@ -269,8 +271,9 @@ export const RealityCheckSection: React.FC = () => {
         ref={researchSectionRef}
         aria-labelledby="research-heading"
         data-testid="research-stage"
-        className="relative overflow-hidden border-t border-white/10 bg-[#0A0E12] py-20 sm:py-28"
+        className="relative overflow-hidden bg-[#0A0E12] py-20 sm:py-28"
       >
+        <SectionSeam className="pointer-events-none absolute inset-x-0 top-0 z-20" />
         {/* Subtle Full-Bleed Oregon Topographic Elevation Contours */}
         <svg
           aria-hidden="true"
@@ -382,30 +385,33 @@ export const RealityCheckSection: React.FC = () => {
         />
 
         <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-8 lg:px-10">
-          <div className="max-w-2xl">
-            <p className="text-[13px] font-medium tracking-wide text-[#A3B1BD]">
-              Verified 2025–2026 Data · Independent Research
-            </p>
-            <h3
-              id="research-heading"
-              className="mt-3 text-2xl sm:text-4xl font-semibold leading-[1.12] tracking-[-0.02em] text-[#F4F6F8]"
-            >
-              Why local owners are paying attention now
-            </h3>
-            <p className="mt-3 text-[15px] leading-relaxed text-[#A3B1BD]">
-              No made-up agency numbers. Tap any study below to see what it means for a Southern
-              Oregon shop—or estimate your own weekly hours below.
-            </p>
-            <div className="mt-4">
-              <InteractiveCue
-                accent={glowAccent}
-                label="Interactive · Click any stat card"
-              />
+          <SectionPhaseReveal>
+            <div className="max-w-2xl">
+              <p className="text-[13px] font-medium tracking-wide text-[#C4D0DA]">
+                Verified 2025–2026 Data · Independent Research
+              </p>
+              <h3
+                id="research-heading"
+                className="mt-3 text-2xl sm:text-4xl font-semibold leading-[1.12] tracking-[-0.02em] text-[#F4F6F8]"
+              >
+                Why local owners are paying attention now
+              </h3>
+              <p className="mt-3 text-[15px] sm:text-base leading-relaxed text-[#E6EDF3]">
+                No made-up agency numbers. Tap any study below to see what it means for a Southern
+                Oregon shop—or estimate your own weekly hours below.
+              </p>
+              <div className="mt-4">
+                <InteractiveCue
+                  accent={glowAccent}
+                  label="Interactive · Click any stat card"
+                />
+              </div>
             </div>
-          </div>
+          </SectionPhaseReveal>
 
           {/* Interactive 4-Stat Grid with Animated Count-Up & Circular SVG Progress Rings */}
-          <div className="mt-6 grid gap-5 sm:grid-cols-2">
+          <SectionPhaseReveal delayMs={80}>
+            <div className="mt-6 grid gap-5 sm:grid-cols-2">
             {RESEARCH_STATS.map((stat) => {
               const isSelected = stat.id === activeStat.id;
               const isCopper = stat.accent === 'copper';
@@ -479,7 +485,7 @@ export const RealityCheckSection: React.FC = () => {
                       </div>
                     </div>
 
-                    <p className="mt-2.5 text-sm sm:text-[15px] leading-relaxed text-[#A3B1BD]">
+                    <p className="mt-2.5 text-[15px] sm:text-base leading-relaxed text-[#E6EDF3]">
                       {stat.detail}
                     </p>
                   </button>
@@ -506,30 +512,32 @@ export const RealityCheckSection: React.FC = () => {
               );
             })}
           </div>
+          </SectionPhaseReveal>
 
           {/* Active Spotlight Takeaway Bar ("What this means in Southern Oregon") */}
-          <div
-            data-testid="stat-spotlight"
-            aria-live="polite"
-            className="glass-panel mt-5 rounded-2xl px-6 py-5 transition-colors duration-300"
-          >
-            <p
-              className={`text-xs font-semibold tracking-wide ${
-                activeStat.accent === 'copper' ? 'text-[#F2845C]' : 'text-[#64C8F0]'
-              }`}
+          <SectionPhaseReveal delayMs={120}>
+            <div
+              data-testid="stat-spotlight"
+              aria-live="polite"
+              className="glass-panel mt-5 rounded-2xl px-6 py-5 transition-colors duration-300"
             >
-              What this means in Southern Oregon · {activeStat.figure} ({activeStat.sourceLabel})
-            </p>
-            <p className="mt-2 text-sm sm:text-[15px] leading-relaxed text-[#F4F6F8]">
-              {activeStat.localTakeaway}
-            </p>
-          </div>
+              <p
+                className={`text-xs font-semibold tracking-wide ${
+                  activeStat.accent === 'copper' ? 'text-[#F2845C]' : 'text-[#64C8F0]'
+                }`}
+              >
+                What this means in Southern Oregon · {activeStat.figure} ({activeStat.sourceLabel})
+              </p>
+              <p className="mt-2 text-[15px] sm:text-base leading-relaxed text-[#E6EDF3]">
+                {activeStat.localTakeaway}
+              </p>
+            </div>
 
-          {/* Interactive "Quick Cost-of-Waiting" Mini-Calculator */}
-          <div
-            data-testid="cost-of-waiting-calculator"
-            className="glass-panel mt-8 rounded-2xl p-6 sm:p-8"
-          >
+            {/* Interactive "Quick Cost-of-Waiting" Mini-Calculator */}
+            <div
+              data-testid="cost-of-waiting-calculator"
+              className="glass-panel mt-8 rounded-2xl p-6 sm:p-8"
+            >
             <div className="grid gap-8 lg:grid-cols-12 items-center">
               {/* Sliders Column */}
               <div className="lg:col-span-7 space-y-6">
@@ -660,7 +668,8 @@ export const RealityCheckSection: React.FC = () => {
                 </a>
               </div>
             </div>
-          </div>
+            </div>
+          </SectionPhaseReveal>
         </div>
       </section>
     </div>

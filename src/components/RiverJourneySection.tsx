@@ -147,17 +147,22 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                   {bend.title}
                 </h3>
 
-                <p className="mt-2 text-sm leading-relaxed text-[#D8E1E8]">{bend.summary}</p>
+                <p className="mt-2 text-[15px] sm:text-base leading-relaxed text-[#E6EDF3]">
+                  {bend.summary}
+                </p>
 
-                {/* Tight Visual Pills */}
+                {/* Concrete Real-World Implementation Chips */}
                 {bend.pills && bend.pills.length > 0 && (
                   <div className="mt-3.5 flex flex-wrap gap-2">
                     {bend.pills.map((pill) => (
                       <span
                         key={pill}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-white/14 bg-white/[0.06] px-3 py-1 text-xs font-medium text-[#F4F6F8]"
+                        className="inline-flex items-start gap-1.5 rounded-xl border border-white/16 bg-white/[0.07] px-3 py-1.5 text-xs sm:text-[13px] font-medium leading-snug text-[#F4F6F8]"
                       >
-                        <Check className={`h-3.5 w-3.5 shrink-0 ${accentText}`} aria-hidden="true" />
+                        <Check
+                          className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${accentText}`}
+                          aria-hidden="true"
+                        />
                         <span>{pill}</span>
                       </span>
                     ))}
@@ -170,7 +175,7 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                     {bend.bullets.map((point) => (
                       <li
                         key={point}
-                        className="flex items-start gap-2 text-[13px] sm:text-sm leading-snug text-[#F4F6F8]"
+                        className="flex items-start gap-2 text-sm leading-snug text-[#E6EDF3]"
                       >
                         <Check className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${accentText}`} aria-hidden="true" />
                         <span>{point}</span>
@@ -298,9 +303,10 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                               $500 setup + $149/mo
                             </span>
                           </div>
-                          <p className="mt-1.5 text-xs leading-relaxed text-[#D8E1E8]">
-                            Unified two-way inbox, instant lead reply triggers, automated reminders,
-                            review requests &amp; pipeline tracking wired into your existing setup.
+                          <p className="mt-1.5 text-xs sm:text-[13px] leading-relaxed text-[#E6EDF3]">
+                            Instant missed-call &amp; web-lead follow-up, CRM-to-scheduling sync,
+                            automated reminders, invoice/review triggers &amp; quote follow-ups wired
+                            into your existing tools.
                           </p>
                         </>
                       ) : (
@@ -310,22 +316,17 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                               Custom Multi-Step Workflows
                             </span>
                             <span className="text-sm sm:text-base font-semibold text-[#F4F6F8]">
-                              Custom-scoped flat quote
+                              Flat scoped quote
                             </span>
                           </div>
-                          <p className="mt-1.5 text-xs leading-relaxed text-[#D8E1E8]">
-                            End-to-end app integrations, automated estimate follow-ups, CRM/calendar
-                            sync &amp; reporting tailored to your stack.
+                          <p className="mt-1.5 text-xs sm:text-[13px] leading-relaxed text-[#E6EDF3]">
+                            Custom multi-step app integrations, quote-to-invoice handoffs &amp;
+                            automated reporting that eliminate manual copy-paste across your stack.
                           </p>
                         </>
                       )}
                     </div>
                   </div>
-                )}
-
-                {/* Compact Callout Pointer to Bottom Lake Bundle Builder */}
-                {bend.calloutNote && (
-                  <p className="mt-3 text-xs leading-relaxed text-[#C4D0DA]">{bend.calloutNote}</p>
                 )}
 
                 {/* Verified Primary Source Citations */}
@@ -338,7 +339,7 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                         target="_blank"
                         rel="noopener noreferrer"
                         tabIndex={isVisible ? 0 : -1}
-                        className="inline-flex items-center gap-1 text-[11px] font-medium text-[#A3B1BD] hover:text-[#64C8F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] rounded"
+                        className="inline-flex items-center gap-1 text-[11px] font-medium text-[#C4D0DA] hover:text-[#64C8F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] rounded"
                       >
                         <span>Source: {cite.label}</span>
                         <ArrowUpRight className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -348,22 +349,15 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                 )}
 
                 {idx === bends.length - 1 && (
-                  <div className="mt-3.5 flex flex-wrap items-center gap-2.5 pt-0.5">
+                  <div className="mt-4 flex flex-wrap items-center gap-2.5 pt-0.5">
                     <a
                       href="#book-call"
                       tabIndex={isVisible ? 0 : -1}
                       onClick={onSelectInterest}
-                      className={`inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg px-4 py-2 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0E12] ${accentBtn}`}
+                      className={`inline-flex min-h-[42px] items-center justify-center gap-2 rounded-lg px-5 py-2 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0E12] ${accentBtn}`}
                     >
                       <span>{ctaLabel}</span>
                       <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </a>
-                    <a
-                      href="#find-your-fit"
-                      tabIndex={isVisible ? 0 : -1}
-                      className="inline-flex min-h-[40px] items-center justify-center rounded-lg border border-white/18 bg-white/6 px-3.5 py-2 text-xs sm:text-sm font-medium text-[#F4F6F8] hover:bg-white/14 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-                    >
-                      Build Your Bundle ↓
                     </a>
                   </div>
                 )}

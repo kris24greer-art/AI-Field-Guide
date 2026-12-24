@@ -40,22 +40,25 @@ export const REALITY_BEAT_WINDOWS: readonly RevealWindow[] = [
 ];
 
 /**
- * Alternating open-lake travel zones and 4 stop reveal windows for the Bottom Lake Bundle & Decision Guide:
- * - 0.00 - 0.06: open glowing lake
- * - 0.06 - 0.25: Stop 01 — Interactive Bundle & Fit Builder
- * - 0.25 - 0.31: open glowing lake transition
- * - 0.31 - 0.49: Stop 02 — Website + AI Bundle Comparison Matrix
- * - 0.49 - 0.55: open glowing lake transition
- * - 0.55 - 0.72: Stop 03 — Real Workweek Scenarios (Before / After)
- * - 0.72 - 0.78: open glowing lake transition
- * - 0.78 - 0.94: Stop 04 — "Before You Spend a Dollar on AI" Owner Checklist
- * - 0.94 - 1.00: open glowing lake exit
+ * Alternating open-lake travel zones and 5 stop reveal windows for the Bottom Lake Bundle & Decision Guide:
+ * - 0.00 - 0.05: open glowing lake
+ * - 0.05 - 0.19: Stop 01 — Website + AI Bundle Intro Card (first bundle mention on the site)
+ * - 0.19 - 0.24: open glowing lake transition
+ * - 0.24 - 0.38: Stop 02 — Interactive Bundle & Fit Builder
+ * - 0.38 - 0.43: open glowing lake transition
+ * - 0.43 - 0.57: Stop 03 — Website + AI Bundle Comparison Matrix
+ * - 0.57 - 0.62: open glowing lake transition
+ * - 0.62 - 0.76: Stop 04 — Real Workweek Scenarios (Before / After)
+ * - 0.76 - 0.81: open glowing lake transition
+ * - 0.81 - 0.95: Stop 05 — "Before You Spend a Dollar on AI" Owner Checklist
+ * - 0.95 - 1.00: open glowing lake exit
  */
 export const DIAGNOSTIC_STOP_WINDOWS: readonly RevealWindow[] = [
-  { start: 0.06, end: 0.25 },
-  { start: 0.31, end: 0.49 },
-  { start: 0.55, end: 0.72 },
-  { start: 0.78, end: 0.94 },
+  { start: 0.05, end: 0.19 },
+  { start: 0.24, end: 0.38 },
+  { start: 0.43, end: 0.57 },
+  { start: 0.62, end: 0.76 },
+  { start: 0.81, end: 0.95 },
 ];
 
 export function clamp(value: number, min: number, max: number): number {
@@ -95,13 +98,13 @@ export function computeFrameIndex(progress: number, frameCount: number): number 
 }
 
 /**
- * Builds the 1-based padded WebP frame URL:
- * e.g. buildFrameUrl('/media/frames/river-red', 0) -> '/media/frames/river-red/0001.webp'
+ * Builds the 1-based padded WebP frame URL with ?v=3 cache-buster for RealESRGAN_x4plus frames:
+ * e.g. buildFrameUrl('/media/frames/river-red', 0) -> '/media/frames/river-red/0001.webp?v=3'
  */
 export function buildFrameUrl(frameFolder: string, zeroBasedIndex: number): string {
   const cleanFolder = frameFolder.replace(/\/+$/, '');
   const oneBased = Math.max(1, Math.floor(zeroBasedIndex) + 1);
-  return `${cleanFolder}/${String(oneBased).padStart(4, '0')}.webp`;
+  return `${cleanFolder}/${String(oneBased).padStart(4, '0')}.webp?v=3`;
 }
 
 export interface ProgressiveLoadPlan {

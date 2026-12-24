@@ -130,17 +130,30 @@ test('isValidEmailOrPhone accepts real emails and US phone formats and rejects j
   assert.equal(isValidEmailOrPhone(''), false);
 });
 
-test('validateConsultationForm catches missing fields and invalid contact', () => {
+test('validateConsultationForm catches missing fields, invalid contact, and unchecked consent', () => {
   const emptyErrors = validateConsultationForm({
     fullName: '',
     businessName: ' ',
     contact: '',
     interest: 'not-sure',
     note: '',
+    consentAccepted: false,
   });
   assert.ok(emptyErrors.fullName);
   assert.ok(emptyErrors.businessName);
   assert.ok(emptyErrors.contact);
+  assert.ok(emptyErrors.consentAccepted);
+
+  const missingConsentErrors = validateConsultationForm({
+    fullName: 'Jordan Vance',
+    businessName: 'Applegate Ridge Plumbing',
+    contact: '(541) 555-0148',
+    interest: 'path-2',
+    note: 'Looking to speed up quote responses.',
+    consentAccepted: false,
+  });
+  assert.equal(Object.keys(missingConsentErrors).length, 1);
+  assert.ok(missingConsentErrors.consentAccepted);
 
   const validErrors = validateConsultationForm({
     fullName: 'Jordan Vance',
@@ -148,6 +161,7 @@ test('validateConsultationForm catches missing fields and invalid contact', () =
     contact: '(541) 555-0148',
     interest: 'path-2',
     note: 'Looking to speed up quote responses.',
+    consentAccepted: true,
   });
   assert.deepEqual(validErrors, {});
 });
@@ -159,6 +173,7 @@ test('buildConsultationMailto encodes recipient, subject, and body cleanly', () 
     contact: 'sam@example.com',
     interest: 'path-1',
     note: 'Team of 4',
+    consentAccepted: true,
   });
   assert.ok(href.startsWith('mailto:Kris@kcgconsultingor.com?subject='));
   assert.ok(href.includes('Rogue%20Valley%20Hearth'));

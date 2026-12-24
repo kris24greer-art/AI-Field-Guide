@@ -1,12 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowRight } from 'lucide-react';
 import { useBlobVideoUrl } from '../utils/useBlobVideoUrl';
+import { SectionSeam } from './SectionPhaseReveal';
 
 const HERO_VIDEO_SRC = '/media/hero-lake-loop-video.mp4';
 
 export const LivingHero: React.FC = () => {
   const sectionRef = useRef<HTMLElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const heroContentRef = useRef<HTMLDivElement | null>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
   const [isHeroVisible, setIsHeroVisible] = useState(true);
@@ -61,6 +63,44 @@ export const LivingHero: React.FC = () => {
     };
   }, [reducedMotion, videoFailed, resolvedHeroUrl, isHeroVisible]);
 
+  // Smooth, non-obstructive scroll-linked elevation & opacity phase transition as hero departs
+  useEffect(() => {
+    const contentEl = heroContentRef.current;
+    if (!contentEl) return;
+
+    if (reducedMotion) {
+      contentEl.style.opacity = '1';
+      contentEl.style.transform = 'translate3d(0, 0, 0)';
+      return;
+    }
+
+    let rafId: number | null = null;
+    const syncHeroPhase = () => {
+      rafId = null;
+      const vh = window.innerHeight || 900;
+      const scrollY = Math.max(0, window.scrollY || 0);
+      const progress = Math.min(1, scrollY / (vh * 0.72));
+      const opacity = 1 - progress * 0.42;
+      const liftPx = progress * 24;
+      contentEl.style.opacity = opacity.toFixed(3);
+      contentEl.style.transform = `translate3d(0, ${(-liftPx).toFixed(2)}px, 0)`;
+    };
+
+    const scheduleSync = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(syncHeroPhase);
+    };
+
+    syncHeroPhase();
+    window.addEventListener('scroll', scheduleSync, { passive: true });
+    window.addEventListener('resize', scheduleSync, { passive: true });
+    return () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', scheduleSync);
+      window.removeEventListener('resize', scheduleSync);
+    };
+  }, [reducedMotion]);
+
   return (
     <section
       ref={sectionRef}
@@ -95,7 +135,10 @@ export const LivingHero: React.FC = () => {
       </div>
 
       {/* Compact editorial hero text block — open mountains & lake with crisp local text-shadow */}
-      <div className="relative z-10 mx-auto w-full max-w-6xl px-5 sm:px-8 lg:px-10">
+      <div
+        ref={heroContentRef}
+        className="relative z-10 mx-auto w-full max-w-6xl px-5 sm:px-8 lg:px-10 will-change-transform"
+      >
         <div className="max-w-2xl">
           <p className="hero-text-shadow text-[13px] font-medium tracking-wide text-[#F4F6F8]/95">
             <span>Southern Oregon Field Guide</span>
@@ -142,6 +185,13 @@ export const LivingHero: React.FC = () => {
         <span>Scroll the field guide</span>
         <ArrowDown className="animate-scroll-cue h-4 w-4" aria-hidden="true" />
       </a>
+
+      {/* Narrow bottom obsidian edge feather ONLY — seamless transition into the first lake */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-24 bg-gradient-to-t from-[#0A0E12] to-transparent"
+      />
+      <SectionSeam className="pointer-events-none absolute inset-x-0 bottom-0 z-[6]" />
     </section>
   );
 };

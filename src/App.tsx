@@ -18,9 +18,16 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#0A0E12] text-[#F4F6F8]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[120] focus:inline-flex focus:min-h-[44px] focus:items-center focus:rounded-lg focus:bg-[#F4F6F8] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[#0A0E12] focus:shadow-[0_12px_32px_rgba(0,0,0,0.65)] focus:outline-none focus:ring-2 focus:ring-[#64C8F0]"
+      >
+        Skip to main content
+      </a>
+
       <Navbar />
 
-      <main>
+      <main id="main-content" tabIndex={-1} className="focus:outline-none">
         {/* Section 01: Interactive Living Hero */}
         <LivingHero />
 

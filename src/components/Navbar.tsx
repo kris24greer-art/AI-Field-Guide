@@ -36,12 +36,38 @@ export const Navbar: React.FC = () => {
         }`}
       >
         <div className="flex h-14 items-center justify-between gap-4 px-4 sm:px-5 lg:gap-8">
-          {/* Zone 1: Single-line Brand Wordmark */}
+          {/* Zone 1: Sibling KCG Monogram + Single-Line Brand Wordmark */}
           <a
             href="#top"
-            className="text-sm sm:text-[15px] font-semibold tracking-tight text-[#F4F6F8] hover:text-white transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] rounded-md"
+            className="inline-flex items-center gap-2.5 text-sm sm:text-[15px] font-semibold tracking-tight text-[#F4F6F8] hover:text-white transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] rounded-md"
           >
-            KCG Consulting · AI Field Guide
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 64 64"
+              width="24"
+              height="24"
+              aria-hidden="true"
+              className="h-6 w-6 shrink-0 rounded-[5px] ring-1 ring-white/15"
+            >
+              <rect width="64" height="64" rx="10" fill="#18181B" />
+              <path
+                d="M15 15v27M15 28.5L27.5 15M19.5 23.8L29 42"
+                stroke="#F8F6F1"
+                strokeWidth="3.8"
+                strokeLinecap="square"
+                fill="none"
+              />
+              <path
+                d="M48.5 19a11.5 11.5 0 1 0 0 19v-7.5h-8.5"
+                stroke="#F8F6F1"
+                strokeWidth="3.8"
+                strokeLinecap="square"
+                fill="none"
+              />
+              <rect x="13" y="50" width="18" height="4" rx="2" fill="#C25E2C" />
+              <rect x="33" y="50" width="18" height="4" rx="2" fill="#38BDF8" />
+            </svg>
+            <span>KCG Consulting · AI Field Guide</span>
           </a>
 
           {/* Zone 2: Concise Single-Line Nav Links */}

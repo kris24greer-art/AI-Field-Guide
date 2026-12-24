@@ -154,8 +154,8 @@ export function evaluateBundleSelection(input: BundleBuilderInput): BundleRecomm
       actionInterest = 'path-1';
     } else if (includePath2) {
       badgeLabel = 'Path 2 · Operations Autopilot';
-      headline = 'AI Automation & Unified Lead Inbox';
-      summary = 'Connect instant SMS/email replies, calendar reminders, and reviews into your current setup.';
+      headline = 'AI Automation & Operations Autopilot';
+      summary = 'Connect instant lead follow-up (<5 min), CRM-to-scheduling sync, and invoice/review triggers into your current setup.';
       accent = 'alpine';
       actionInterest = 'path-2';
     } else {
@@ -183,7 +183,7 @@ export function evaluateBundleSelection(input: BundleBuilderInput): BundleRecomm
       summary = 'Capture more local leads online while saving your team hours every week on quotes and admin.';
     } else if (includeWebsite && includePath2) {
       headline = `${web.label.split('·')[0].trim()} Website + Operations Autopilot`;
-      summary = 'Pair a fast local site with a unified two-way lead inbox, reminders, and review automation.';
+      summary = 'Pair a fast local site with instant missed-call & web-lead follow-up, scheduling sync, and review triggers.';
     } else {
       headline = 'AI Team Training + Operations Autopilot';
       summary = 'Keep your current website—train your crew and automate lead replies & follow-up together.';
@@ -284,12 +284,14 @@ export interface ConsultationFormValues {
   contact: string;
   interest: ConsultationInterest;
   note: string;
+  consentAccepted: boolean;
 }
 
 export interface ConsultationFormErrors {
   fullName?: string;
   businessName?: string;
   contact?: string;
+  consentAccepted?: string;
 }
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -322,6 +324,10 @@ export function validateConsultationForm(values: ConsultationFormValues): Consul
     errors.contact = 'Please enter an email address or phone number.';
   } else if (!isValidEmailOrPhone(values.contact)) {
     errors.contact = 'Enter a valid email address or 10-digit phone number.';
+  }
+
+  if (!values.consentAccepted) {
+    errors.consentAccepted = 'Please agree to the Privacy Policy and Terms of Service so Kris can follow up on your request.';
   }
 
   return errors;

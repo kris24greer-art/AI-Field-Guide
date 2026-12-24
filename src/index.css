@@ -32,17 +32,29 @@
 }
 
 .glass-panel {
-  background: rgba(10, 14, 18, 0.72);
+  background: rgba(10, 14, 18, 0.84);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   border: 1px solid rgba(255, 255, 255, 0.16);
 }
 
 .glass-panel-compact {
-  background: rgba(10, 14, 18, 0.72);
+  background: rgba(10, 14, 18, 0.84);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.section-seam {
+  height: 1px;
+  width: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(224, 99, 60, 0.42) 32%,
+    rgba(58, 167, 214, 0.42) 68%,
+    transparent 100%
+  );
 }
 
 .hero-text-shadow {
@@ -60,15 +72,70 @@
   }
 }
 
+@keyframes twilightCloudAmbientUpper {
+  0%, 100% {
+    transform: translate3d(0%, 0, 0);
+  }
+  50% {
+    transform: translate3d(-2.8%, 0, 0);
+  }
+}
+
+@keyframes twilightCloudAmbientLower {
+  0%, 100% {
+    transform: translate3d(0%, 0, 0);
+  }
+  50% {
+    transform: translate3d(-1.8%, 0, 0);
+  }
+}
+
 .animate-scroll-cue {
   animation: scrollCuePulse 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.twilight-sky-mask {
+  mask-image: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.96) 0%,
+    rgba(0, 0, 0, 0.88) 46%,
+    rgba(0, 0, 0, 0.34) 76%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.96) 0%,
+    rgba(0, 0, 0, 0.88) 46%,
+    rgba(0, 0, 0, 0.34) 76%,
+    rgba(0, 0, 0, 0) 100%
+  );
+}
+
+.twilight-cloud-upper {
+  background-image:
+    radial-gradient(ellipse 36% 42% at 18% 26%, rgba(164, 206, 238, 0.28) 0%, rgba(124, 172, 214, 0.11) 48%, transparent 76%),
+    radial-gradient(ellipse 42% 38% at 54% 18%, rgba(182, 218, 245, 0.24) 0%, rgba(132, 178, 218, 0.09) 52%, transparent 78%),
+    radial-gradient(ellipse 34% 40% at 86% 30%, rgba(154, 198, 232, 0.26) 0%, rgba(110, 158, 202, 0.1) 50%, transparent 76%),
+    radial-gradient(ellipse 30% 34% at 112% 22%, rgba(176, 214, 242, 0.22) 0%, transparent 74%);
+  animation: twilightCloudAmbientUpper 32s ease-in-out infinite;
+}
+
+.twilight-cloud-lower {
+  background-image:
+    radial-gradient(ellipse 38% 36% at 24% 72%, rgba(246, 186, 134, 0.25) 0%, rgba(232, 146, 98, 0.1) 50%, transparent 76%),
+    radial-gradient(ellipse 44% 34% at 62% 76%, rgba(252, 204, 154, 0.28) 0%, rgba(226, 148, 102, 0.11) 50%, transparent 78%),
+    radial-gradient(ellipse 36% 32% at 96% 68%, rgba(242, 178, 128, 0.22) 0%, rgba(196, 136, 104, 0.08) 52%, transparent 76%),
+    radial-gradient(ellipse 32% 30% at 120% 74%, rgba(248, 196, 146, 0.2) 0%, transparent 74%);
+  animation: twilightCloudAmbientLower 42s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .animate-scroll-cue {
+  .animate-scroll-cue,
+  .twilight-cloud-upper,
+  .twilight-cloud-lower {
     animation: none !important;
   }
 }

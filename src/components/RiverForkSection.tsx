@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowDown, Layers } from 'lucide-react';
+import { ArrowDown } from 'lucide-react';
 import { resolveNextRiverUpdate, RiverChoice } from '../utils/riverRouting';
 import { InteractiveCue } from './InteractiveCue';
+import { SectionSeam } from './SectionPhaseReveal';
 
 interface RiverForkSectionProps {
   selectedNextRiver: RiverChoice;
@@ -16,7 +17,6 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
   const isForkVisibleRef = useRef<boolean>(false);
 
   const [hoveredSide, setHoveredSide] = useState<RiverChoice | null>(null);
-  const [showBundlePerk, setShowBundlePerk] = useState(false);
 
   // Track visibility so river order below the fork only changes while the fork is on screen
   useEffect(() => {
@@ -82,18 +82,20 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
       </h2>
 
       {/* Subtle top and bottom obsidian edge feathers ONLY — zero scrim over river artwork */}
+      <SectionSeam className="pointer-events-none absolute inset-x-0 top-0 z-25" />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 z-20 h-16 bg-gradient-to-b from-[#0A0E12] to-transparent"
+        className="pointer-events-none absolute inset-x-0 top-0 z-20 h-24 bg-gradient-to-b from-[#0A0E12] to-transparent"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-16 bg-gradient-to-t from-[#0A0E12] to-transparent"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-24 bg-gradient-to-t from-[#0A0E12] to-transparent"
       />
+      <SectionSeam className="pointer-events-none absolute inset-x-0 bottom-0 z-25" />
 
-      {/* Floating Top Center Intent Pill + Live Next-River Indicator + Bundle Perk Toggle */}
-      <div className="pointer-events-none absolute top-20 sm:top-24 left-1/2 z-30 flex w-[calc(100%-2rem)] max-w-3xl -translate-x-1/2 flex-col items-center gap-2">
-        <div className="pointer-events-auto glass-panel-compact flex flex-wrap items-center justify-center gap-2 rounded-2xl sm:rounded-full px-3.5 py-2 shadow-[0_14px_40px_rgba(0,0,0,0.5)]">
+      {/* Floating Top Center Intent Pill + Live Next-River Indicator */}
+      <div className="pointer-events-none absolute top-20 sm:top-24 left-1/2 z-30 flex w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 flex-col items-center gap-2">
+        <div className="pointer-events-auto glass-panel-compact flex flex-wrap items-center justify-center gap-2 rounded-2xl sm:rounded-full px-4 py-2 shadow-[0_14px_40px_rgba(0,0,0,0.5)]">
           <span className="px-1 text-xs sm:text-[13px] font-semibold tracking-wide text-[#F4F6F8]">
             02. Choose Your River
           </span>
@@ -117,20 +119,6 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
             />
             <span>{isBlueNext ? 'Scrolling Next: Blue River ↓' : 'Scrolling Next: Red River ↓'}</span>
           </span>
-          <button
-            type="button"
-            aria-pressed={showBundlePerk}
-            data-testid="bundle-perk-toggle"
-            onClick={() => setShowBundlePerk((prev) => !prev)}
-            className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] ${
-              showBundlePerk
-                ? 'bg-[#F4F6F8] text-[#0A0E12]'
-                : 'bg-white/10 text-[#F4F6F8] hover:bg-white/18'
-            }`}
-          >
-            <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Compare Bundle Perk</span>
-          </button>
         </div>
 
         {/* Crisp Editorial Hover / Click Cue */}
@@ -139,33 +127,9 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
             variant="inline"
             accent={isBlueNext ? 'alpine' : 'copper'}
             label="Hover either river to choose which scrolls next · Click to jump"
-            className="text-[#E4EBF0]"
+            className="text-[#E6EDF3]"
           />
         </div>
-
-        {/* Sleek Floating Bundle Perk Callout Bar */}
-        {showBundlePerk && (
-          <div
-            role="status"
-            data-testid="bundle-perk-callout"
-            className="pointer-events-auto glass-panel w-full max-w-xl rounded-2xl px-4 py-3 text-center shadow-[0_18px_48px_rgba(0,0,0,0.55)]"
-          >
-            <p className="text-xs sm:text-[13px] leading-relaxed text-[#F4F6F8]">
-              <span className="font-semibold text-[#F2845C]">Website + AI Bundle Perk:</span>{' '}
-              Need a new website too? Active Tier 2/3 clients save{' '}
-              <span className="font-semibold tabular-nums">$250 off Path 1</span> +{' '}
-              <span className="font-semibold tabular-nums">$149/mo</span> Small Team Advisory—build
-              your exact bundle below on the{' '}
-              <a
-                href="#find-your-fit"
-                className="underline decoration-[#64C8F0]/70 underline-offset-2 hover:text-[#64C8F0]"
-              >
-                Lake Fit-Check
-              </a>
-              .
-            </p>
-          </div>
-        )}
       </div>
 
       {/* DESKTOP: Full-Bleed 50/50 Interactive Expanding River Curtain */}
@@ -201,11 +165,11 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
             <h3 className="mt-2 text-xl lg:text-2xl font-semibold leading-tight tracking-[-0.018em] text-[#F4F6F8]">
               Path 1: AI Team Training &amp; Monthly Advisory
             </h3>
-            <p className="mt-2.5 text-sm leading-relaxed text-[#D8E1E8]">
+            <p className="mt-2.5 text-[15px] sm:text-base leading-relaxed text-[#E6EDF3]">
               Train your existing staff to save hours every week inside the tools you already use.
             </p>
             <div className="mt-4 flex items-baseline justify-between border-t border-white/12 pt-3.5 text-sm">
-              <span className="text-xs text-[#A3B1BD]">Starting Rate</span>
+              <span className="text-xs text-[#C4D0DA]">Starting Rate</span>
               <span className="font-semibold tabular-nums text-[#F4F6F8]">
                 From $750 + $199/mo
               </span>
@@ -260,11 +224,11 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
             <h3 className="mt-2 text-xl lg:text-2xl font-semibold leading-tight tracking-[-0.018em] text-[#F4F6F8]">
               Path 2: Full AI Automation &amp; Custom Workflows
             </h3>
-            <p className="mt-2.5 text-sm leading-relaxed text-[#D8E1E8]">
+            <p className="mt-2.5 text-[15px] sm:text-base leading-relaxed text-[#E6EDF3]">
               Connect scattered apps and automate instant lead replies, scheduling, and follow-up.
             </p>
             <div className="mt-4 flex items-baseline justify-between border-t border-white/12 pt-3.5 text-sm">
-              <span className="text-xs text-[#A3B1BD]">Starting Rate</span>
+              <span className="text-xs text-[#C4D0DA]">Starting Rate</span>
               <span className="font-semibold tabular-nums text-[#F4F6F8]">
                 From $500 + $149/mo
               </span>
@@ -353,11 +317,11 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
             <h3 className="mt-1.5 text-xl font-semibold leading-tight text-[#F4F6F8]">
               Path 1: AI Team Training &amp; Monthly Advisory
             </h3>
-            <p className="mt-2 text-sm leading-relaxed text-[#D8E1E8]">
+            <p className="mt-2 text-[15px] leading-relaxed text-[#E6EDF3]">
               Train your existing staff to save hours every week inside the tools you already use.
             </p>
             <div className="mt-3.5 flex items-baseline justify-between border-t border-white/12 pt-3 text-sm">
-              <span className="text-xs text-[#A3B1BD]">Starting Rate</span>
+              <span className="text-xs text-[#C4D0DA]">Starting Rate</span>
               <span className="font-semibold tabular-nums text-[#F4F6F8]">From $750 + $199/mo</span>
             </div>
             <div className="mt-3">
@@ -383,11 +347,11 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
             <h3 className="mt-1.5 text-xl font-semibold leading-tight text-[#F4F6F8]">
               Path 2: Full AI Automation &amp; Custom Workflows
             </h3>
-            <p className="mt-2 text-sm leading-relaxed text-[#D8E1E8]">
+            <p className="mt-2 text-[15px] leading-relaxed text-[#E6EDF3]">
               Connect scattered apps and automate instant lead replies, scheduling, and follow-up.
             </p>
             <div className="mt-3.5 flex items-baseline justify-between border-t border-white/12 pt-3 text-sm">
-              <span className="text-xs text-[#A3B1BD]">Starting Rate</span>
+              <span className="text-xs text-[#C4D0DA]">Starting Rate</span>
               <span className="font-semibold tabular-nums text-[#F4F6F8]">From $500 + $149/mo</span>
             </div>
             <div className="mt-3">

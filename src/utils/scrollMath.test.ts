@@ -44,10 +44,10 @@ test('computeFrameIndex maps progress [0..1] to [0..frameCount-1]', () => {
   assert.equal(computeFrameIndex(-0.2, 240), 0);
 });
 
-test('buildFrameUrl pads 1-based WebP filenames from 0001.webp to 0240.webp', () => {
-  assert.equal(buildFrameUrl('/media/frames/river-red', 0), '/media/frames/river-red/0001.webp');
-  assert.equal(buildFrameUrl('/media/frames/river-red/', 4), '/media/frames/river-red/0005.webp');
-  assert.equal(buildFrameUrl('/media/frames/river-blue', 239), '/media/frames/river-blue/0240.webp');
+test('buildFrameUrl pads 1-based WebP filenames from 0001.webp to 0240.webp with ?v=3 cache-buster', () => {
+  assert.equal(buildFrameUrl('/media/frames/river-red', 0), '/media/frames/river-red/0001.webp?v=3');
+  assert.equal(buildFrameUrl('/media/frames/river-red/', 4), '/media/frames/river-red/0005.webp?v=3');
+  assert.equal(buildFrameUrl('/media/frames/river-blue', 239), '/media/frames/river-blue/0240.webp?v=3');
 });
 
 test('buildProgressiveLoadPlan covers all 240 frames on desktop and 120 even frames on mobile', () => {
@@ -131,9 +131,9 @@ test('computeActiveBend supports 2-beat reality check travel gaps and windows', 
   assert.equal(computeActiveBend(0.95, REALITY_BEAT_WINDOWS), null);
 });
 
-test('computeActiveBend supports 4-stop diagnostic travel gaps and reveal windows', () => {
-  assert.equal(DIAGNOSTIC_STOP_WINDOWS.length, 4);
-  const travelGaps = [0.0, 0.04, 0.28, 0.52, 0.75, 0.96, 1.0];
+test('computeActiveBend supports 5-stop diagnostic travel gaps and reveal windows', () => {
+  assert.equal(DIAGNOSTIC_STOP_WINDOWS.length, 5);
+  const travelGaps = [0.0, 0.03, 0.215, 0.405, 0.595, 0.785, 0.97, 1.0];
   for (const p of travelGaps) {
     assert.equal(
       computeActiveBend(p, DIAGNOSTIC_STOP_WINDOWS),
@@ -141,10 +141,11 @@ test('computeActiveBend supports 4-stop diagnostic travel gaps and reveal window
       `Expected open-lake gap at progress ${p}`
     );
   }
-  assert.equal(computeActiveBend(0.15, DIAGNOSTIC_STOP_WINDOWS), 0);
-  assert.equal(computeActiveBend(0.40, DIAGNOSTIC_STOP_WINDOWS), 1);
-  assert.equal(computeActiveBend(0.64, DIAGNOSTIC_STOP_WINDOWS), 2);
-  assert.equal(computeActiveBend(0.86, DIAGNOSTIC_STOP_WINDOWS), 3);
+  assert.equal(computeActiveBend(0.12, DIAGNOSTIC_STOP_WINDOWS), 0);
+  assert.equal(computeActiveBend(0.31, DIAGNOSTIC_STOP_WINDOWS), 1);
+  assert.equal(computeActiveBend(0.50, DIAGNOSTIC_STOP_WINDOWS), 2);
+  assert.equal(computeActiveBend(0.69, DIAGNOSTIC_STOP_WINDOWS), 3);
+  assert.equal(computeActiveBend(0.88, DIAGNOSTIC_STOP_WINDOWS), 4);
 });
 
 test('computeBendCenterProgress lands squarely inside the requested bend reveal window', () => {

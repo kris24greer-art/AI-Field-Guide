@@ -156,15 +156,19 @@ export const ALL_RESEARCH_CITATIONS: CitationLink[] = [
 export const PATH_1_BENDS: RiverBend[] = [
   {
     number: '01',
-    shortLabel: 'On-the-Job Gains',
+    shortLabel: 'Faster New-Hire Onboarding',
     statCallouts: [
-      { value: '+34%', label: 'Newer staff productivity' },
+      { value: '+34%', label: 'Newer-staff productivity gain' },
       { value: '+14%', label: 'Overall team lift' },
     ],
-    title: 'New hires perform like 6-month veterans in 60 days.',
+    title: '2-month hires matching 6-month veterans.',
     summary:
-      'A Stanford/MIT study of 5,179 real workers proved AI lifts everyday output, customer sentiment, and staff retention.',
-    pills: ['Faster onboarding', 'Higher retention'],
+      'A Stanford/MIT study of 5,179 real workers proved AI transfers top-performer know-how directly to everyday staff.',
+    pills: [
+      '2-month hires matching 6-month veterans',
+      'Turn field notes into clean SOPs',
+      'Instant internal handbook Q&A',
+    ],
     citations: [
       {
         label: 'Stanford / MIT · Quarterly Journal of Economics (NBER WP 31161)',
@@ -174,17 +178,17 @@ export const PATH_1_BENDS: RiverBend[] = [
   },
   {
     number: '02',
-    shortLabel: 'Launch Sprint',
+    shortLabel: '1-Week Launch Sprint',
     statCallouts: [
-      { value: '40% faster', label: 'Writing & quotes' },
-      { value: '+18%', label: 'Higher quality' },
+      { value: '40% faster', label: 'Drafting (+18% quality)' },
+      { value: '4+ hrs/wk', label: 'Saved by daily AI users' },
     ],
-    title: 'Cut hours off quotes, emails & SOPs in one week.',
+    title: 'Repeatable SOP, proposal & email drafting workflows.',
     summary:
-      "MIT's Science experiment and St. Louis Fed data (33% boost/hr; 33.5% save 4+ hrs/wk) prove everyday admin is the fastest win.",
-    bullets: [
-      '1-Week Launch Sprint (~3.5–4 live hrs across 5 days)',
-      'Uses your own private paid AI plan ($20–$200/mo)',
+      "MIT's Science experiment and St. Louis Fed FRED data confirm everyday writing and estimating are the fastest payback wins.",
+    pills: [
+      'Repeatable SOP, proposal & email drafting workflows',
+      'Voice memo → client estimate in 4 min (saves 4–6 hrs/wk)',
     ],
     citations: [
       {
@@ -199,14 +203,14 @@ export const PATH_1_BENDS: RiverBend[] = [
   },
   {
     number: '03',
-    shortLabel: 'Monthly Advisory',
-    statCallouts: [{ value: 'The Jagged Frontier', label: 'HBS & BCG guardrail finding' }],
-    title: 'Untrained AI use actually hurts quality.',
+    shortLabel: 'Monthly Workshops & Guardrails',
+    statCallouts: [{ value: 'The Jagged Frontier', label: 'Harvard Business School & BCG finding' }],
+    title: 'Hands-on monthly workshops & clear AI safety guardrails.',
     summary:
-      'Harvard Business School & BCG proved AI shines inside clear guardrails—but degrades results when staff guess blindly.',
-    bullets: [
-      '1-hr monthly Zoom training & Q&A',
-      'Whole team (small) or managers/champions + recap (growing)',
+      'Harvard/BCG proved AI boosts accuracy inside defined workflows—but degrades output when teams guess without guardrails.',
+    pills: [
+      'Hands-on 1-hr monthly team workshops & Q&A',
+      'Clear AI safety guardrails ("use here / don\'t use here")',
     ],
     citations: [
       {
@@ -220,24 +224,24 @@ export const PATH_1_BENDS: RiverBend[] = [
     shortLabel: 'Path 1 Pricing',
     title: 'Transparent Path 1 Pricing',
     summary: 'Straightforward flat rates by team size—zero software markups or long-term lock-ins.',
-    calloutNote: 'Need a website too? See active-client bundle discounts below on the Lake Fit-Check.',
   },
 ];
 
 export const PATH_2_BENDS: RiverBend[] = [
   {
     number: '01',
-    shortLabel: 'Speed-to-Lead',
+    shortLabel: 'Instant Auto Follow-Up',
     statCallouts: [
-      { value: '42 hrs', label: 'Avg web reply' },
-      { value: '7x', label: 'More likely to qualify in <1 hr' },
+      { value: '42 hrs', label: 'Average web lead reply' },
+      { value: '7x', label: 'Qualify odds under 1 hr' },
     ],
-    title: '23% of web leads never get a reply at all.',
+    title: 'Reply to missed calls & web leads in under 5 minutes.',
     summary:
-      "HBR's audit of 2,241 U.S. firms and MIT's 15,000-lead study (100x contact odds in 5 min vs. 30 min) show speed wins the job.",
-    bullets: [
-      'Automated SMS & email replies in seconds, 24/7',
-      "Captures job details while you're in the field",
+      'HBR and MIT lead-response research shows 23% of web inquiries never get a reply—and replying first wins the job.',
+    pills: [
+      'Instant auto follow-up on missed calls & web leads (<5 min)',
+      'Auto-collects job photos & address 24/7',
+      'Saves 3–5 hrs/wk of phone tag',
     ],
     citations: [
       {
@@ -248,17 +252,17 @@ export const PATH_2_BENDS: RiverBend[] = [
   },
   {
     number: '02',
-    shortLabel: 'Operations Autopilot',
+    shortLabel: 'CRM & Quote Automations',
     statCallouts: [
-      { value: '10 apps', label: 'Avg SMB stack' },
+      { value: '10 apps', label: 'Disconnected SMB average' },
       { value: '91%', label: 'AI users report revenue lift' },
     ],
-    title: 'Stop duct-taping spreadsheets, texts, and calendars.',
+    title: 'CRM-to-scheduling & automated quote follow-ups.',
     summary:
-      'Only 14% of firms have fully integrated data—yet growing SMBs are nearly 2x as likely to run integrated AI systems.',
-    bullets: [
-      'Unified two-way lead inbox + calendar sync',
-      'Automated appointment reminders & review requests',
+      'Salesforce SMB data shows growing shops stop duct-taping texts, forms, and calendars and run one connected follow-up engine.',
+    pills: [
+      'CRM-to-scheduling & Day 1 / 3 / 7 quote follow-up automations',
+      'Eliminates manual copy-paste across texts & calendars',
     ],
     citations: [
       {
@@ -269,19 +273,24 @@ export const PATH_2_BENDS: RiverBend[] = [
   },
   {
     number: '03',
-    shortLabel: 'Custom Workflows',
+    shortLabel: 'Triggers & Custom Workflows',
     statCallouts: [
       { value: '70%', label: 'See value within 60 days' },
-      { value: '82%', label: 'Grew their workforce' },
+      { value: '82%', label: 'Adopters grew their staff' },
     ],
-    title: 'Automate the busywork, keep the human touch.',
+    title: 'Automatic invoice/review triggers & multi-step workflows.',
     summary:
-      "Salesforce's 2026 data shows AI workflow agents cut routine case time 20% (~4 hrs/wk), while U.S. Chamber data shows adopters grow staff.",
-    bullets: [
-      'Custom quote follow-up & intake-to-calendar routing',
-      'Clean handoffs to your team whenever a human is needed',
+      'Salesforce and U.S. Chamber data show workflow automation pays back fast while keeping real people in charge of customers.',
+    pills: [
+      'Automatic invoice & post-job Google review triggers',
+      'Custom multi-step workflows that eliminate manual copy-paste',
+      'Clean human handoffs',
     ],
     citations: [
+      {
+        label: 'Salesforce SMB Trends (2025–2026)',
+        url: 'https://www.salesforce.com/blog/small-business/tech-trends-for-startups/',
+      },
       {
         label: 'U.S. Chamber of Commerce',
         url: 'https://www.uschamber.com/technology/empowering-small-business-the-impact-of-technology-on-u-s-small-business',
@@ -292,8 +301,7 @@ export const PATH_2_BENDS: RiverBend[] = [
     number: '04',
     shortLabel: 'Automation Options',
     title: 'Transparent Path 2 Automation Options',
-    summary: 'Plug instant lead speed and unified workflows directly into your existing stack.',
-    calloutNote: 'Want a modern website bundled with automation? Build your exact bundle below.',
+    summary: 'Plug instant lead speed and automated follow-ups straight into your existing tools.',
   },
 ];
 

@@ -11,6 +11,8 @@ import {
 } from '../utils/diagnostic';
 import { useBlobVideoUrl } from '../utils/useBlobVideoUrl';
 import { InteractiveCue } from './InteractiveCue';
+import { LegalModal, LegalPolicyKey } from './LegalModal';
+import { SectionPhaseReveal, SectionSeam } from './SectionPhaseReveal';
 
 interface ConsultationFooterProps {
   selectedInterest: ConsultationInterest;
@@ -35,6 +37,8 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
   const [businessName, setBusinessName] = useState('');
   const [contact, setContact] = useState('');
   const [note, setNote] = useState('');
+  const [consentAccepted, setConsentAccepted] = useState(false);
+  const [activeLegalPolicy, setActiveLegalPolicy] = useState<LegalPolicyKey | null>(null);
   const [errors, setErrors] = useState<ConsultationFormErrors>({});
   const [submittedValues, setSubmittedValues] = useState<ConsultationFormValues | null>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -128,6 +132,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
       contact,
       interest: selectedInterest,
       note,
+      consentAccepted,
     };
 
     const nextErrors = validateConsultationForm(values);
@@ -145,6 +150,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
     setBusinessName('');
     setContact('');
     setNote('');
+    setConsentAccepted(false);
     setErrors({});
     setSubmittedValues(null);
   };
@@ -162,7 +168,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
           src="/media/hero-lake-plain.jpeg"
           alt=""
           aria-hidden="true"
-          loading="lazy"
+          loading="eager"
           decoding="async"
           referrerPolicy="no-referrer"
           className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-100"
@@ -186,34 +192,39 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
         )}
 
         {/* Narrow subtle top & bottom obsidian feathers ONLY */}
+        <SectionSeam className="pointer-events-none absolute inset-x-0 top-0 z-[6]" />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 z-[5] h-20 bg-gradient-to-b from-[#0A0E12] to-transparent"
+          className="pointer-events-none absolute inset-x-0 top-0 z-[5] h-24 bg-gradient-to-b from-[#0A0E12] to-transparent"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-16 bg-gradient-to-t from-[#0A0E12] to-transparent"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-24 bg-gradient-to-t from-[#0A0E12] to-transparent"
         />
+        <SectionSeam className="pointer-events-none absolute inset-x-0 bottom-0 z-[6]" />
 
         <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-8 lg:px-10">
-          <div className="max-w-2xl">
-            <p className="hero-text-shadow text-[13px] font-medium tracking-wide text-[#F4F6F8]/90">
-              06. Start a Conversation · Central Point, Oregon
-            </p>
-            <h2
-              id="consultation-heading"
-              className="hero-text-shadow mt-2.5 text-[clamp(1.85rem,3.6vw,2.75rem)] font-semibold leading-[1.12] tracking-[-0.02em] text-[#F4F6F8]"
-            >
-              Book a free 15-minute call
-            </h2>
-            <p className="hero-text-shadow mt-3 text-[15px] sm:text-base leading-relaxed text-[#E4EBF0]">
-              Tell me a little about your business and what is eating up your week. We will walk
-              through your options in plain English—and if AI is not the right move yet, I will tell
-              you straight.
-            </p>
-          </div>
+          <SectionPhaseReveal>
+            <div className="max-w-2xl">
+              <p className="hero-text-shadow text-[13px] font-medium tracking-wide text-[#F4F6F8]/95">
+                06. Start a Conversation · Central Point, Oregon
+              </p>
+              <h2
+                id="consultation-heading"
+                className="hero-text-shadow mt-2.5 text-[clamp(1.85rem,3.6vw,2.75rem)] font-semibold leading-[1.12] tracking-[-0.02em] text-[#F4F6F8]"
+              >
+                Book a free 15-minute call
+              </h2>
+              <p className="hero-text-shadow mt-3 text-[15px] sm:text-base leading-relaxed text-[#E6EDF3]">
+                Tell me a little about your business and what is eating up your week. We will walk
+                through your options in plain English—and if AI is not the right move yet, I will tell
+                you straight.
+              </p>
+            </div>
+          </SectionPhaseReveal>
 
-          <div className="mt-10 grid gap-7 lg:grid-cols-12 items-start">
+          <SectionPhaseReveal delayMs={90}>
+            <div className="mt-10 grid gap-7 lg:grid-cols-12 items-start">
             {/* Frosted-Glass Consultation Form Column */}
             <div className="glass-panel rounded-2xl p-6 sm:p-8 lg:col-span-7 shadow-[0_24px_64px_rgba(0,0,0,0.5)]">
               {submittedValues ? (
@@ -449,14 +460,71 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
                     />
                   </div>
 
+                  {/* Required Unchecked-by-Default Explicit Consent Checkbox */}
+                  <div className="rounded-xl border border-white/14 bg-[#0A0E12]/65 p-3.5">
+                    <label
+                      htmlFor="consult-consent"
+                      className="flex items-start gap-3 cursor-pointer"
+                    >
+                      <input
+                        id="consult-consent"
+                        name="consentAccepted"
+                        type="checkbox"
+                        required
+                        checked={consentAccepted}
+                        data-testid="consult-consent-checkbox"
+                        aria-invalid={Boolean(errors.consentAccepted)}
+                        aria-describedby={errors.consentAccepted ? 'err-consent' : undefined}
+                        onChange={(e) => {
+                          setConsentAccepted(e.target.checked);
+                          if (errors.consentAccepted) {
+                            setErrors((prev) => ({ ...prev, consentAccepted: undefined }));
+                          }
+                        }}
+                        className="mt-0.5 h-5 w-5 shrink-0 rounded border-white/30 bg-[#0A0E12] accent-[#3AA7D6] focus:outline-none focus:ring-2 focus:ring-[#64C8F0]"
+                      />
+                      <span className="text-xs sm:text-[13px] leading-relaxed text-[#E6EDF3]">
+                        I agree to the{' '}
+                        <button
+                          type="button"
+                          onClick={() => setActiveLegalPolicy('privacy')}
+                          className="font-semibold text-[#64C8F0] underline decoration-[#64C8F0]/70 underline-offset-2 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] rounded"
+                        >
+                          Privacy Policy
+                        </button>{' '}
+                        and{' '}
+                        <button
+                          type="button"
+                          onClick={() => setActiveLegalPolicy('terms')}
+                          className="font-semibold text-[#64C8F0] underline decoration-[#64C8F0]/70 underline-offset-2 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] rounded"
+                        >
+                          Terms of Service
+                        </button>
+                        , and consent to be contacted by KCG Consulting via email, phone, or SMS
+                        about my request. Reply STOP to opt out of SMS anytime.
+                      </span>
+                    </label>
+                    {errors.consentAccepted && (
+                      <p
+                        id="err-consent"
+                        role="alert"
+                        data-testid="err-consent"
+                        className="mt-2 pl-8 text-xs font-medium text-[#F2845C]"
+                      >
+                        {errors.consentAccepted}
+                      </p>
+                    )}
+                  </div>
+
                   <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
                     <button
                       type="submit"
+                      data-testid="consult-submit-btn"
                       className="inline-flex min-h-[48px] items-center justify-center rounded-lg bg-[#F4F6F8] px-6 py-3 text-sm font-semibold text-[#0A0E12] hover:bg-white transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0E12]"
                     >
                       Request 15-Min Call
                     </button>
-                    <p className="text-xs text-[#D8E1E8]">
+                    <p className="text-xs text-[#E6EDF3]">
                       Direct response from Kris · Never sold or shared.
                     </p>
                   </div>
@@ -510,16 +578,17 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
                 </a>
               </div>
 
-              <div className="mt-6 border-t border-white/12 pt-5 text-xs leading-relaxed text-[#D8E1E8]">
+              <div className="mt-6 border-t border-white/12 pt-5 text-sm leading-relaxed text-[#E6EDF3]">
                 Prefer a quick phone call or coffee in Central Point or Medford? Reach out directly
                 anytime—no call centers, no outsourced account managers.
               </div>
             </aside>
-          </div>
+            </div>
+          </SectionPhaseReveal>
         </div>
       </section>
 
-      {/* Slim Clean Obsidian Footer Bar with Privacy Note & Clickable Research Citations */}
+      {/* Slim Clean Obsidian Footer Bar with Privacy Note, Legal Modals & Clickable Research Citations */}
       <footer className="border-t border-white/10 bg-[#0A0E12] py-10">
         <div className="mx-auto max-w-6xl px-5 sm:px-8 lg:px-10">
           <div className="grid gap-8 md:grid-cols-12">
@@ -527,10 +596,26 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
               <p className="text-sm font-semibold text-[#F4F6F8]">
                 KCG Consulting · AI Field Guide
               </p>
-              <p className="text-xs leading-relaxed text-[#A3B1BD] max-w-sm">
+              <p className="text-xs leading-relaxed text-[#E6EDF3]/90 max-w-sm">
                 Privacy &amp; No-Spam Note: Your contact information is only used to reply to your
                 consultation request. We never sell client lists, run automated spam drips, or train
                 public AI models on your business data.
+              </p>
+              <p className="text-xs text-[#C4D0DA]">
+                Central Point, OR ·{' '}
+                <a
+                  href={`mailto:${CONTACT_INFO.email}`}
+                  className="hover:text-[#64C8F0] transition-colors"
+                >
+                  {CONTACT_INFO.email}
+                </a>{' '}
+                ·{' '}
+                <a
+                  href={CONTACT_INFO.phoneHref}
+                  className="tabular-nums hover:text-[#64C8F0] transition-colors"
+                >
+                  {CONTACT_INFO.phoneDisplay}
+                </a>
               </p>
             </div>
 
@@ -545,7 +630,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
                       href={cite.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs text-[#A3B1BD] hover:text-[#64C8F0] transition-colors"
+                      className="inline-flex items-center gap-1 text-xs text-[#C4D0DA] hover:text-[#64C8F0] transition-colors"
                     >
                       <span>{cite.label}</span>
                       <ArrowUpRight className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -556,33 +641,79 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
             </div>
           </div>
 
-          <div className="mt-8 flex flex-col gap-3 border-t border-white/8 pt-5 text-xs text-[#A3B1BD] sm:flex-row sm:items-center sm:justify-between">
-            <p>© {new Date().getFullYear()} KCG Consulting · Central Point, Oregon</p>
-            <div className="flex flex-wrap items-center gap-4">
-              <a href="#why-ai" className="hover:text-[#F4F6F8] transition-colors">
-                Why AI
-              </a>
-              <a href="#path-1" className="hover:text-[#F4F6F8] transition-colors">
-                Path 1
-              </a>
-              <a href="#path-2" className="hover:text-[#F4F6F8] transition-colors">
-                Path 2
-              </a>
-              <a href="#find-your-fit" className="hover:text-[#F4F6F8] transition-colors">
-                Find Your Fit
-              </a>
-              <a
-                href={CONTACT_INFO.mainSiteUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-[#F4F6F8] transition-colors"
+          <div className="mt-8 flex flex-col gap-4 border-t border-white/10 pt-5 text-xs text-[#C4D0DA]">
+            {/* Legal & Privacy Policy Modal Links */}
+            <div
+              className="flex flex-wrap items-center gap-x-5 gap-y-2"
+              aria-label="Legal and privacy policies"
+            >
+              <button
+                type="button"
+                data-testid="footer-legal-privacy"
+                onClick={() => setActiveLegalPolicy('privacy')}
+                className="font-medium text-[#E6EDF3] hover:text-[#64C8F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] rounded"
               >
-                kcgconsultingor.com
-              </a>
+                Privacy Policy
+              </button>
+              <button
+                type="button"
+                data-testid="footer-legal-terms"
+                onClick={() => setActiveLegalPolicy('terms')}
+                className="font-medium text-[#E6EDF3] hover:text-[#64C8F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] rounded"
+              >
+                Terms of Service
+              </button>
+              <button
+                type="button"
+                data-testid="footer-legal-disclaimer"
+                onClick={() => setActiveLegalPolicy('disclaimer')}
+                className="font-medium text-[#E6EDF3] hover:text-[#64C8F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] rounded"
+              >
+                AI &amp; Results Disclaimer
+              </button>
+              <button
+                type="button"
+                data-testid="footer-legal-accessibility"
+                onClick={() => setActiveLegalPolicy('accessibility')}
+                className="font-medium text-[#E6EDF3] hover:text-[#64C8F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] rounded"
+              >
+                Accessibility Statement
+              </button>
+            </div>
+
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <p>© {new Date().getFullYear()} KCG Consulting · Central Point, Oregon</p>
+              <div className="flex flex-wrap items-center gap-4">
+                <a href="#why-ai" className="hover:text-[#F4F6F8] transition-colors">
+                  Why AI
+                </a>
+                <a href="#path-1" className="hover:text-[#F4F6F8] transition-colors">
+                  Path 1
+                </a>
+                <a href="#path-2" className="hover:text-[#F4F6F8] transition-colors">
+                  Path 2
+                </a>
+                <a href="#find-your-fit" className="hover:text-[#F4F6F8] transition-colors">
+                  Find Your Fit
+                </a>
+                <a
+                  href={CONTACT_INFO.mainSiteUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-[#F4F6F8] transition-colors"
+                >
+                  kcgconsultingor.com
+                </a>
+              </div>
             </div>
           </div>
         </div>
       </footer>
+
+      <LegalModal
+        activePolicy={activeLegalPolicy}
+        onClose={() => setActiveLegalPolicy(null)}
+      />
     </div>
   );
 };
