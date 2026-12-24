@@ -31,9 +31,43 @@ interface ScrollScrubVideoSectionProps {
   children: (props: ScrollScrubRenderProps) => React.ReactNode;
 }
 
+interface FolderCacheEntry {
+  frames: Array<HTMLImageElement | null>;
+  listeners: Set<() => void>;
+  loadedStep: number; // Infinity = not started, 2 = mobile 120-frame pass, 1 = full 240-frame pass
+  loadingStep: number;
+  unavailable: boolean;
+}
+
 const DEFAULT_FRAME_COUNT = 240;
 const PRELOAD_CONCURRENCY = 10;
 const PASS_2_STRIDE = 4;
+
+/**
+ * Module-level decoded frame cache keyed by `frameFolder` so top and bottom
+ * `lake-lines` sections share the exact same decoded HTMLImageElement array
+ * without downloading or decoding 240 WebP frames twice.
+ */
+const FRAME_CACHE = new Map<string, FolderCacheEntry>();
+
+function getOrCreateCacheEntry(frameFolder: string, frameCount: number): FolderCacheEntry {
+  let entry = FRAME_CACHE.get(frameFolder);
+  if (!entry) {
+    entry = {
+      frames: new Array<HTMLImageElement | null>(frameCount).fill(null),
+      listeners: new Set(),
+      loadedStep: Number.POSITIVE_INFINITY,
+      loadingStep: Number.POSITIVE_INFINITY,
+      unavailable: false,
+    };
+    FRAME_CACHE.set(frameFolder, entry);
+  } else if (entry.frames.length < frameCount) {
+    const prevLen = entry.frames.length;
+    entry.frames.length = frameCount;
+    entry.frames.fill(null, prevLen);
+  }
+  return entry;
+}
 
 function loadFrameImage(url: string): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
@@ -63,18 +97,67 @@ function loadFrameImage(url: string): Promise<HTMLImageElement | null> {
   });
 }
 
+async function ensureFolderPreloaded(
+  frameFolder: string,
+  frameCount: number,
+  step: number
+): Promise<void> {
+  const entry = getOrCreateCacheEntry(frameFolder, frameCount);
+  if (entry.unavailable) return;
+  if (entry.loadedStep <= step || entry.loadingStep <= step) return;
+
+  entry.loadingStep = step;
+  const plan = buildProgressiveLoadPlan(frameCount, PASS_2_STRIDE, step);
+
+  const notifyAll = () => {
+    entry.listeners.forEach((fn) => fn());
+  };
+
+  const loadBatch = async (indices: number[]) => {
+    const missing = indices.filter((idx) => !entry.frames[idx]);
+    for (let i = 0; i < missing.length; i += PRELOAD_CONCURRENCY) {
+      const batch = missing.slice(i, i + PRELOAD_CONCURRENCY);
+      await Promise.all(
+        batch.map(async (frameIdx) => {
+          const url = buildFrameUrl(frameFolder, frameIdx);
+          const img = await loadFrameImage(url);
+          if (!img) return;
+          entry.frames[frameIdx] = img;
+          notifyAll();
+        })
+      );
+    }
+  };
+
+  // Pass 1: load frame 0001.webp first and draw immediately
+  const firstIndex = plan.pass1[0];
+  if (firstIndex === undefined) return;
+  if (!entry.frames[firstIndex]) {
+    const firstImg = await loadFrameImage(buildFrameUrl(frameFolder, firstIndex));
+    if (!firstImg) {
+      entry.unavailable = true;
+      entry.loadingStep = Number.POSITIVE_INFINITY;
+      return;
+    }
+    entry.frames[firstIndex] = firstImg;
+    notifyAll();
+  }
+
+  // Pass 2: every 4th frame for immediate smooth scrubbing
+  await loadBatch(plan.pass2);
+
+  // Pass 3: remaining frames (all 240 on desktop, 120 even frames on mobile)
+  await loadBatch(plan.pass3);
+  entry.loadedStep = Math.min(entry.loadedStep, step);
+}
+
 /**
  * Locked-60fps sticky scroll-scrubbed <canvas> WebP image-sequence engine.
- * - Progressively preloads 240 native 24fps frames when within 2500px of viewport:
- *   Pass 1: frame 0001.webp (drawn immediately; bails cleanly to posterSrc if absent)
- *   Pass 2: every 4th frame for immediate smooth scrubbing
- *   Pass 3: remaining frames in batches of 10 concurrent requests
+ * - Shares decoded frame arrays across identical folders via module-level cache.
+ * - Preloads all 240 frames on desktop (2000px rootMargin) and 120 frames on mobile (<768px, 1200px rootMargin).
  * - Draws one tack-sharp single frame at ctx.globalAlpha = 1.0 (zero double-exposure ghosting),
- *   falling back to the nearest loaded frame or posterSrc while loading.
+ *   falling back seamlessly to the nearest loaded frame or posterSrc while loading.
  * - Sizes canvas to clientWidth/Height * min(devicePixelRatio, 2) via ResizeObserver.
- * - Uses smooth rAF exponential scroll damping (1 - Math.exp(-8 * dt)), settling at diff < 0.0004.
- * - Uses narrow h-20 top/bottom obsidian edge feathers so adjacent sections blend seamlessly while
- *   keeping the center 85%+ of the artwork 100% untinted.
  */
 export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = ({
   id,
@@ -99,7 +182,6 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
   const targetProgressRef = useRef(0);
   const currentProgressRef = useRef(0);
   const lastDrawnIndexRef = useRef(-1);
-  const framesRef = useRef<Array<HTMLImageElement | null>>([]);
   const rafIdRef = useRef<number | null>(null);
 
   const safeFrameCount = Math.max(1, Math.floor(frameCount));
@@ -114,13 +196,16 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
     return () => mq.removeEventListener('change', update);
   }, []);
 
-  // Draw one 100% sharp single frame (nearest loaded fallback if still preloading)
+  // Draw one 100% sharp single frame from the shared folder cache
   const drawCurrentFrame = useCallback(
     (force = false) => {
       const canvas = canvasRef.current;
       if (!canvas || canvas.width <= 0 || canvas.height <= 0) return;
 
-      const frames = framesRef.current;
+      const entry = FRAME_CACHE.get(frameFolder);
+      if (!entry) return;
+
+      const frames = entry.frames;
       const targetIndex = computeFrameIndex(currentProgressRef.current, safeFrameCount);
       const nearestIdx = findNearestLoadedFrameIndex(
         targetIndex,
@@ -128,7 +213,6 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
         safeFrameCount
       );
 
-      // Keep canvas transparent while no frames are loaded so posterSrc shows undisturbed
       if (nearestIdx === -1) return;
       if (!force && nearestIdx === lastDrawnIndexRef.current) return;
 
@@ -151,10 +235,10 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
       ctx.drawImage(img, rect.dx, rect.dy, rect.dWidth, rect.dHeight);
       lastDrawnIndexRef.current = nearestIdx;
     },
-    [safeFrameCount]
+    [frameFolder, safeFrameCount]
   );
 
-  // Start progressive frame preloading when section comes within 2500px of viewport
+  // Start progressive frame preloading (1200px rootMargin on mobile, 2000px on desktop)
   useEffect(() => {
     if (reducedMotion || shouldPreload) return;
     const track = trackRef.current;
@@ -165,6 +249,7 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
       return;
     }
 
+    const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting)) {
@@ -172,7 +257,7 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
           observer.disconnect();
         }
       },
-      { rootMargin: '2500px 0px' }
+      { rootMargin: isMobile ? '1200px 0px' : '2000px 0px' }
     );
 
     observer.observe(track);
@@ -218,59 +303,24 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
     };
   }, [reducedMotion, drawCurrentFrame]);
 
-  // Progressive 3-pass WebP frame preloader (Pass 1: frame 1, Pass 2: stride 4, Pass 3: rest in batches of 10)
+  // Subscribe to shared cache updates and kick off desktop (240) or mobile (120) progressive preload
   useEffect(() => {
-    if (reducedMotion || !shouldPreload || !frameFolder) return;
+    if (reducedMotion || !frameFolder) return;
 
-    let cancelled = false;
-    framesRef.current = new Array<HTMLImageElement | null>(safeFrameCount).fill(null);
-    lastDrawnIndexRef.current = -1;
+    const entry = getOrCreateCacheEntry(frameFolder, safeFrameCount);
+    const onFrameLoaded = () => drawCurrentFrame(false);
+    entry.listeners.add(onFrameLoaded);
 
-    const plan = buildProgressiveLoadPlan(safeFrameCount, PASS_2_STRIDE);
+    // Draw immediately if frames were already decoded by another section sharing this folder
+    drawCurrentFrame(true);
 
-    const loadBatch = async (indices: number[]) => {
-      for (let i = 0; i < indices.length; i += PRELOAD_CONCURRENCY) {
-        if (cancelled) return;
-        const batch = indices.slice(i, i + PRELOAD_CONCURRENCY);
-        await Promise.all(
-          batch.map(async (frameIdx) => {
-            const url = buildFrameUrl(frameFolder, frameIdx);
-            const img = await loadFrameImage(url);
-            if (cancelled || !img) return;
-            framesRef.current[frameIdx] = img;
-            drawCurrentFrame(false);
-          })
-        );
-      }
-    };
-
-    const runPreload = async () => {
-      // Pass 1: load frame 0001.webp first and draw immediately
-      const firstIndex = plan.pass1[0];
-      if (firstIndex === undefined) return;
-      const firstImg = await loadFrameImage(buildFrameUrl(frameFolder, firstIndex));
-      if (cancelled) return;
-
-      if (!firstImg) {
-        // Frames are not present yet; keep clean posterSrc fallback without firing 404 storms
-        return;
-      }
-
-      framesRef.current[firstIndex] = firstImg;
-      drawCurrentFrame(true);
-
-      // Pass 2: every 4th frame so smooth scrubbing fills in quickly without mid-river jumps
-      await loadBatch(plan.pass2);
-      if (cancelled) return;
-
-      // Pass 3: all remaining frames in batches of 10 concurrent requests
-      await loadBatch(plan.pass3);
-    };
-
-    void runPreload();
+    if (shouldPreload) {
+      const step = typeof window !== 'undefined' && window.innerWidth < 768 ? 2 : 1;
+      void ensureFolderPreloaded(frameFolder, safeFrameCount, step);
+    }
 
     return () => {
-      cancelled = true;
+      entry.listeners.delete(onFrameLoaded);
     };
   }, [reducedMotion, shouldPreload, frameFolder, safeFrameCount, drawCurrentFrame]);
 
@@ -372,6 +422,8 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
         <img
           src={posterSrc}
           alt={videoAlt}
+          loading="lazy"
+          decoding="async"
           referrerPolicy="no-referrer"
           className="absolute inset-0 h-full w-full object-cover object-center opacity-100"
         />

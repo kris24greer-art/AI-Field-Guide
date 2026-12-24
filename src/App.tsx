@@ -55,14 +55,14 @@ export default function App() {
               key="path-2"
               id="path-2"
               sectionKicker="Path 2 · PNW Evergreen Alpine-Blue River"
-              pathTitle="Done-For-You Websites & Automation"
+              pathTitle="Full AI Automation & Custom Workflows"
               frameFolder="/media/frames/river-blue"
               frameCount={240}
               posterSrc="/media/river-blue-still.jpeg"
               videoAlt="Pacific Northwest evergreen forest river with glowing alpine-blue light current moving upstream"
               accent="alpine"
               bends={PATH_2_BENDS}
-              ctaLabel="Ask About Path 2 & Founding Spots"
+              ctaLabel="Ask About Path 2 Automation"
               onSelectInterest={() => setSelectedInterest('path-2')}
             />
           )

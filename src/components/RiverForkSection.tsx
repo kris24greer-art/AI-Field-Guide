@@ -78,7 +78,7 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
       className="relative scroll-mt-0 w-full overflow-hidden bg-[#0A0E12]"
     >
       <h2 id="river-fork-heading" className="sr-only">
-        02. Choose Your River — Two straightforward ways to put AI to work
+        02. Choose Your River — AI Team Training vs. Full AI Automation
       </h2>
 
       {/* Subtle top and bottom obsidian edge feathers ONLY — zero scrim over river artwork */}
@@ -151,13 +151,18 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
             className="pointer-events-auto glass-panel w-full max-w-xl rounded-2xl px-4 py-3 text-center shadow-[0_18px_48px_rgba(0,0,0,0.55)]"
           >
             <p className="text-xs sm:text-[13px] leading-relaxed text-[#F4F6F8]">
-              <span className="font-semibold text-[#F2845C]">Active Tier 2 / Tier 3 Bundle Perk:</span>{' '}
-              Combine both rivers to get{' '}
-              <span className="font-semibold tabular-nums">$250 off your Launch Sprint</span> plus{' '}
-              <span className="font-semibold tabular-nums">
-                Small Team Monthly Advisory for $149/mo
-              </span>{' '}
-              (instead of $199/mo).
+              <span className="font-semibold text-[#F2845C]">Website + AI Bundle Perk:</span>{' '}
+              Need a new website too? Active Tier 2/3 clients save{' '}
+              <span className="font-semibold tabular-nums">$250 off Path 1</span> +{' '}
+              <span className="font-semibold tabular-nums">$149/mo</span> Small Team Advisory—build
+              your exact bundle below on the{' '}
+              <a
+                href="#find-your-fit"
+                className="underline decoration-[#64C8F0]/70 underline-offset-2 hover:text-[#64C8F0]"
+              >
+                Lake Fit-Check
+              </a>
+              .
             </p>
           </div>
         )}
@@ -168,7 +173,7 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
         className="hidden md:flex min-h-[92vh] w-full"
         onMouseLeave={() => setHoveredSide(null)}
       >
-        {/* Left Panel — Red River (Path 1) */}
+        {/* Left Panel — Red River (Path 1: AI Team Training) */}
         <article
           data-testid="fork-panel-red"
           onMouseEnter={() => handleDesktopSelect('red')}
@@ -178,6 +183,8 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
           <img
             src="/media/river-red-still.jpeg"
             alt="Oregon High Desert canyon river illuminated with a copper light stream"
+            loading="lazy"
+            decoding="async"
             referrerPolicy="no-referrer"
             className="absolute inset-0 h-full w-full object-cover object-center opacity-100"
           />
@@ -185,7 +192,7 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
           <div className="glass-panel relative z-20 mt-auto max-w-md rounded-2xl p-6 shadow-[0_24px_64px_rgba(0,0,0,0.55)]">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-xs font-semibold tracking-wide text-[#F2845C]">
-                Red River · Keep Your Current Website
+                Red River · Staff Enablement
               </p>
               {selectedNextRiver === 'red' && (
                 <span className="text-[11px] font-semibold text-[#F2845C]">Next ↓</span>
@@ -195,8 +202,7 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
               Path 1: AI Team Training &amp; Monthly Advisory
             </h3>
             <p className="mt-2.5 text-sm leading-relaxed text-[#D8E1E8]">
-              Keep your current site and software. Train your crew in a practical 1-week sprint to
-              cut hours off quotes, emails, and job paperwork—backed by a monthly 1-hour session.
+              Train your existing staff to save hours every week inside the tools you already use.
             </p>
             <div className="mt-4 flex items-baseline justify-between border-t border-white/12 pt-3.5 text-sm">
               <span className="text-xs text-[#A3B1BD]">Starting Rate</span>
@@ -204,7 +210,7 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
                 From $750 + $199/mo
               </span>
             </div>
-            <div className="mt-3.5 flex items-center justify-between">
+            <div className="mt-3.5">
               <InteractiveCue
                 variant="inline"
                 icon="pointer"
@@ -226,7 +232,7 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
         {/* Crisp 1px Vertical Divider Between Rivers */}
         <div aria-hidden="true" className="relative z-20 w-px shrink-0 bg-white/25" />
 
-        {/* Right Panel — Blue River (Path 2) */}
+        {/* Right Panel — Blue River (Path 2: Full AI Automation) */}
         <article
           data-testid="fork-panel-blue"
           onMouseEnter={() => handleDesktopSelect('blue')}
@@ -236,6 +242,8 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
           <img
             src="/media/river-blue-still.jpeg"
             alt="Pacific Northwest evergreen forest river illuminated with an alpine-blue light stream"
+            loading="lazy"
+            decoding="async"
             referrerPolicy="no-referrer"
             className="absolute inset-0 h-full w-full object-cover object-center opacity-100"
           />
@@ -243,26 +251,25 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
           <div className="glass-panel relative z-20 mt-auto ml-auto max-w-md rounded-2xl p-6 shadow-[0_24px_64px_rgba(0,0,0,0.55)]">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-xs font-semibold tracking-wide text-[#64C8F0]">
-                Blue River · Upgrade Site &amp; Automate Leads
+                Blue River · Connected Systems
               </p>
               {selectedNextRiver === 'blue' && (
                 <span className="text-[11px] font-semibold text-[#64C8F0]">Next ↓</span>
               )}
             </div>
             <h3 className="mt-2 text-xl lg:text-2xl font-semibold leading-tight tracking-[-0.018em] text-[#F4F6F8]">
-              Path 2: Done-For-You Websites &amp; Automation
+              Path 2: Full AI Automation &amp; Custom Workflows
             </h3>
             <p className="mt-2.5 text-sm leading-relaxed text-[#D8E1E8]">
-              Upgrade to a fast, mobile-first local website with instant automated lead reply plus
-              Operations Autopilot—so inquiries never wait 42 hours while you are on the job.
+              Connect scattered apps and automate instant lead replies, scheduling, and follow-up.
             </p>
             <div className="mt-4 flex items-baseline justify-between border-t border-white/12 pt-3.5 text-sm">
               <span className="text-xs text-[#A3B1BD]">Starting Rate</span>
               <span className="font-semibold tabular-nums text-[#F4F6F8]">
-                From $495 Founding + $149/mo
+                From $500 + $149/mo
               </span>
             </div>
-            <div className="mt-3.5 flex items-center justify-between">
+            <div className="mt-3.5">
               <InteractiveCue
                 variant="inline"
                 icon="pointer"
@@ -295,6 +302,8 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
               ? 'Oregon High Desert canyon river illuminated with a copper light stream'
               : 'Pacific Northwest evergreen forest river illuminated with an alpine-blue light stream'
           }
+          loading="lazy"
+          decoding="async"
           referrerPolicy="no-referrer"
           className="absolute inset-0 h-full w-full object-cover object-center opacity-100"
         />
@@ -332,7 +341,7 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
                   : 'text-[#E4EBF0] hover:bg-white/10'
               }`}
             >
-              Blue River · Websites
+              Blue River · Automation
             </button>
           </div>
         </div>
@@ -340,15 +349,12 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
         {/* Lower-Half Glass Card for Selected River on Mobile */}
         {selectedNextRiver === 'red' ? (
           <article className="glass-panel relative z-20 mx-auto w-full max-w-sm rounded-2xl p-5 shadow-[0_24px_64px_rgba(0,0,0,0.55)]">
-            <p className="text-xs font-semibold text-[#F2845C]">
-              Red River · Keep Your Current Website
-            </p>
+            <p className="text-xs font-semibold text-[#F2845C]">Red River · Staff Enablement</p>
             <h3 className="mt-1.5 text-xl font-semibold leading-tight text-[#F4F6F8]">
               Path 1: AI Team Training &amp; Monthly Advisory
             </h3>
             <p className="mt-2 text-sm leading-relaxed text-[#D8E1E8]">
-              Keep your current site and software. Train your crew in a practical 1-week sprint to
-              cut hours off quotes, emails, and job paperwork.
+              Train your existing staff to save hours every week inside the tools you already use.
             </p>
             <div className="mt-3.5 flex items-baseline justify-between border-t border-white/12 pt-3 text-sm">
               <span className="text-xs text-[#A3B1BD]">Starting Rate</span>
@@ -373,21 +379,16 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
           </article>
         ) : (
           <article className="glass-panel relative z-20 mx-auto w-full max-w-sm rounded-2xl p-5 shadow-[0_24px_64px_rgba(0,0,0,0.55)]">
-            <p className="text-xs font-semibold text-[#64C8F0]">
-              Blue River · Upgrade Site &amp; Automate Leads
-            </p>
+            <p className="text-xs font-semibold text-[#64C8F0]">Blue River · Connected Systems</p>
             <h3 className="mt-1.5 text-xl font-semibold leading-tight text-[#F4F6F8]">
-              Path 2: Done-For-You Websites &amp; Automation
+              Path 2: Full AI Automation &amp; Custom Workflows
             </h3>
             <p className="mt-2 text-sm leading-relaxed text-[#D8E1E8]">
-              Upgrade to a fast, mobile-first local website with instant automated lead reply plus
-              Operations Autopilot—so leads never wait 42 hours.
+              Connect scattered apps and automate instant lead replies, scheduling, and follow-up.
             </p>
             <div className="mt-3.5 flex items-baseline justify-between border-t border-white/12 pt-3 text-sm">
               <span className="text-xs text-[#A3B1BD]">Starting Rate</span>
-              <span className="font-semibold tabular-nums text-[#F4F6F8]">
-                From $495 Founding + $149/mo
-              </span>
+              <span className="font-semibold tabular-nums text-[#F4F6F8]">From $500 + $149/mo</span>
             </div>
             <div className="mt-3">
               <InteractiveCue

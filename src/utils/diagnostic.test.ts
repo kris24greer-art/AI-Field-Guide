@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  evaluateDiagnostic,
+  evaluateBundleSelection,
   computePath1BendPricing,
   computeCostOfWaiting,
   isValidEmailOrPhone,
@@ -9,24 +9,101 @@ import {
   buildConsultationMailto,
 } from './diagnostic';
 
-test('computePath1BendPricing applies -$250 launch and $149/mo small team bundle perk', () => {
-  const stdSmall = computePath1BendPricing('1-5', false);
-  assert.equal(stdSmall.sprintPrice, '$750');
-  assert.equal(stdSmall.monthlyPrice, '$199/mo');
-  assert.equal(stdSmall.savingsBadge, null);
+test('computePath1BendPricing returns exact flat rates by team size', () => {
+  const small = computePath1BendPricing('1-5');
+  assert.equal(small.sprintPrice, '$750');
+  assert.equal(small.monthlyPrice, '$199/mo');
 
-  const bundleSmall = computePath1BendPricing('1-5', true);
-  assert.equal(bundleSmall.sprintPrice, '$500');
-  assert.equal(bundleSmall.monthlyPrice, '$149/mo');
-  assert.ok(bundleSmall.savingsBadge?.includes('$250 off'));
+  const growing = computePath1BendPricing('6-15');
+  assert.equal(growing.sprintPrice, '$1,495');
+  assert.equal(growing.monthlyPrice, '$349/mo');
 
-  const bundleGrowing = computePath1BendPricing('6-15', true);
-  assert.equal(bundleGrowing.sprintPrice, '$1,245');
-  assert.equal(bundleGrowing.monthlyPrice, '$349/mo');
+  const large = computePath1BendPricing('16+');
+  assert.equal(large.sprintPrice, 'From $2,495');
+  assert.equal(large.monthlyPrice, 'From $595/mo');
+});
 
-  const bundleLarge = computePath1BendPricing('16+', true);
-  assert.equal(bundleLarge.sprintPrice, 'From $2,245');
-  assert.equal(bundleLarge.monthlyPrice, 'From $595/mo');
+test('evaluateBundleSelection calculates standalone Path 1 and Path 2 accurately', () => {
+  const p1Only = evaluateBundleSelection({
+    teamSize: '1-5',
+    includePath1: true,
+    includePath2: false,
+    includeWebsite: false,
+    websiteTier: 'tier-2',
+    rateMode: 'founding',
+  });
+  assert.equal(p1Only.setupLabel, '$750 setup');
+  assert.equal(p1Only.monthlyLabel, '$199/mo');
+  assert.equal(p1Only.perkApplied, false);
+  assert.equal(p1Only.actionInterest, 'path-1');
+
+  const p2Only = evaluateBundleSelection({
+    teamSize: '6-15',
+    includePath1: false,
+    includePath2: true,
+    includeWebsite: false,
+    websiteTier: 'tier-2',
+    rateMode: 'standard',
+  });
+  assert.equal(p2Only.setupLabel, '$500 setup');
+  assert.equal(p2Only.monthlyLabel, '$149/mo');
+  assert.equal(p2Only.actionInterest, 'path-2');
+});
+
+test('evaluateBundleSelection automatically applies Tier 2/3 Active-Client Bundle Perk', () => {
+  // Tier 2 Founding ($995 + $349/mo) + Small Team Path 1 ($750-$250=$500 + $149/mo) = $1,495 setup + $498/mo
+  const foundingSmallBundle = evaluateBundleSelection({
+    teamSize: '1-5',
+    includePath1: true,
+    includePath2: false,
+    includeWebsite: true,
+    websiteTier: 'tier-2',
+    rateMode: 'founding',
+  });
+  assert.equal(foundingSmallBundle.perkApplied, true);
+  assert.equal(foundingSmallBundle.setupLabel, '$1,495 setup');
+  assert.equal(foundingSmallBundle.monthlyLabel, '$498/mo');
+  assert.match(foundingSmallBundle.perkNote ?? '', /\$250 off/);
+  assert.match(foundingSmallBundle.perkNote ?? '', /\$149\/mo/);
+
+  // Tier 2 Standard ($1,995 + $349/mo) + Growing Path 1 ($1,495-$250=$1,245 + $349/mo) + Path 2 ($500 + $149/mo)
+  const fullStackStandard = evaluateBundleSelection({
+    teamSize: '6-15',
+    includePath1: true,
+    includePath2: true,
+    includeWebsite: true,
+    websiteTier: 'tier-2',
+    rateMode: 'standard',
+  });
+  assert.equal(fullStackStandard.perkApplied, true);
+  assert.equal(fullStackStandard.setupLabel, '$3,740 setup');
+  assert.equal(fullStackStandard.monthlyLabel, '$847/mo');
+
+  // Tier 1 does NOT unlock the Tier 2/3 Bundle Perk
+  const tier1Pair = evaluateBundleSelection({
+    teamSize: '1-5',
+    includePath1: true,
+    includePath2: false,
+    includeWebsite: true,
+    websiteTier: 'tier-1',
+    rateMode: 'founding',
+  });
+  assert.equal(tier1Pair.perkApplied, false);
+  assert.equal(tier1Pair.setupLabel, '$1,245 setup');
+  assert.equal(tier1Pair.monthlyLabel, '$348/mo');
+});
+
+test('evaluateBundleSelection handles empty selection cleanly', () => {
+  const empty = evaluateBundleSelection({
+    teamSize: '1-5',
+    includePath1: false,
+    includePath2: false,
+    includeWebsite: false,
+    websiteTier: 'tier-2',
+    rateMode: 'founding',
+  });
+  assert.equal(empty.actionInterest, 'not-sure');
+  assert.equal(empty.setupLabel, '$0 selected');
 });
 
 test('computeCostOfWaiting calculates annual admin hours, reclaimable range, and missed leads', () => {
@@ -41,53 +118,6 @@ test('computeCostOfWaiting calculates annual admin hours, reclaimable range, and
   assert.equal(clamped.missedLeadsPerWeek, 1);
   assert.equal(clamped.annualAdminHours, 1500);
   assert.equal(clamped.annualMissedLeads, 50);
-});
-
-test('diagnostic recommends Path 1 Small Team when admin is bottleneck and website is good', () => {
-  const rec = evaluateDiagnostic({
-    teamSize: '1-5',
-    bottleneck: 'admin',
-    websiteStatus: 'happy',
-  });
-  assert.equal(rec.recommendedPath, 'path-1');
-  assert.equal(rec.actionInterest, 'path-1');
-  assert.match(rec.setupLabel, /\$750/);
-  assert.match(rec.monthlyLabel, /\$199\/mo/);
-});
-
-test('diagnostic recommends Path 2 Growth when leads are bottleneck for small/growing team', () => {
-  const rec = evaluateDiagnostic({
-    teamSize: '6-15',
-    bottleneck: 'leads',
-    websiteStatus: 'upgrade',
-  });
-  assert.equal(rec.recommendedPath, 'path-2');
-  assert.equal(rec.actionInterest, 'path-2');
-  assert.match(rec.setupLabel, /\$1,995/);
-  assert.match(rec.monthlyLabel, /\$349\/mo/);
-});
-
-test('diagnostic recommends Combined Bundle with $250 off + $149/mo perk for Small Team needing both', () => {
-  const rec = evaluateDiagnostic({
-    teamSize: '1-5',
-    bottleneck: 'both',
-    websiteStatus: 'upgrade',
-  });
-  assert.equal(rec.recommendedPath, 'bundle');
-  assert.equal(rec.actionInterest, 'both');
-  assert.match(rec.monthlyLabel, /\$498\/mo/);
-  assert.match(rec.perkNote ?? '', /\$250 off/);
-  assert.match(rec.perkNote ?? '', /\$149\/mo/);
-});
-
-test('diagnostic recommends Combined Bundle when admin bottleneck paired with outdated website', () => {
-  const rec = evaluateDiagnostic({
-    teamSize: '6-15',
-    bottleneck: 'admin',
-    websiteStatus: 'upgrade',
-  });
-  assert.equal(rec.recommendedPath, 'bundle');
-  assert.equal(rec.actionInterest, 'both');
 });
 
 test('isValidEmailOrPhone accepts real emails and US phone formats and rejects junk', () => {

@@ -5,7 +5,7 @@ import { CONTACT_INFO } from '../data/fieldGuideContent';
 const NAV_LINKS = [
   { label: 'Why AI', href: '#why-ai' },
   { label: 'Path 1: Training', href: '#path-1' },
-  { label: 'Path 2: Done-For-You', href: '#path-2' },
+  { label: 'Path 2: Automation', href: '#path-2' },
   { label: 'Find Your Fit', href: '#find-your-fit' },
 ];
 

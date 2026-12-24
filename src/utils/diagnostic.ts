@@ -1,265 +1,250 @@
 /**
- * Pure business logic for the 3-step "Which Path Fits Your Business?" diagnostic
- * and consultation form validation.
+ * Pure business logic for Path 1 team pricing, the multi-select Bottom Lake
+ * Bundle & Fit Builder, Cost-of-Waiting calculator, and consultation form validation.
  */
 
 export type TeamSize = '1-5' | '6-15' | '16+';
-export type Bottleneck = 'admin' | 'leads' | 'both';
-export type WebsiteStatus = 'happy' | 'upgrade';
+export type WebsiteTier = 'tier-1' | 'tier-2' | 'tier-3';
+export type RateMode = 'founding' | 'standard';
 export type ConsultationInterest = 'path-1' | 'path-2' | 'both' | 'not-sure';
 
-export interface DiagnosticInput {
+export interface BundleBuilderInput {
   teamSize: TeamSize;
-  bottleneck: Bottleneck;
-  websiteStatus: WebsiteStatus;
+  includePath1: boolean;
+  includePath2: boolean;
+  includeWebsite: boolean;
+  websiteTier: WebsiteTier;
+  rateMode: RateMode;
 }
 
-export interface DiagnosticRecommendation {
-  recommendedPath: 'path-1' | 'path-2' | 'bundle';
+export interface BundleRecommendation {
   badgeLabel: string;
   headline: string;
   summary: string;
   setupLabel: string;
   monthlyLabel: string;
+  perkApplied: boolean;
   perkNote?: string;
-  weeklyHoursSaved: string;
   actionInterest: ConsultationInterest;
   accent: 'copper' | 'alpine' | 'dual';
-  includedHighlights: string[];
+  includedItems: string[];
 }
 
-export function evaluateDiagnostic(input: DiagnosticInput): DiagnosticRecommendation {
-  const { teamSize, bottleneck, websiteStatus } = input;
+const PATH_1_RATES: Record<TeamSize, { sprint: number; monthly: number; isFrom: boolean; label: string }> = {
+  '1-5': { sprint: 750, monthly: 199, isFrom: false, label: 'Small Team (1–5)' },
+  '6-15': { sprint: 1495, monthly: 349, isFrom: false, label: 'Growing Team (6–15)' },
+  '16+': { sprint: 2495, monthly: 595, isFrom: true, label: 'Larger Team (16+)' },
+};
 
-  const needsPath1 = bottleneck === 'admin' || bottleneck === 'both';
-  const needsPath2 = bottleneck === 'leads' || bottleneck === 'both' || websiteStatus === 'upgrade';
+const WEBSITE_RATES: Record<
+  WebsiteTier,
+  { standardSetup: number; foundingSetup: number; monthly: number; isFrom: boolean; label: string }
+> = {
+  'tier-1': {
+    standardSetup: 1295,
+    foundingSetup: 495,
+    monthly: 149,
+    isFrom: false,
+    label: 'Tier 1 · Essential Website',
+  },
+  'tier-2': {
+    standardSetup: 1995,
+    foundingSetup: 995,
+    monthly: 349,
+    isFrom: false,
+    label: 'Tier 2 · Growth + Instant Lead Reply',
+  },
+  'tier-3': {
+    standardSetup: 3995,
+    foundingSetup: 2995,
+    monthly: 895,
+    isFrom: true,
+    label: 'Tier 3 · Full Local Authority',
+  },
+};
 
-  // Case 1: Pure Path 1 (Admin bottleneck + happy with current site)
-  if (needsPath1 && !needsPath2) {
-    if (teamSize === '1-5') {
-      return {
-        recommendedPath: 'path-1',
-        badgeLabel: 'Path 1 · Red River · Small Team (1–5)',
-        headline: 'AI Team Training & Monthly Advisory',
-        summary:
-          'Keep your current website. We run a focused 1-Week AI Launch Sprint with your crew, build a private prompt library for your daily estimates and customer replies, and stay on for a 1-hour monthly session.',
-        setupLabel: '$750 one-time Launch Sprint',
-        monthlyLabel: '$199/mo Monthly AI Advisory',
-        weeklyHoursSaved: '4–8 hrs / week across your team',
-        actionInterest: 'path-1',
-        accent: 'copper',
-        includedHighlights: [
-          'Works with your existing website and tools',
-          '~3.5–4 live training hours across 5 days',
-          'Private AI workspace setup (no data shared for model training)',
-          '1-hour monthly Zoom advisory for the whole team',
-        ],
-      };
-    }
+const PATH_2_AUTOPILOT = { setup: 500, monthly: 149 };
 
-    if (teamSize === '6-15') {
-      return {
-        recommendedPath: 'path-1',
-        badgeLabel: 'Path 1 · Red River · Growing Team (6–15)',
-        headline: 'AI Team Training & Monthly Advisory',
-        summary:
-          'Keep your current website and equip your office staff and field leads. We standardize estimating, SOP documentation, and customer follow-up, then keep managers and AI champions sharp every month.',
-        setupLabel: '$1,495 one-time Launch Sprint',
-        monthlyLabel: '$349/mo Monthly AI Advisory',
-        weeklyHoursSaved: '10–18 hrs / week across office & leads',
-        actionInterest: 'path-1',
-        accent: 'copper',
-        includedHighlights: [
-          'Workflow audit tailored to your trade and office bottlenecks',
-          'Role-specific prompt library for quotes, SOPs, and scheduling prep',
-          'Live hands-on sessions for your team across 5 days',
-          'Monthly advisory for managers & AI champions + recap recording',
-        ],
-      };
-    }
+function formatDollars(amount: number, isFrom: boolean, suffix = ''): string {
+  const formatted = `$${amount.toLocaleString('en-US')}${suffix}`;
+  return isFrom ? `From ${formatted}` : formatted;
+}
 
+/**
+ * Evaluates any combination of Path 1 (Training), Path 2 (Operations Autopilot),
+ * and Local Website Tiers (1/2/3) under Founding Partner or Standard pricing,
+ * automatically applying the Active Tier 2/3 Client Bundle Perk when unlocked.
+ */
+export function evaluateBundleSelection(input: BundleBuilderInput): BundleRecommendation {
+  const { teamSize, includePath1, includePath2, includeWebsite, websiteTier, rateMode } = input;
+
+  if (!includePath1 && !includePath2 && !includeWebsite) {
     return {
-      recommendedPath: 'path-1',
-      badgeLabel: 'Path 1 · Red River · Larger Team (16+)',
-      headline: 'Department-Wide AI Launch & Ongoing Advisory',
-      summary:
-        'Keep your existing web stack while rolling out practical AI habits across departments—sales, dispatch, estimating, and operations—backed by structured monthly advisory.',
-      setupLabel: 'From $2,495 Launch Sprint',
-      monthlyLabel: 'From $595/mo Monthly AI Advisory',
-      weeklyHoursSaved: '20+ hrs / week across departments',
-      actionInterest: 'path-1',
-      accent: 'copper',
-      includedHighlights: [
-        'Department-by-department workflow audit and rollout plan',
-        'Private business AI workspace governance & guardrails',
-        'Custom internal playbook and manager champion coaching',
-        'Monthly Zoom advisory with recordings for wider staff',
-      ],
-    };
-  }
-
-  // Case 2: Pure Path 2 (Leads bottleneck or site upgrade, not asking for team training)
-  if (needsPath2 && !needsPath1) {
-    const isLarger = teamSize === '16+';
-    if (isLarger) {
-      return {
-        recommendedPath: 'path-2',
-        badgeLabel: 'Path 2 · Blue River · Tier 3 Local Authority',
-        headline: 'Full Local Authority Website & Operations Autopilot',
-        summary:
-          'Upgrade your online presence into a local lead engine with custom service architecture, local SEO foundation, instant text/email lead response, and Operations Autopilot.',
-        setupLabel: 'From $3,995 ($2,995 Founding Partner rate)',
-        monthlyLabel: 'From $895/mo',
-        perkNote: 'Shared pool of 5 Founding Local Partner spots for Southern Oregon businesses.',
-        weeklyHoursSaved: '8–14 hrs / week in lead chasing & follow-up',
-        actionInterest: 'path-2',
-        accent: 'alpine',
-        includedHighlights: [
-          'Custom multi-service website built for Rogue Valley search',
-          'Instant automated text/email reply to web leads in seconds',
-          'Operations Autopilot: unified messaging, reminders & review requests',
-          'Eligible for Path 1 bundle savings anytime you add team training',
-        ],
-      };
-    }
-
-    return {
-      recommendedPath: 'path-2',
-      badgeLabel: 'Path 2 · Blue River · Tier 2 Growth',
-      headline: 'Growth Website + Instant Lead Reply',
-      summary:
-        'Replace an outdated site and stop losing after-hours inquiries to the 42-hour industry average wait time. Prospects get an instant, helpful text/email reply while you are on the job.',
-      setupLabel: '$1,995 setup ($995 Founding Partner rate)',
-      monthlyLabel: '$349/mo (optional Operations Autopilot +$149/mo)',
-      perkNote:
-        'Founding Local Partner rate available from a shared pool of 5 Southern Oregon spots. Add Operations Autopilot ($500 setup + $149/mo) for unified messaging, reminders, and reviews.',
-      weeklyHoursSaved: '5–9 hrs / week + faster lead capture',
-      actionInterest: 'path-2',
-      accent: 'alpine',
-      includedHighlights: [
-        'Fast, mobile-first local website built to generate calls & quotes',
-        'Automated instant text & email lead reply 24/7',
-        'Optional Operations Autopilot add-on replaces scattered apps',
-        'Qualifies you for $250 off Path 1 training whenever you are ready',
-      ],
-    };
-  }
-
-  // Case 3: Combined Bundle (Needs both team training AND website/lead automation)
-  if (teamSize === '1-5') {
-    return {
-      recommendedPath: 'bundle',
-      badgeLabel: 'Combined Bundle · Path 2 + Path 1 Small Team',
-      headline: 'Growth Website + Instant Lead Reply + AI Team Training',
-      summary:
-        'Capture every web lead automatically AND give your small team hours back every week on estimates, job notes, and follow-ups—with active client bundle savings built in.',
-      setupLabel: '$2,495 standard ($1,495 with Founding Partner rate)',
-      monthlyLabel: '$498/mo ($349/mo Tier 2 + $149/mo bundled Advisory)',
-      perkNote:
-        'Includes the Path 1 Bundle Perk: $250 off the $750 Launch Sprint ($500) + Small Team Monthly Advisory reduced from $199/mo to $149/mo.',
-      weeklyHoursSaved: '9–15 hrs / week combined',
-      actionInterest: 'both',
+      badgeLabel: 'Pick 1 or more options on the left',
+      headline: 'Build Your Exact AI & Website Plan',
+      summary: 'Toggle any combination of Team Training, AI Automation, or a Local Website to see transparent flat pricing.',
+      setupLabel: '$0 selected',
+      monthlyLabel: '$0/mo',
+      perkApplied: false,
+      actionInterest: 'not-sure',
       accent: 'dual',
-      includedHighlights: [
-        'Tier 2 Growth Website + Instant Text/Email Lead Reply',
-        '1-Week AI Launch Sprint with $250 active-client discount ($500)',
-        'Small Team Monthly AI Advisory discounted to $149/mo',
-        'Optional Operations Autopilot add-on ($500 setup + $149/mo)',
-      ],
+      includedItems: ['Free 15-minute call to map your highest-payback starting point'],
     };
   }
 
-  if (teamSize === '6-15') {
-    return {
-      recommendedPath: 'bundle',
-      badgeLabel: 'Combined Bundle · Path 2 + Path 1 Growing Team',
-      headline: 'Growth Website + Operations Autopilot + Growing Team Training',
-      summary:
-        'Modernize your web presence, unify customer messaging and reminders, and train your office and field leads to save hours every week—with $250 off your Launch Sprint.',
-      setupLabel: '$3,240 standard ($2,240 with Founding Partner rate)',
-      monthlyLabel: '$698/mo ($349/mo Tier 2 + $349/mo Advisory)',
-      perkNote:
-        'Includes $250 off the $1,495 Growing Team Launch Sprint ($1,245) as an active Tier 2 client. Add Operations Autopilot for $500 setup + $149/mo.',
-      weeklyHoursSaved: '14–24 hrs / week combined',
-      actionInterest: 'both',
-      accent: 'dual',
-      includedHighlights: [
-        'Tier 2 Growth Website + Instant Lead Reply',
-        'Growing Team Launch Sprint with $250 bundle savings ($1,245)',
-        'Monthly AI Advisory for managers & AI champions + recap',
-        'Optional Operations Autopilot to consolidate scattered apps',
-      ],
-    };
+  const p1 = PATH_1_RATES[teamSize];
+  const web = WEBSITE_RATES[websiteTier];
+
+  const qualifiesForBundlePerk =
+    includePath1 && includeWebsite && (websiteTier === 'tier-2' || websiteTier === 'tier-3');
+
+  let setupTotal = 0;
+  let monthlyTotal = 0;
+  let isFromSetup = false;
+  let isFromMonthly = false;
+  const includedItems: string[] = [];
+
+  if (includeWebsite) {
+    const webSetup = rateMode === 'founding' ? web.foundingSetup : web.standardSetup;
+    setupTotal += webSetup;
+    monthlyTotal += web.monthly;
+    if (web.isFrom) {
+      isFromSetup = true;
+      isFromMonthly = true;
+    }
+    includedItems.push(
+      `${web.label} (${formatDollars(webSetup, web.isFrom)} + ${formatDollars(web.monthly, web.isFrom, '/mo')})`
+    );
+  }
+
+  if (includePath2) {
+    setupTotal += PATH_2_AUTOPILOT.setup;
+    monthlyTotal += PATH_2_AUTOPILOT.monthly;
+    includedItems.push('Path 2 · Operations Autopilot ($500 setup + $149/mo)');
+  }
+
+  if (includePath1) {
+    const sprintCost = qualifiesForBundlePerk ? p1.sprint - 250 : p1.sprint;
+    const advisoryCost = qualifiesForBundlePerk && teamSize === '1-5' ? 149 : p1.monthly;
+    setupTotal += sprintCost;
+    monthlyTotal += advisoryCost;
+    if (p1.isFrom) {
+      isFromSetup = true;
+      isFromMonthly = true;
+    }
+    includedItems.push(
+      `Path 1 · ${p1.label} (${formatDollars(sprintCost, p1.isFrom)} sprint + ${formatDollars(advisoryCost, p1.isFrom, '/mo')})`
+    );
+  }
+
+  const selectedCount = Number(includePath1) + Number(includePath2) + Number(includeWebsite);
+
+  let badgeLabel = 'Custom Bundle';
+  let headline = 'Combined AI & Website Plan';
+  let summary = 'Your exact selected modules combined with transparent flat-rate pricing.';
+  let accent: 'copper' | 'alpine' | 'dual' = 'dual';
+  let actionInterest: ConsultationInterest = 'both';
+
+  if (selectedCount === 1) {
+    if (includePath1) {
+      badgeLabel = `Path 1 · ${p1.label}`;
+      headline = 'AI Team Training & Monthly Advisory';
+      summary = 'Keep your existing setup. Train your crew in 1 week and stay sharp with a 1-hr monthly session.';
+      accent = 'copper';
+      actionInterest = 'path-1';
+    } else if (includePath2) {
+      badgeLabel = 'Path 2 · Operations Autopilot';
+      headline = 'AI Automation & Unified Lead Inbox';
+      summary = 'Connect instant SMS/email replies, calendar reminders, and reviews into your current setup.';
+      accent = 'alpine';
+      actionInterest = 'path-2';
+    } else {
+      badgeLabel = web.label;
+      headline =
+        websiteTier === 'tier-1'
+          ? 'Essential Local Website'
+          : websiteTier === 'tier-2'
+          ? 'Growth Website + Instant Lead Reply'
+          : 'Full Local Authority Website';
+      summary =
+        rateMode === 'founding'
+          ? 'Founding Local Partner pricing (5 Southern Oregon spots) for a fast, high-converting local site.'
+          : 'Standard setup pricing for a fast, mobile-first Southern Oregon website.';
+      accent = 'alpine';
+      actionInterest = 'both';
+    }
+  } else {
+    badgeLabel = qualifiesForBundlePerk ? 'Active-Client Bundle · Perk Unlocked' : 'Custom Multi-Path Bundle';
+    if (includeWebsite && includePath1 && includePath2) {
+      headline = 'Complete Website + Automation + Team Training';
+      summary = 'Every lever working together: modern site, automated lead follow-up, and a trained crew.';
+    } else if (includeWebsite && includePath1) {
+      headline = `${web.label.split('·')[0].trim()} Website + AI Team Training`;
+      summary = 'Capture more local leads online while saving your team hours every week on quotes and admin.';
+    } else if (includeWebsite && includePath2) {
+      headline = `${web.label.split('·')[0].trim()} Website + Operations Autopilot`;
+      summary = 'Pair a fast local site with a unified two-way lead inbox, reminders, and review automation.';
+    } else {
+      headline = 'AI Team Training + Operations Autopilot';
+      summary = 'Keep your current website—train your crew and automate lead replies & follow-up together.';
+    }
+  }
+
+  let perkNote: string | undefined;
+  if (qualifiesForBundlePerk) {
+    perkNote =
+      teamSize === '1-5'
+        ? 'Bundle Perk Applied: $250 off Launch Sprint + Small Team Advisory reduced from $199/mo to $149/mo.'
+        : 'Bundle Perk Applied: $250 off your Path 1 Launch Sprint as an active Tier 2/3 client.';
+  } else if (includeWebsite && rateMode === 'founding') {
+    perkNote = 'Founding Local Partner rate applied (shared pool of 5 Southern Oregon spots).';
   }
 
   return {
-    recommendedPath: 'bundle',
-    badgeLabel: 'Combined Bundle · Tier 3 Local Authority + Larger Team Training',
-    headline: 'Full Local Authority + Department AI Rollout',
-    summary:
-      'Pair a custom local SEO and automation architecture with hands-on AI training across your departments—including $250 off your Launch Sprint as a Tier 3 partner.',
-    setupLabel: 'From $6,240 ($5,240 with Founding Partner rate)',
-    monthlyLabel: 'From $1,490/mo combined',
-    perkNote:
-      'Includes $250 off the Larger Team Launch Sprint (from $2,245) plus priority Founding Local Partner availability.',
-    weeklyHoursSaved: '25+ hrs / week across teams & lead pipeline',
-    actionInterest: 'both',
-    accent: 'dual',
-    includedHighlights: [
-      'Tier 3 Full Local Authority website, SEO & end-to-end automation',
-      'Department-wide AI Launch Sprint ($250 bundle discount applied)',
-      'Ongoing monthly Zoom advisory for managers & department leads',
-      'Shared pool of 5 Founding Local Partner spots in Southern Oregon',
-    ],
+    badgeLabel,
+    headline,
+    summary,
+    setupLabel: `${formatDollars(setupTotal, isFromSetup)} setup`,
+    monthlyLabel: formatDollars(monthlyTotal, isFromMonthly, '/mo'),
+    perkApplied: qualifiesForBundlePerk,
+    perkNote,
+    actionInterest,
+    accent,
+    includedItems,
   };
 }
 
 export interface Path1PricingView {
   teamLabel: string;
   sprintPrice: string;
-  standardSprintPrice: string;
   monthlyPrice: string;
-  standardMonthlyPrice: string;
-  savingsBadge: string | null;
   advisoryFormat: string;
 }
 
-export function computePath1BendPricing(
-  teamSize: TeamSize,
-  isBundleClient: boolean
-): Path1PricingView {
+export function computePath1BendPricing(teamSize: TeamSize): Path1PricingView {
   if (teamSize === '1-5') {
     return {
       teamLabel: 'Small Team (1–5 people)',
-      sprintPrice: isBundleClient ? '$500' : '$750',
-      standardSprintPrice: '$750',
-      monthlyPrice: isBundleClient ? '$149/mo' : '$199/mo',
-      standardMonthlyPrice: '$199/mo',
-      savingsBadge: isBundleClient ? 'Bundle perk active: $250 off sprint + $50/mo off advisory' : null,
-      advisoryFormat: 'Whole team joins the 1-hour monthly Zoom session.',
+      sprintPrice: '$750',
+      monthlyPrice: '$199/mo',
+      advisoryFormat: 'Whole team joins the 1-hr monthly Zoom session.',
     };
   }
 
   if (teamSize === '6-15') {
     return {
       teamLabel: 'Growing Team (6–15 people)',
-      sprintPrice: isBundleClient ? '$1,245' : '$1,495',
-      standardSprintPrice: '$1,495',
+      sprintPrice: '$1,495',
       monthlyPrice: '$349/mo',
-      standardMonthlyPrice: '$349/mo',
-      savingsBadge: isBundleClient ? 'Bundle perk active: $250 off Launch Sprint' : null,
       advisoryFormat: 'Managers & AI champions live + recording/recap for wider staff.',
     };
   }
 
   return {
     teamLabel: 'Larger Team (16+ people)',
-    sprintPrice: isBundleClient ? 'From $2,245' : 'From $2,495',
-    standardSprintPrice: 'From $2,495',
+    sprintPrice: 'From $2,495',
     monthlyPrice: 'From $595/mo',
-    standardMonthlyPrice: 'From $595/mo',
-    savingsBadge: isBundleClient ? 'Bundle perk active: $250 off Launch Sprint' : null,
-    advisoryFormat: 'Department leads & AI champions live + full internal recap.',
+    advisoryFormat: 'Department leads & champions live + full internal recap.',
   };
 }
 
@@ -315,7 +300,6 @@ export function isValidEmailOrPhone(raw: string): boolean {
   if (!trimmed) return false;
   if (EMAIL_PATTERN.test(trimmed)) return true;
 
-  // Check if it looks like a phone number (only digits, spaces, parentheses, dots, dashes, optional leading +)
   if (/^[+\d\s().-]+$/.test(trimmed)) {
     const digits = trimmed.replace(/\D/g, '');
     return digits.length >= PHONE_DIGIT_MIN && digits.length <= 15;
@@ -348,9 +332,9 @@ export function formatInterestLabel(interest: ConsultationInterest): string {
     case 'path-1':
       return 'Path 1: AI Team Training';
     case 'path-2':
-      return 'Path 2: Website & Automation';
+      return 'Path 2: AI Automation & Workflows';
     case 'both':
-      return 'Both (Bundle)';
+      return 'Bundle (AI + Website)';
     case 'not-sure':
       return 'Not Sure Yet';
   }

@@ -5,9 +5,11 @@ import { useBlobVideoUrl } from '../utils/useBlobVideoUrl';
 const HERO_VIDEO_SRC = '/media/hero-lake-loop-video.mp4';
 
 export const LivingHero: React.FC = () => {
+  const sectionRef = useRef<HTMLElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
+  const [isHeroVisible, setIsHeroVisible] = useState(true);
 
   const resolvedHeroUrl = useBlobVideoUrl(HERO_VIDEO_SRC, !reducedMotion);
 
@@ -20,26 +22,48 @@ export const LivingHero: React.FC = () => {
     return () => mq.removeEventListener('change', update);
   }, []);
 
+  // Automatically pause the 4K hero loop when scrolled out of view so only one video decodes at a time
+  useEffect(() => {
+    if (reducedMotion) return;
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        setIsHeroVisible(entries.some((entry) => entry.isIntersecting));
+      },
+      { rootMargin: '200px 0px' }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [reducedMotion]);
+
   useEffect(() => {
     const video = videoRef.current;
     if (!video || reducedMotion || videoFailed || !resolvedHeroUrl) return;
 
-    const tryPlay = () => {
-      video.play().catch(() => {});
+    const syncPlayState = () => {
+      if (isHeroVisible) {
+        const p = video.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(() => {});
+        }
+      } else {
+        video.pause();
+      }
     };
 
-    if (video.readyState >= 3) {
-      tryPlay();
-    }
-
-    video.addEventListener('canplay', tryPlay);
+    syncPlayState();
+    video.addEventListener('canplay', syncPlayState);
     return () => {
-      video.removeEventListener('canplay', tryPlay);
+      video.removeEventListener('canplay', syncPlayState);
     };
-  }, [reducedMotion, videoFailed, resolvedHeroUrl]);
+  }, [reducedMotion, videoFailed, resolvedHeroUrl, isHeroVisible]);
 
   return (
     <section
+      ref={sectionRef}
       id="top"
       className="relative flex min-h-screen w-full items-center overflow-hidden bg-[#0A0E12] pt-24 pb-20"
     >
@@ -48,6 +72,8 @@ export const LivingHero: React.FC = () => {
         <img
           src="/media/hero-lake-plain.jpeg"
           alt="Pacific Northwest mountain lake at twilight beneath evergreen ridgelines"
+          fetchPriority="high"
+          decoding="async"
           referrerPolicy="no-referrer"
           className="h-full w-full object-cover object-center opacity-100"
         />

@@ -1,12 +1,16 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowRight, Check } from 'lucide-react';
-import { FICTIONAL_EXAMPLES } from '../data/fieldGuideContent';
+import { ArrowDown, ArrowRight, Check, ShieldCheck } from 'lucide-react';
 import {
-  Bottleneck,
+  FICTIONAL_EXAMPLES,
+  OWNER_CHECKLIST_ITEMS,
+  WEBSITE_BUNDLE_TIERS,
+} from '../data/fieldGuideContent';
+import {
   ConsultationInterest,
-  evaluateDiagnostic,
+  evaluateBundleSelection,
+  RateMode,
   TeamSize,
-  WebsiteStatus,
+  WebsiteTier,
 } from '../utils/diagnostic';
 import { DIAGNOSTIC_STOP_WINDOWS } from '../utils/scrollMath';
 import { ScrollScrubVideoSection } from './ScrollScrubVideoSection';
@@ -17,45 +21,57 @@ interface DiagnosticSectionProps {
 }
 
 const TEAM_OPTIONS: Array<{ value: TeamSize; label: string }> = [
-  { value: '1-5', label: '1–5 people' },
-  { value: '6-15', label: '6–15 people' },
-  { value: '16+', label: '16+ people' },
+  { value: '1-5', label: '1–5' },
+  { value: '6-15', label: '6–15' },
+  { value: '16+', label: '16+' },
 ];
 
-const BOTTLENECK_OPTIONS: Array<{ value: Bottleneck; label: string }> = [
-  { value: 'admin', label: 'Team drowning in admin & quotes' },
-  { value: 'leads', label: 'Losing web leads & outdated site' },
-  { value: 'both', label: 'Both admin overload & lead leakage' },
-];
-
-const WEBSITE_OPTIONS: Array<{ value: WebsiteStatus; label: string }> = [
-  { value: 'happy', label: 'Happy with current site' },
-  { value: 'upgrade', label: 'Needs an upgrade' },
+const WEBSITE_TIER_OPTIONS: Array<{ value: WebsiteTier; label: string }> = [
+  { value: 'tier-1', label: 'Tier 1' },
+  { value: 'tier-2', label: 'Tier 2' },
+  { value: 'tier-3', label: 'Tier 3' },
 ];
 
 const DIAGNOSTIC_STOPS = [
-  { id: 'fit-check', shortLabel: '01 Fit Check', desktopSuffix: '' },
-  { id: 'plumbing-example', shortLabel: '02 Plumbing', desktopSuffix: ' Example' },
-  { id: 'hearth-example', shortLabel: '03 Hearth & Patio', desktopSuffix: ' Example' },
+  { id: 'bundle-builder', mobileLabel: '01 Builder', desktopLabel: '01 Bundle Builder' },
+  { id: 'website-bundles', mobileLabel: '02 Bundles', desktopLabel: '02 Website Bundles' },
+  { id: 'scenarios', mobileLabel: '03 Examples', desktopLabel: '03 Examples' },
+  { id: 'checklist', mobileLabel: '04 Checklist', desktopLabel: '04 Checklist' },
 ] as const;
 
 export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
   onSelectRecommendation,
 }) => {
+  // Stop 01: Multi-select Bundle & Fit Builder state
   const [teamSize, setTeamSize] = useState<TeamSize>('1-5');
-  const [bottleneck, setBottleneck] = useState<Bottleneck>('both');
-  const [websiteStatus, setWebsiteStatus] = useState<WebsiteStatus>('upgrade');
-  const [mobilePanel, setMobilePanel] = useState<'questions' | 'result'>('questions');
-  const [plumbingMode, setPlumbingMode] = useState<'before' | 'after'>('after');
-  const [hearthMode, setHearthMode] = useState<'before' | 'after'>('after');
+  const [includePath1, setIncludePath1] = useState(true);
+  const [includePath2, setIncludePath2] = useState(false);
+  const [includeWebsite, setIncludeWebsite] = useState(true);
+  const [websiteTier, setWebsiteTier] = useState<WebsiteTier>('tier-2');
+  const [rateMode, setRateMode] = useState<RateMode>('founding');
+  const [mobilePanel, setMobilePanel] = useState<'controls' | 'result'>('controls');
+
+  // Stop 02: Comparison matrix rate toggle
+  const [matrixRateMode, setMatrixRateMode] = useState<RateMode>('founding');
+
+  // Stop 03: Dual-tab scenarios + Before/After flip
+  const [activeExampleIdx, setActiveExampleIdx] = useState<0 | 1>(0);
+  const [scenarioPhase, setScenarioPhase] = useState<'before' | 'after'>('after');
 
   const recommendation = useMemo(
-    () => evaluateDiagnostic({ teamSize, bottleneck, websiteStatus }),
-    [teamSize, bottleneck, websiteStatus]
+    () =>
+      evaluateBundleSelection({
+        teamSize,
+        includePath1,
+        includePath2,
+        includeWebsite,
+        websiteTier,
+        rateMode,
+      }),
+    [teamSize, includePath1, includePath2, includeWebsite, websiteTier, rateMode]
   );
 
-  const plumbingExample = FICTIONAL_EXAMPLES[0];
-  const hearthExample = FICTIONAL_EXAMPLES[1];
+  const activeExample = FICTIONAL_EXAMPLES[activeExampleIdx];
 
   const accentLabelClass =
     recommendation.accent === 'copper'
@@ -76,28 +92,28 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
       posterSrc="/media/lake-lines-still.jpeg"
       videoAlt="Pacific Northwest twilight mountain lake illuminating with twin copper and alpine-blue light currents"
       revealWindows={DIAGNOSTIC_STOP_WINDOWS}
-      trackHeightClass="h-[460vh] md:h-[540vh]"
+      trackHeightClass="h-[540vh] md:h-[640vh]"
     >
       {({ activeBend, jumpToBend, progressBarRef }) => (
         <div className="relative h-full w-full">
           {/* Compact Top-Left Editorial Header */}
           <div className="pointer-events-none absolute top-18 left-5 right-5 z-20 sm:top-20 sm:left-8 lg:left-12 max-w-xl">
             <p className="hero-text-shadow text-xs sm:text-[13px] font-medium tracking-wide text-[#F4F6F8]/95">
-              <span>05. Quick Self-Check</span>
+              <span>Lake Fit-Check</span>
               <span className="mx-2 text-white/50" aria-hidden="true">
                 ·
               </span>
-              <span>Honest Numbers &amp; Local Examples</span>
+              <span>Bundles, Website Tiers &amp; Decision Guide</span>
             </p>
             <h2
               id="diagnostic-heading"
               className="hero-text-shadow mt-1 text-lg sm:text-2xl lg:text-[28px] font-semibold leading-[1.15] tracking-[-0.02em] text-[#F4F6F8]"
             >
-              Which path fits your business?
+              Build your exact AI &amp; website plan.
             </h2>
           </div>
 
-          {/* STOP 01: Interactive 3-Question Fit Check + Live Recommendation Card */}
+          {/* STOP 01: Interactive Multi-Select Bundle & Fit Builder */}
           <div
             aria-hidden={activeBend !== 0}
             data-testid="diagnostic-stop-0"
@@ -109,20 +125,20 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
             }`}
           >
             <div className="glass-panel max-h-[calc(100dvh-13.5rem)] sm:max-h-[calc(100dvh-11.5rem)] overflow-y-auto overflow-x-hidden rounded-2xl p-4 sm:p-5 lg:p-6 shadow-[0_24px_64px_rgba(0,0,0,0.55)]">
-              {/* Mobile Compact Switch between Questions and Result so nothing overflows 375px viewports */}
-              <div className="mb-3.5 grid grid-cols-2 gap-1.5 rounded-full border border-white/12 bg-white/5 p-1 lg:hidden">
+              {/* Mobile 2-Tab Switch so Stop 01 fits 375px-390px cleanly */}
+              <div className="mb-3 grid grid-cols-2 gap-1.5 rounded-full border border-white/12 bg-white/5 p-1 lg:hidden">
                 <button
                   type="button"
                   tabIndex={activeBend === 0 ? 0 : -1}
-                  aria-pressed={mobilePanel === 'questions'}
-                  onClick={() => setMobilePanel('questions')}
+                  aria-pressed={mobilePanel === 'controls'}
+                  onClick={() => setMobilePanel('controls')}
                   className={`min-h-[34px] rounded-full px-2.5 py-1 text-xs font-semibold transition-colors ${
-                    mobilePanel === 'questions'
+                    mobilePanel === 'controls'
                       ? 'bg-[#F4F6F8] text-[#0A0E12]'
                       : 'text-[#D8E1E8] hover:text-white'
                   }`}
                 >
-                  1. Your 3 Answers
+                  1. Build Plan
                 </button>
                 <button
                   type="button"
@@ -135,29 +151,28 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                       : 'text-[#D8E1E8] hover:text-white'
                   }`}
                 >
-                  2. Recommended Plan
+                  2. Live Estimate
                 </button>
               </div>
 
               <div className="grid min-w-0 gap-5 lg:grid-cols-12 items-start">
-                {/* Left Column: 3 Quick Questions */}
+                {/* Left Column: Multi-Select Builder Controls */}
                 <div
-                  className={`min-w-0 space-y-4 lg:col-span-5 ${
-                    mobilePanel === 'questions' ? 'block' : 'hidden lg:block'
+                  className={`min-w-0 space-y-3.5 lg:col-span-6 ${
+                    mobilePanel === 'controls' ? 'block' : 'hidden lg:block'
                   }`}
                 >
-                  <div>
-                    <InteractiveCue
-                      accent="alpine"
-                      label="Interactive · Click your answers below"
-                    />
-                  </div>
+                  <InteractiveCue
+                    accent="alpine"
+                    label="Interactive · Click team size & desired features"
+                  />
+
                   {/* Step 1: Team Size */}
                   <fieldset className="min-w-0">
-                    <legend className="text-xs sm:text-[13px] font-semibold text-[#F4F6F8]">
-                      1. How big is your team?
+                    <legend className="text-xs font-semibold text-[#F4F6F8]">
+                      1. Team Size
                     </legend>
-                    <div className="mt-2 grid grid-cols-3 gap-1.5">
+                    <div className="mt-1.5 grid grid-cols-3 gap-1.5">
                       {TEAM_OPTIONS.map((opt) => {
                         const selected = teamSize === opt.value;
                         return (
@@ -166,140 +181,246 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                             type="button"
                             tabIndex={activeBend === 0 ? 0 : -1}
                             aria-pressed={selected}
+                            data-testid={`builder-team-${opt.value}`}
                             onClick={() => setTeamSize(opt.value)}
-                            className={`min-h-[38px] min-w-0 rounded-lg border px-1.5 sm:px-2 py-1.5 text-center text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] ${
+                            className={`min-h-[36px] min-w-0 rounded-lg border px-2 py-1 text-center text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] ${
                               selected
                                 ? 'border-[#F4F6F8] bg-[#F4F6F8] text-[#0A0E12]'
                                 : 'border-white/14 bg-white/5 text-[#D8E1E8] hover:border-white/25 hover:bg-white/10'
                             }`}
                           >
-                            {opt.label}
+                            {opt.label} people
                           </button>
                         );
                       })}
                     </div>
                   </fieldset>
 
-                  {/* Step 2: Biggest Bottleneck */}
-                  <fieldset className="min-w-0 border-t border-white/10 pt-3.5">
-                    <legend className="text-xs sm:text-[13px] font-semibold text-[#F4F6F8]">
-                      2. What is your biggest bottleneck?
+                  {/* Step 2: Multi-Select Feature Toggles */}
+                  <fieldset className="min-w-0 border-t border-white/10 pt-3">
+                    <legend className="text-xs font-semibold text-[#F4F6F8]">
+                      2. Toggle Any Combination
                     </legend>
-                    <div className="mt-2 space-y-1.5">
-                      {BOTTLENECK_OPTIONS.map((opt) => {
-                        const selected = bottleneck === opt.value;
-                        return (
-                          <button
-                            key={opt.value}
-                            type="button"
-                            tabIndex={activeBend === 0 ? 0 : -1}
-                            aria-pressed={selected}
-                            onClick={() => setBottleneck(opt.value)}
-                            className={`flex min-h-[38px] w-full min-w-0 items-center justify-between gap-2 rounded-lg border px-3 py-1.5 text-left text-xs sm:text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] ${
-                              selected
-                                ? 'border-[#F4F6F8] bg-[#F4F6F8] text-[#0A0E12] font-semibold'
-                                : 'border-white/14 bg-white/5 text-[#D8E1E8] hover:border-white/25 hover:bg-white/10'
+                    <div className="mt-1.5 space-y-1.5">
+                      <button
+                        type="button"
+                        tabIndex={activeBend === 0 ? 0 : -1}
+                        aria-pressed={includePath1}
+                        data-testid="builder-toggle-path1"
+                        onClick={() => setIncludePath1((v) => !v)}
+                        className={`flex min-h-[38px] w-full min-w-0 items-center justify-between gap-2 rounded-lg border px-3 py-1.5 text-left text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2845C] ${
+                          includePath1
+                            ? 'border-[#F2845C]/80 bg-[#E0633C]/22 text-[#F4F6F8]'
+                            : 'border-white/14 bg-white/5 text-[#D8E1E8] hover:bg-white/10'
+                        }`}
+                      >
+                        <span className="min-w-0">Path 1: AI Team Training &amp; Advisory</span>
+                        <span
+                          className={`inline-flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
+                            includePath1
+                              ? 'border-[#F2845C] bg-[#E0633C] text-[#0A0E12]'
+                              : 'border-white/25'
+                          }`}
+                          aria-hidden="true"
+                        >
+                          {includePath1 && <Check className="h-3 w-3" />}
+                        </span>
+                      </button>
+
+                      <button
+                        type="button"
+                        tabIndex={activeBend === 0 ? 0 : -1}
+                        aria-pressed={includePath2}
+                        data-testid="builder-toggle-path2"
+                        onClick={() => setIncludePath2((v) => !v)}
+                        className={`flex min-h-[38px] w-full min-w-0 items-center justify-between gap-2 rounded-lg border px-3 py-1.5 text-left text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] ${
+                          includePath2
+                            ? 'border-[#64C8F0]/80 bg-[#3AA7D6]/22 text-[#F4F6F8]'
+                            : 'border-white/14 bg-white/5 text-[#D8E1E8] hover:bg-white/10'
+                        }`}
+                      >
+                        <span className="min-w-0">Path 2: Operations Autopilot &amp; Automation</span>
+                        <span
+                          className={`inline-flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
+                            includePath2
+                              ? 'border-[#64C8F0] bg-[#3AA7D6] text-[#0A0E12]'
+                              : 'border-white/25'
+                          }`}
+                          aria-hidden="true"
+                        >
+                          {includePath2 && <Check className="h-3 w-3" />}
+                        </span>
+                      </button>
+
+                      <div
+                        className={`rounded-lg border p-2 transition-colors ${
+                          includeWebsite
+                            ? 'border-white/30 bg-white/[0.08]'
+                            : 'border-white/14 bg-white/5'
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          tabIndex={activeBend === 0 ? 0 : -1}
+                          aria-pressed={includeWebsite}
+                          data-testid="builder-toggle-website"
+                          onClick={() => setIncludeWebsite((v) => !v)}
+                          className="flex min-h-[30px] w-full min-w-0 items-center justify-between gap-2 px-1 text-left text-xs font-semibold text-[#F4F6F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] rounded"
+                        >
+                          <span className="min-w-0">New Local Website (Tier 1 / 2 / 3)</span>
+                          <span
+                            className={`inline-flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
+                              includeWebsite
+                                ? 'border-[#F4F6F8] bg-[#F4F6F8] text-[#0A0E12]'
+                                : 'border-white/25'
                             }`}
+                            aria-hidden="true"
                           >
-                            <span className="min-w-0">{opt.label}</span>
-                            {selected && <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
-                          </button>
-                        );
-                      })}
+                            {includeWebsite && <Check className="h-3 w-3" />}
+                          </span>
+                        </button>
+
+                        {includeWebsite && (
+                          <div
+                            className="mt-2 grid grid-cols-3 gap-1.5"
+                            role="group"
+                            aria-label="Select website tier"
+                          >
+                            {WEBSITE_TIER_OPTIONS.map((t) => {
+                              const active = websiteTier === t.value;
+                              return (
+                                <button
+                                  key={t.value}
+                                  type="button"
+                                  tabIndex={activeBend === 0 ? 0 : -1}
+                                  aria-pressed={active}
+                                  data-testid={`builder-website-${t.value}`}
+                                  onClick={() => setWebsiteTier(t.value)}
+                                  className={`min-h-[30px] rounded-md border px-2 py-1 text-[11px] font-semibold transition-colors ${
+                                    active
+                                      ? 'border-[#64C8F0] bg-[#3AA7D6] text-[#0A0E12]'
+                                      : 'border-white/15 bg-[#0A0E12]/60 text-[#D8E1E8] hover:bg-white/10'
+                                  }`}
+                                >
+                                  {t.label}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
                     </div>
                   </fieldset>
 
-                  {/* Step 3: Website Status */}
-                  <fieldset className="min-w-0 border-t border-white/10 pt-3.5">
-                    <legend className="text-xs sm:text-[13px] font-semibold text-[#F4F6F8]">
-                      3. How is your current website?
+                  {/* Step 3: Founding vs Standard Rate Toggle */}
+                  <fieldset className="min-w-0 border-t border-white/10 pt-3">
+                    <legend className="text-xs font-semibold text-[#F4F6F8]">
+                      3. Rate Mode
                     </legend>
-                    <div className="mt-2 grid grid-cols-2 gap-1.5">
-                      {WEBSITE_OPTIONS.map((opt) => {
-                        const selected = websiteStatus === opt.value;
-                        return (
-                          <button
-                            key={opt.value}
-                            type="button"
-                            tabIndex={activeBend === 0 ? 0 : -1}
-                            aria-pressed={selected}
-                            onClick={() => setWebsiteStatus(opt.value)}
-                            className={`min-h-[38px] min-w-0 rounded-lg border px-2 sm:px-2.5 py-1.5 text-center text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] ${
-                              selected
-                                ? 'border-[#F4F6F8] bg-[#F4F6F8] text-[#0A0E12] font-semibold'
-                                : 'border-white/14 bg-white/5 text-[#D8E1E8] hover:border-white/25 hover:bg-white/10'
-                            }`}
-                          >
-                            {opt.label}
-                          </button>
-                        );
-                      })}
+                    <div className="mt-1.5 grid grid-cols-2 gap-1.5">
+                      <button
+                        type="button"
+                        tabIndex={activeBend === 0 ? 0 : -1}
+                        aria-pressed={rateMode === 'founding'}
+                        data-testid="builder-rate-founding"
+                        onClick={() => setRateMode('founding')}
+                        className={`min-h-[36px] min-w-0 rounded-lg border px-2 py-1 text-center text-[11px] sm:text-xs font-semibold transition-colors ${
+                          rateMode === 'founding'
+                            ? 'border-[#64C8F0] bg-[#3AA7D6] text-[#0A0E12]'
+                            : 'border-white/14 bg-white/5 text-[#D8E1E8] hover:bg-white/10'
+                        }`}
+                      >
+                        Founding Local Partner · 5 Spots
+                      </button>
+                      <button
+                        type="button"
+                        tabIndex={activeBend === 0 ? 0 : -1}
+                        aria-pressed={rateMode === 'standard'}
+                        data-testid="builder-rate-standard"
+                        onClick={() => setRateMode('standard')}
+                        className={`min-h-[36px] min-w-0 rounded-lg border px-2 py-1 text-center text-[11px] sm:text-xs font-semibold transition-colors ${
+                          rateMode === 'standard'
+                            ? 'border-[#F4F6F8] bg-[#F4F6F8] text-[#0A0E12]'
+                            : 'border-white/14 bg-white/5 text-[#D8E1E8] hover:bg-white/10'
+                        }`}
+                      >
+                        Standard Rate
+                      </button>
                     </div>
                   </fieldset>
 
-                  {/* Mobile Quick Peek to Flip Straight to Result */}
+                  {/* Mobile Quick Peek to Flip Straight to Live Estimate */}
                   <button
                     type="button"
                     tabIndex={activeBend === 0 ? 0 : -1}
                     onClick={() => setMobilePanel('result')}
-                    className="flex min-h-[42px] w-full min-w-0 items-center justify-between gap-2 rounded-xl border border-white/18 bg-[#F4F6F8] px-3.5 py-2 text-xs font-semibold text-[#0A0E12] lg:hidden"
+                    className="flex min-h-[40px] w-full min-w-0 items-center justify-between gap-2 rounded-xl bg-[#F4F6F8] px-3.5 py-2 text-xs font-semibold text-[#0A0E12] lg:hidden"
                   >
-                    <span className="min-w-0 truncate">See Your Match: {recommendation.badgeLabel}</span>
+                    <span className="min-w-0 truncate">
+                      See Estimate: {recommendation.setupLabel} + {recommendation.monthlyLabel}
+                    </span>
                     <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                   </button>
                 </div>
 
-                {/* Right Column: Live Recommendation Card */}
+                {/* Right Column: Live Estimate Readout */}
                 <div
                   aria-live="polite"
                   data-testid="diagnostic-result"
-                  className={`min-w-0 lg:col-span-7 lg:border-l lg:border-white/12 lg:pl-6 ${
+                  className={`min-w-0 lg:col-span-6 lg:border-l lg:border-white/12 lg:pl-6 ${
                     mobilePanel === 'result' ? 'block' : 'hidden lg:block'
                   }`}
                 >
                   <p className={`text-xs font-semibold tracking-wide ${accentLabelClass}`}>
                     {recommendation.badgeLabel}
                   </p>
-                  <h3 className="mt-1.5 text-lg sm:text-xl lg:text-[22px] font-semibold leading-snug tracking-[-0.018em] text-[#F4F6F8]">
+                  <h3 className="mt-1.5 text-lg sm:text-xl font-semibold leading-snug tracking-[-0.018em] text-[#F4F6F8]">
                     {recommendation.headline}
                   </h3>
-                  <p className="mt-1.5 text-xs sm:text-[13.5px] leading-relaxed text-[#D8E1E8]">
+                  <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-[#D8E1E8]">
                     {recommendation.summary}
                   </p>
 
-                  {/* Compact Cost & Time Breakdown */}
-                  <dl className="mt-3.5 grid gap-3 border-y border-white/10 py-3 sm:grid-cols-3">
+                  {/* Live Setup + Monthly Readout */}
+                  <dl className="mt-3.5 grid grid-cols-2 gap-3 rounded-xl border border-white/12 bg-[#0A0E12]/75 p-3.5">
                     <div>
-                      <dt className="text-[11px] font-medium text-[#A3B1BD]">Setup Investment</dt>
-                      <dd className="mt-0.5 text-xs sm:text-[13px] font-semibold tabular-nums text-[#F4F6F8]">
+                      <dt className="text-[11px] font-medium text-[#A3B1BD]">One-Time Setup</dt>
+                      <dd
+                        data-testid="builder-setup-total"
+                        className="mt-0.5 text-lg sm:text-xl font-semibold tabular-nums text-[#F4F6F8]"
+                      >
                         {recommendation.setupLabel}
                       </dd>
                     </div>
-                    <div>
+                    <div className="border-l border-white/10 pl-3">
                       <dt className="text-[11px] font-medium text-[#A3B1BD]">Ongoing Monthly</dt>
-                      <dd className="mt-0.5 text-xs sm:text-[13px] font-semibold tabular-nums text-[#F4F6F8]">
+                      <dd
+                        data-testid="builder-monthly-total"
+                        className="mt-0.5 text-lg sm:text-xl font-semibold tabular-nums text-[#64C8F0]"
+                      >
                         {recommendation.monthlyLabel}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt className="text-[11px] font-medium text-[#A3B1BD]">Realistic Time Saved</dt>
-                      <dd className="mt-0.5 text-xs sm:text-[13px] font-semibold tabular-nums text-[#64C8F0]">
-                        {recommendation.weeklyHoursSaved}
                       </dd>
                     </div>
                   </dl>
 
                   {recommendation.perkNote && (
-                    <p className="mt-2.5 text-xs leading-relaxed text-[#F2845C]">
+                    <p
+                      data-testid="builder-perk-note"
+                      className={`mt-2.5 rounded-lg border px-3 py-2 text-xs leading-relaxed ${
+                        recommendation.perkApplied
+                          ? 'border-[#E0633C]/45 bg-[#E0633C]/14 text-[#F2845C] font-medium'
+                          : 'border-[#3AA7D6]/35 bg-[#3AA7D6]/12 text-[#64C8F0]'
+                      }`}
+                    >
                       {recommendation.perkNote}
                     </p>
                   )}
 
-                  <ul className="mt-3 grid gap-1.5 sm:grid-cols-2">
-                    {recommendation.includedHighlights.map((item) => (
+                  <ul className="mt-3 space-y-1.5">
+                    {recommendation.includedItems.map((item) => (
                       <li
                         key={item}
-                        className="flex items-start gap-2 text-xs leading-relaxed text-[#F4F6F8]"
+                        className="flex items-start gap-2 text-xs leading-snug text-[#F4F6F8]"
                       >
                         <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#64C8F0]" aria-hidden="true" />
                         <span>{item}</span>
@@ -317,195 +438,313 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                       <span>Discuss This Plan With Kris</span>
                       <ArrowRight className="h-4 w-4" aria-hidden="true" />
                     </a>
-                    <span className="text-xs text-[#A3B1BD]">
-                      Free 15-min call · Zero sales pressure
-                    </span>
+                    <span className="text-xs text-[#A3B1BD]">Free 15-min call · Zero pressure</span>
                   </div>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* STOP 02: Fictional Example 1 — Applegate Ridge Plumbing (Interactive Before vs. After) */}
-          <article
+          {/* STOP 02: Website + AI Bundle Comparison Matrix */}
+          <div
             aria-hidden={activeBend !== 1}
             data-testid="diagnostic-stop-1"
             data-visible={activeBend === 1 ? 'true' : 'false'}
-            className={`glass-panel absolute bottom-26 sm:bottom-24 left-4 right-4 mx-auto md:mx-0 md:right-auto md:left-8 lg:left-12 z-20 w-auto max-w-lg rounded-2xl p-5 sm:p-6 shadow-[0_24px_64px_rgba(0,0,0,0.55)] transition-all duration-500 ease-out will-change-transform ${
+            className={`absolute inset-x-4 sm:inset-x-6 lg:inset-x-10 bottom-25 sm:bottom-22 z-20 mx-auto max-w-5xl transition-all duration-500 ease-out will-change-transform ${
               activeBend === 1
                 ? 'pointer-events-auto opacity-100 translate-y-0'
                 : 'pointer-events-none opacity-0 translate-y-3'
             }`}
           >
-            <div className="flex items-center justify-between gap-2 border-b border-white/12 pb-3">
-              <p className="text-xs font-semibold text-[#64C8F0]">
-                02 / 03 · {plumbingExample.pathLabel}
-              </p>
-            </div>
+            <div className="glass-panel max-h-[calc(100dvh-13.5rem)] sm:max-h-[calc(100dvh-11.5rem)] overflow-y-auto rounded-2xl p-4 sm:p-5 lg:p-6 shadow-[0_24px_64px_rgba(0,0,0,0.55)]">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/12 pb-3.5">
+                <div>
+                  <p className="text-xs font-semibold text-[#64C8F0]">
+                    02 / 04 · Website + AI Bundle Tiers
+                  </p>
+                  <h3 className="mt-0.5 text-lg sm:text-xl font-semibold text-[#F4F6F8]">
+                    Pair a fast Southern Oregon site with Path 1 or Path 2
+                  </h3>
+                </div>
 
-            <h3 className="mt-3 text-xl sm:text-2xl font-semibold tracking-[-0.018em] text-[#F4F6F8]">
-              {plumbingExample.businessName}
-            </h3>
-            <p className="mt-1 text-xs font-medium text-[#A3B1BD]">{plumbingExample.town}</p>
+                {/* Founding Partner vs Standard Rate Switch */}
+                <div className="flex flex-wrap items-center gap-2">
+                  <InteractiveCue accent="alpine" label="Interactive · Click to compare" />
+                  <div
+                    role="group"
+                    aria-label="Compare Founding Partner and Standard website bundle rates"
+                    className="inline-grid grid-cols-2 gap-1 rounded-full border border-white/14 bg-white/5 p-1"
+                  >
+                    <button
+                      type="button"
+                      tabIndex={activeBend === 1 ? 0 : -1}
+                      aria-pressed={matrixRateMode === 'founding'}
+                      data-testid="matrix-rate-founding"
+                      onClick={() => setMatrixRateMode('founding')}
+                      className={`min-h-[30px] rounded-full px-3 py-1 text-[11px] font-semibold transition-colors whitespace-nowrap ${
+                        matrixRateMode === 'founding'
+                          ? 'bg-[#3AA7D6] text-[#0A0E12]'
+                          : 'text-[#D8E1E8] hover:text-white'
+                      }`}
+                    >
+                      Founding (5 Spots)
+                    </button>
+                    <button
+                      type="button"
+                      tabIndex={activeBend === 1 ? 0 : -1}
+                      aria-pressed={matrixRateMode === 'standard'}
+                      data-testid="matrix-rate-standard"
+                      onClick={() => setMatrixRateMode('standard')}
+                      className={`min-h-[30px] rounded-full px-3 py-1 text-[11px] font-semibold transition-colors whitespace-nowrap ${
+                        matrixRateMode === 'standard'
+                          ? 'bg-[#F4F6F8] text-[#0A0E12]'
+                          : 'text-[#D8E1E8] hover:text-white'
+                      }`}
+                    >
+                      Standard
+                    </button>
+                  </div>
+                </div>
+              </div>
 
-            {/* Interactive Before vs. After Pill Toggle */}
-            <div className="mt-4 space-y-2">
-              <InteractiveCue
-                accent="alpine"
-                label="Interactive · Click to flip Before / After"
-              />
-              <div
-                role="group"
-                aria-label="Compare before and after for Applegate Ridge Plumbing"
-                className="grid grid-cols-2 gap-1.5 rounded-full border border-white/12 bg-white/5 p-1"
-              >
-              <button
-                type="button"
-                tabIndex={activeBend === 1 ? 0 : -1}
-                aria-pressed={plumbingMode === 'before'}
-                data-testid="plumbing-toggle-before"
-                onClick={() => setPlumbingMode('before')}
-                className={`min-h-[36px] rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
-                  plumbingMode === 'before'
-                    ? 'bg-[#F4F6F8] text-[#0A0E12]'
-                    : 'text-[#D8E1E8] hover:text-white'
-                }`}
-              >
-                Before · 42-Hr Wait
-              </button>
-              <button
-                type="button"
-                tabIndex={activeBend === 1 ? 0 : -1}
-                aria-pressed={plumbingMode === 'after'}
-                data-testid="plumbing-toggle-after"
-                onClick={() => setPlumbingMode('after')}
-                className={`min-h-[36px] rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
-                  plumbingMode === 'after'
-                    ? 'bg-[#3AA7D6] text-[#0A0E12]'
-                    : 'text-[#D8E1E8] hover:text-white'
-                }`}
-              >
-                After · Instant Reply
-              </button>
+              {/* 3-Column Comparison Matrix */}
+              <div className="mt-4 grid gap-3 md:grid-cols-3">
+                {WEBSITE_BUNDLE_TIERS.map((tier) => {
+                  const activeSetup =
+                    matrixRateMode === 'founding' ? tier.foundingSetup : tier.standardSetup;
+                  const borderAccent =
+                    tier.accent === 'alpine'
+                      ? 'border-[#3AA7D6]/45 bg-[#0A0E12]/78'
+                      : tier.accent === 'copper'
+                      ? 'border-[#E0633C]/40 bg-[#0A0E12]/72'
+                      : 'border-white/12 bg-[#0A0E12]/70';
+                  const badgeColor =
+                    tier.accent === 'alpine'
+                      ? 'text-[#64C8F0]'
+                      : tier.accent === 'copper'
+                      ? 'text-[#F2845C]'
+                      : 'text-[#C4D0DA]';
+
+                  return (
+                    <article
+                      key={tier.id}
+                      data-testid={`matrix-${tier.id}`}
+                      className={`flex flex-col justify-between rounded-xl border p-4 ${borderAccent}`}
+                    >
+                      <div>
+                        <p className={`text-[11px] font-semibold tracking-wide ${badgeColor}`}>
+                          {tier.badge}
+                        </p>
+                        <h4 className="mt-1 text-base font-semibold text-[#F4F6F8]">{tier.title}</h4>
+                        <div className="mt-2 flex items-baseline gap-2 tabular-nums">
+                          {matrixRateMode === 'founding' && (
+                            <span className="text-xs text-[#A3B1BD] line-through">
+                              {tier.standardSetup}
+                            </span>
+                          )}
+                          <span className="text-xl font-semibold text-[#F4F6F8]">{activeSetup}</span>
+                          <span className="text-xs font-medium text-[#64C8F0]">+ {tier.monthly}</span>
+                        </div>
+                        <p className="mt-2 text-xs leading-relaxed text-[#D8E1E8]">{tier.summary}</p>
+                      </div>
+
+                      {tier.perkHighlight && (
+                        <p className="mt-3 border-t border-white/10 pt-2.5 text-[11px] font-semibold leading-snug text-[#F2845C]">
+                          {tier.perkHighlight}
+                        </p>
+                      )}
+                    </article>
+                  );
+                })}
               </div>
             </div>
+          </div>
 
-            <div className="mt-4 rounded-xl border border-white/10 bg-[#0A0E12]/70 p-4">
-              <p
-                className={`text-xs font-semibold ${
-                  plumbingMode === 'after' ? 'text-[#64C8F0]' : 'text-[#A3B1BD]'
-                }`}
-              >
-                {plumbingMode === 'after'
-                  ? 'After · Automated Lead Capture & Operations Autopilot'
-                  : 'Before · Voicemail & After-Hours Lead Leakage'}
-              </p>
-              <p
-                data-testid="plumbing-narrative"
-                className="mt-2 text-sm leading-relaxed text-[#F4F6F8]"
-              >
-                {plumbingMode === 'after' ? plumbingExample.after : plumbingExample.before}
-              </p>
-            </div>
-
-            <p className="mt-4 border-t border-white/10 pt-3.5 text-sm font-semibold text-[#F4F6F8]">
-              Result:{' '}
-              <span className="font-normal text-[#D8E1E8]">{plumbingExample.outcome}</span>
-            </p>
-          </article>
-
-          {/* STOP 03: Fictional Example 2 — Rogue Valley Hearth & Patio (Interactive Before vs. After) */}
+          {/* STOP 03: Real Workweek Scenarios (Dual-Tab + Interactive Before/After Flip) */}
           <article
             aria-hidden={activeBend !== 2}
             data-testid="diagnostic-stop-2"
             data-visible={activeBend === 2 ? 'true' : 'false'}
-            className={`glass-panel absolute bottom-26 sm:bottom-24 left-4 right-4 mx-auto md:mx-0 md:left-auto md:right-8 lg:right-12 z-20 w-auto max-w-lg rounded-2xl p-5 sm:p-6 shadow-[0_24px_64px_rgba(0,0,0,0.55)] transition-all duration-500 ease-out will-change-transform ${
+            className={`glass-panel absolute bottom-26 sm:bottom-24 left-4 right-4 mx-auto md:mx-0 md:right-auto md:left-8 lg:left-12 z-20 w-auto max-w-xl rounded-2xl p-5 sm:p-6 shadow-[0_24px_64px_rgba(0,0,0,0.55)] transition-all duration-500 ease-out will-change-transform ${
               activeBend === 2
                 ? 'pointer-events-auto opacity-100 translate-y-0'
                 : 'pointer-events-none opacity-0 translate-y-3'
             }`}
           >
-            <div className="flex items-center justify-between gap-2 border-b border-white/12 pb-3">
-              <p className="text-xs font-semibold text-[#F2845C]">
-                03 / 03 · {hearthExample.pathLabel}
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/12 pb-3">
+              <p
+                className={`text-xs font-semibold ${
+                  activeExample.accent === 'copper' ? 'text-[#F2845C]' : 'text-[#64C8F0]'
+                }`}
+              >
+                03 / 04 · {activeExample.pathLabel}
               </p>
             </div>
 
-            <h3 className="mt-3 text-xl sm:text-2xl font-semibold tracking-[-0.018em] text-[#F4F6F8]">
-              {hearthExample.businessName}
-            </h3>
-            <p className="mt-1 text-xs font-medium text-[#A3B1BD]">{hearthExample.town}</p>
+            {/* Dual-Tab Business Switcher */}
+            <div
+              role="tablist"
+              aria-label="Switch fictional Southern Oregon business scenario"
+              className="mt-3 grid grid-cols-2 gap-1.5 rounded-xl border border-white/12 bg-white/5 p-1"
+            >
+              {FICTIONAL_EXAMPLES.map((ex, idx) => {
+                const selected = activeExampleIdx === idx;
+                return (
+                  <button
+                    key={ex.id}
+                    type="button"
+                    role="tab"
+                    tabIndex={activeBend === 2 ? 0 : -1}
+                    aria-selected={selected}
+                    data-testid={`scenario-tab-${idx}`}
+                    onClick={() => setActiveExampleIdx(idx as 0 | 1)}
+                    className={`min-h-[34px] rounded-lg px-2.5 py-1 text-[11px] sm:text-xs font-semibold transition-colors ${
+                      selected
+                        ? 'bg-[#F4F6F8] text-[#0A0E12]'
+                        : 'text-[#D8E1E8] hover:text-white'
+                    }`}
+                  >
+                    {ex.tabLabel}
+                  </button>
+                );
+              })}
+            </div>
 
-            {/* Interactive Before vs. After Pill Toggle */}
-            <div className="mt-4 space-y-2">
+            <div className="mt-3.5">
+              <h3 className="text-xl font-semibold tracking-[-0.018em] text-[#F4F6F8]">
+                {activeExample.businessName}
+              </h3>
+              <p className="mt-0.5 text-xs font-medium text-[#A3B1BD]">{activeExample.town}</p>
+            </div>
+
+            {/* Interactive Before / After Flip Toggle */}
+            <div className="mt-3.5 space-y-2">
               <InteractiveCue
-                accent="copper"
+                accent={activeExample.accent}
                 label="Interactive · Click to flip Before / After"
               />
               <div
                 role="group"
-                aria-label="Compare before and after for Rogue Valley Hearth & Patio"
+                aria-label={`Compare before and after for ${activeExample.businessName}`}
                 className="grid grid-cols-2 gap-1.5 rounded-full border border-white/12 bg-white/5 p-1"
               >
-              <button
-                type="button"
-                tabIndex={activeBend === 2 ? 0 : -1}
-                aria-pressed={hearthMode === 'before'}
-                data-testid="hearth-toggle-before"
-                onClick={() => setHearthMode('before')}
-                className={`min-h-[36px] rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
-                  hearthMode === 'before'
-                    ? 'bg-[#F4F6F8] text-[#0A0E12]'
-                    : 'text-[#D8E1E8] hover:text-white'
-                }`}
-              >
-                Before · Sunday Admin
-              </button>
-              <button
-                type="button"
-                tabIndex={activeBend === 2 ? 0 : -1}
-                aria-pressed={hearthMode === 'after'}
-                data-testid="hearth-toggle-after"
-                onClick={() => setHearthMode('after')}
-                className={`min-h-[36px] rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
-                  hearthMode === 'after'
-                    ? 'bg-[#E0633C] text-[#0A0E12]'
-                    : 'text-[#D8E1E8] hover:text-white'
-                }`}
-              >
-                After · 5-Min Proposals
-              </button>
+                <button
+                  type="button"
+                  tabIndex={activeBend === 2 ? 0 : -1}
+                  aria-pressed={scenarioPhase === 'before'}
+                  data-testid="scenario-toggle-before"
+                  onClick={() => setScenarioPhase('before')}
+                  className={`min-h-[34px] rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                    scenarioPhase === 'before'
+                      ? 'bg-[#F4F6F8] text-[#0A0E12]'
+                      : 'text-[#D8E1E8] hover:text-white'
+                  }`}
+                >
+                  {activeExample.beforeLabel}
+                </button>
+                <button
+                  type="button"
+                  tabIndex={activeBend === 2 ? 0 : -1}
+                  aria-pressed={scenarioPhase === 'after'}
+                  data-testid="scenario-toggle-after"
+                  onClick={() => setScenarioPhase('after')}
+                  className={`min-h-[34px] rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                    scenarioPhase === 'after'
+                      ? activeExample.accent === 'copper'
+                        ? 'bg-[#E0633C] text-[#0A0E12]'
+                        : 'bg-[#3AA7D6] text-[#0A0E12]'
+                      : 'text-[#D8E1E8] hover:text-white'
+                  }`}
+                >
+                  {activeExample.afterLabel}
+                </button>
               </div>
             </div>
 
-            <div className="mt-4 rounded-xl border border-white/10 bg-[#0A0E12]/70 p-4">
+            <div className="mt-3.5 rounded-xl border border-white/10 bg-[#0A0E12]/72 p-3.5">
               <p
-                className={`text-xs font-semibold ${
-                  hearthMode === 'after' ? 'text-[#F2845C]' : 'text-[#A3B1BD]'
-                }`}
+                data-testid="scenario-narrative"
+                className="text-sm leading-relaxed text-[#F4F6F8]"
               >
-                {hearthMode === 'after'
-                  ? 'After · 1-Week Launch Sprint & Monthly Advisory'
-                  : 'Before · Weekend Estimating Backlog'}
-              </p>
-              <p
-                data-testid="hearth-narrative"
-                className="mt-2 text-sm leading-relaxed text-[#F4F6F8]"
-              >
-                {hearthMode === 'after' ? hearthExample.after : hearthExample.before}
+                {scenarioPhase === 'after' ? activeExample.after : activeExample.before}
               </p>
             </div>
 
-            <p className="mt-4 border-t border-white/10 pt-3.5 text-sm font-semibold text-[#F4F6F8]">
-              Result:{' '}
-              <span className="font-normal text-[#D8E1E8]">{hearthExample.outcome}</span>
+            <p className="mt-3.5 border-t border-white/10 pt-3 text-xs sm:text-sm font-semibold text-[#F4F6F8]">
+              Result: <span className="font-normal text-[#D8E1E8]">{activeExample.outcome}</span>
             </p>
           </article>
 
-          {/* Sleek Floating Bottom Waypoints Pill Bar */}
+          {/* STOP 04: "Before You Spend a Dollar on AI" Owner Checklist */}
+          <div
+            aria-hidden={activeBend !== 3}
+            data-testid="diagnostic-stop-3"
+            data-visible={activeBend === 3 ? 'true' : 'false'}
+            className={`absolute inset-x-4 sm:inset-x-6 lg:inset-x-10 bottom-25 sm:bottom-22 z-20 mx-auto max-w-4xl transition-all duration-500 ease-out will-change-transform ${
+              activeBend === 3
+                ? 'pointer-events-auto opacity-100 translate-y-0'
+                : 'pointer-events-none opacity-0 translate-y-3'
+            }`}
+          >
+            <div className="glass-panel max-h-[calc(100dvh-13.5rem)] sm:max-h-[calc(100dvh-11.5rem)] overflow-y-auto rounded-2xl p-5 sm:p-6 shadow-[0_24px_64px_rgba(0,0,0,0.55)]">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/12 pb-3">
+                <div>
+                  <p className="text-xs font-semibold text-[#F2845C]">
+                    04 / 04 · Owner Decision Checklist
+                  </p>
+                  <h3 className="mt-0.5 text-xl sm:text-2xl font-semibold tracking-[-0.018em] text-[#F4F6F8]">
+                    Before you spend a dollar on AI
+                  </h3>
+                </div>
+              </div>
+
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                {OWNER_CHECKLIST_ITEMS.map((tile) => {
+                  const isCopper = tile.accent === 'copper';
+                  return (
+                    <div
+                      key={tile.id}
+                      className="rounded-xl border border-white/12 bg-[#0A0E12]/72 p-4"
+                    >
+                      <div className="flex items-center gap-2">
+                        <ShieldCheck
+                          className={`h-4 w-4 shrink-0 ${
+                            isCopper ? 'text-[#F2845C]' : 'text-[#64C8F0]'
+                          }`}
+                          aria-hidden="true"
+                        />
+                        <h4 className="text-sm sm:text-[15px] font-semibold text-[#F4F6F8]">
+                          {tile.title}
+                        </h4>
+                      </div>
+                      <p className="mt-1.5 text-xs sm:text-[13px] leading-relaxed text-[#D8E1E8]">
+                        {tile.detail}
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 pt-1">
+                <p className="text-xs text-[#C4D0DA]">
+                  Ready to map your first 1–2 wins in plain English?
+                </p>
+                <a
+                  href="#book-call"
+                  tabIndex={activeBend === 3 ? 0 : -1}
+                  className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-lg bg-[#F4F6F8] px-5 py-2 text-xs sm:text-sm font-semibold text-[#0A0E12] hover:bg-white transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
+                >
+                  <span>Book Your Free 15-Min Call</span>
+                  <ArrowDown className="h-4 w-4" aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+          </div>
+
+          {/* Sleek Floating Bottom 4-Stop Waypoints Pill Bar */}
           <div
             data-testid="diagnostic-waypoints"
-            className="pointer-events-auto absolute bottom-5 left-1/2 z-30 -translate-x-1/2 max-w-[calc(100%-1rem)]"
+            className="pointer-events-auto absolute bottom-5 left-1/2 z-30 -translate-x-1/2 max-w-[calc(100%-0.75rem)]"
           >
             <div className="glass-panel-compact rounded-2xl sm:rounded-full px-2 sm:px-2.5 pt-1.5 pb-1.5 shadow-[0_12px_36px_rgba(0,0,0,0.45)]">
               <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-2">
@@ -513,14 +752,14 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                   variant="inline"
                   icon="pointer"
                   accent="alpine"
-                  label="Click any stop below"
+                  label="Click any stop"
                   className="px-1.5 text-[10.5px] sm:text-[11px] whitespace-nowrap"
                 />
                 <span className="hidden sm:inline h-3.5 w-px bg-white/15" aria-hidden="true" />
                 <div
-                  className="flex items-center gap-1 sm:gap-1.5"
+                  className="flex items-center gap-0.5 sm:gap-1"
                   role="tablist"
-                  aria-label="Diagnostic and local example stops"
+                  aria-label="Bottom lake bundle and decision stops"
                 >
                   {DIAGNOSTIC_STOPS.map((stop, idx) => {
                     const isActive = activeBend === idx;
@@ -531,16 +770,14 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                         role="tab"
                         aria-selected={isActive}
                         onClick={() => jumpToBend(idx)}
-                        className={`min-h-[34px] rounded-full px-2.5 sm:px-3.5 py-1 text-[11px] sm:text-xs font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] ${
+                        className={`min-h-[32px] sm:min-h-[34px] rounded-full px-2 sm:px-3 py-1 text-[10.5px] sm:text-xs font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] ${
                           isActive
                             ? 'bg-[#F4F6F8] text-[#0A0E12]'
                             : 'text-[#E4EBF0]/85 hover:bg-white/10 hover:text-white'
                         }`}
                       >
-                        <span>{stop.shortLabel}</span>
-                        {stop.desktopSuffix && (
-                          <span className="hidden sm:inline">{stop.desktopSuffix}</span>
-                        )}
+                        <span className="sm:hidden">{stop.mobileLabel}</span>
+                        <span className="hidden sm:inline">{stop.desktopLabel}</span>
                       </button>
                     );
                   })}

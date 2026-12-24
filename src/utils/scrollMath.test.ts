@@ -50,14 +50,22 @@ test('buildFrameUrl pads 1-based WebP filenames from 0001.webp to 0240.webp', ()
   assert.equal(buildFrameUrl('/media/frames/river-blue', 239), '/media/frames/river-blue/0240.webp');
 });
 
-test('buildProgressiveLoadPlan covers all 240 frames across pass 1, stride-4 pass 2, and pass 3', () => {
-  const plan = buildProgressiveLoadPlan(240, 4);
-  assert.deepEqual(plan.pass1, [0]);
-  assert.equal(plan.pass2[0], 4); // frame 5 (0005.webp)
-  assert.equal(plan.pass2[1], 8); // frame 9 (0009.webp)
-  const combined = [...plan.pass1, ...plan.pass2, ...plan.pass3];
-  assert.equal(combined.length, 240);
-  assert.equal(new Set(combined).size, 240);
+test('buildProgressiveLoadPlan covers all 240 frames on desktop and 120 even frames on mobile', () => {
+  const desktop = buildProgressiveLoadPlan(240, 4, 1);
+  assert.deepEqual(desktop.pass1, [0]);
+  assert.equal(desktop.pass2[0], 4);
+  assert.equal(desktop.pass2[1], 8);
+  const desktopCombined = [...desktop.pass1, ...desktop.pass2, ...desktop.pass3];
+  assert.equal(desktopCombined.length, 240);
+  assert.equal(new Set(desktopCombined).size, 240);
+
+  const mobile = buildProgressiveLoadPlan(240, 4, 2);
+  assert.deepEqual(mobile.pass1, [0]);
+  assert.equal(mobile.pass2[0], 4);
+  const mobileCombined = [...mobile.pass1, ...mobile.pass2, ...mobile.pass3];
+  assert.equal(mobileCombined.length, 120);
+  assert.equal(new Set(mobileCombined).size, 120);
+  assert.ok(mobileCombined.every((idx) => idx % 2 === 0));
 });
 
 test('findNearestLoadedFrameIndex returns exact match, closest loaded neighbor, or -1', () => {
@@ -123,8 +131,9 @@ test('computeActiveBend supports 2-beat reality check travel gaps and windows', 
   assert.equal(computeActiveBend(0.95, REALITY_BEAT_WINDOWS), null);
 });
 
-test('computeActiveBend supports 3-stop diagnostic travel gaps and reveal windows', () => {
-  const travelGaps = [0.0, 0.04, 0.35, 0.40, 0.67, 0.71, 0.96, 1.0];
+test('computeActiveBend supports 4-stop diagnostic travel gaps and reveal windows', () => {
+  assert.equal(DIAGNOSTIC_STOP_WINDOWS.length, 4);
+  const travelGaps = [0.0, 0.04, 0.28, 0.52, 0.75, 0.96, 1.0];
   for (const p of travelGaps) {
     assert.equal(
       computeActiveBend(p, DIAGNOSTIC_STOP_WINDOWS),
@@ -132,17 +141,10 @@ test('computeActiveBend supports 3-stop diagnostic travel gaps and reveal window
       `Expected open-lake gap at progress ${p}`
     );
   }
-  assert.equal(computeActiveBend(0.07, DIAGNOSTIC_STOP_WINDOWS), 0);
-  assert.equal(computeActiveBend(0.20, DIAGNOSTIC_STOP_WINDOWS), 0);
-  assert.equal(computeActiveBend(0.34, DIAGNOSTIC_STOP_WINDOWS), 0);
-
-  assert.equal(computeActiveBend(0.42, DIAGNOSTIC_STOP_WINDOWS), 1);
-  assert.equal(computeActiveBend(0.54, DIAGNOSTIC_STOP_WINDOWS), 1);
-  assert.equal(computeActiveBend(0.65, DIAGNOSTIC_STOP_WINDOWS), 1);
-
-  assert.equal(computeActiveBend(0.72, DIAGNOSTIC_STOP_WINDOWS), 2);
-  assert.equal(computeActiveBend(0.83, DIAGNOSTIC_STOP_WINDOWS), 2);
-  assert.equal(computeActiveBend(0.94, DIAGNOSTIC_STOP_WINDOWS), 2);
+  assert.equal(computeActiveBend(0.15, DIAGNOSTIC_STOP_WINDOWS), 0);
+  assert.equal(computeActiveBend(0.40, DIAGNOSTIC_STOP_WINDOWS), 1);
+  assert.equal(computeActiveBend(0.64, DIAGNOSTIC_STOP_WINDOWS), 2);
+  assert.equal(computeActiveBend(0.86, DIAGNOSTIC_STOP_WINDOWS), 3);
 });
 
 test('computeBendCenterProgress lands squarely inside the requested bend reveal window', () => {

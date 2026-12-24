@@ -1,14 +1,26 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, ArrowUpRight, Check, Minus } from 'lucide-react';
-import { AI_HELPS_WITH, AI_IS_NOT, RESEARCH_STATS } from '../data/fieldGuideContent';
+import { ArrowDown, ArrowRight, ArrowUpRight, ShieldCheck } from 'lucide-react';
+import { RESEARCH_STATS } from '../data/fieldGuideContent';
 import { computeCostOfWaiting } from '../utils/diagnostic';
 import { REALITY_BEAT_WINDOWS } from '../utils/scrollMath';
 import { ScrollScrubVideoSection } from './ScrollScrubVideoSection';
 import { InteractiveCue } from './InteractiveCue';
 
 const REALITY_BEATS = [
-  { id: 'helps', label: '01 · What AI Helps With' },
-  { id: 'not', label: '02 · What AI Is Not' },
+  { id: 'hook', label: '01 · The Reality Hook' },
+  { id: 'relief', label: "02 · Skeptic's Relief" },
+] as const;
+
+const BEAT_1_PILLS = [
+  { value: '58%', label: 'U.S. SMBs already using AI' },
+  { value: '4+ hrs/wk', label: 'Saved by daily users' },
+  { value: '24/7', label: 'Instant lead response' },
+] as const;
+
+const BEAT_2_CHIPS = [
+  { title: 'Private business tools', sub: 'Your data stays yours' },
+  { title: 'Human-in-the-loop', sub: 'You stay in control' },
+  { title: 'Built for local trades & offices', sub: 'Zero IT overhead' },
 ] as const;
 
 const RING_RADIUS = 20;
@@ -119,62 +131,96 @@ export const RealityCheckSection: React.FC = () => {
               </h2>
             </div>
 
-            {/* Beat 01 Card (Lower-Left on desktop) */}
+            {/* Beat 01 · The Reality Hook (Lower-Left on desktop) */}
             <article
               aria-hidden={activeBend !== 0}
               data-testid="reality-beat-0"
               data-visible={activeBend === 0 ? 'true' : 'false'}
-              className={`glass-panel absolute bottom-22 sm:bottom-24 left-4 right-4 mx-auto md:mx-0 md:right-auto md:left-8 lg:left-12 z-20 w-auto max-w-lg rounded-2xl p-5 sm:p-6 shadow-[0_24px_64px_rgba(0,0,0,0.5)] transition-all duration-500 ease-out will-change-transform ${
+              className={`glass-panel absolute bottom-22 sm:bottom-24 left-4 right-4 mx-auto md:mx-0 md:right-auto md:left-8 lg:left-12 z-20 w-auto max-w-xl rounded-2xl p-5 sm:p-6 shadow-[0_24px_64px_rgba(0,0,0,0.5)] transition-all duration-500 ease-out will-change-transform ${
                 activeBend === 0
                   ? 'pointer-events-auto opacity-100 translate-y-0'
                   : 'pointer-events-none opacity-0 translate-y-3'
               }`}
             >
-              <p className="text-xs font-semibold text-[#64C8F0]">01 / 02 · What AI Helps With Today</p>
-              <p className="mt-2.5 text-sm leading-relaxed text-[#D8E1E8]">
-                Think of modern AI less like a robot and more like a sharp, fast office assistant
-                that works inside the tools you already use:
+              <p className="text-xs font-semibold tracking-wide text-[#64C8F0]">
+                01 · Why You&apos;re Seeing Competitors Move Faster
               </p>
-              <ul className="mt-3.5 space-y-2.5">
-                {AI_HELPS_WITH.map((item) => (
-                  <li
-                    key={item}
-                    className="flex items-start gap-2.5 text-[13.5px] sm:text-sm leading-relaxed text-[#F4F6F8]"
+              <h3 className="mt-2 text-2xl sm:text-[28px] font-semibold leading-[1.12] tracking-[-0.02em] text-[#F4F6F8]">
+                They didn&apos;t hire 3 more office staff.
+              </h3>
+              <p className="mt-2.5 text-sm sm:text-[15px] leading-relaxed text-[#D8E1E8]">
+                Practical AI is quietly giving everyday local shops hours back every single
+                week—without adding payroll.
+              </p>
+
+              {/* 3 Compact Visual Stat Pills */}
+              <div className="mt-4 grid grid-cols-3 gap-2">
+                {BEAT_1_PILLS.map((pill) => (
+                  <div
+                    key={pill.value}
+                    className="rounded-xl border border-white/12 bg-[#0A0E12]/70 px-3 py-2.5"
                   >
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#64C8F0]" aria-hidden="true" />
-                    <span>{item}</span>
-                  </li>
+                    <p className="text-base sm:text-lg font-semibold tabular-nums text-[#64C8F0]">
+                      {pill.value}
+                    </p>
+                    <p className="mt-0.5 text-[11px] leading-snug text-[#D8E1E8]">{pill.label}</p>
+                  </div>
                 ))}
-              </ul>
+              </div>
+
+              <button
+                type="button"
+                tabIndex={activeBend === 0 ? 0 : -1}
+                onClick={() => jumpToBend(1)}
+                className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#F4F6F8]/90 hover:text-[#64C8F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] rounded"
+              >
+                <span>Keep scrolling to see how it works</span>
+                <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
             </article>
 
-            {/* Beat 02 Card (Lower-Right on desktop) */}
+            {/* Beat 02 · The Skeptic's Relief (Lower-Right on desktop) */}
             <article
               aria-hidden={activeBend !== 1}
               data-testid="reality-beat-1"
               data-visible={activeBend === 1 ? 'true' : 'false'}
-              className={`glass-panel absolute bottom-22 sm:bottom-24 left-4 right-4 mx-auto md:mx-0 md:left-auto md:right-8 lg:right-12 z-20 w-auto max-w-lg rounded-2xl p-5 sm:p-6 shadow-[0_24px_64px_rgba(0,0,0,0.5)] transition-all duration-500 ease-out will-change-transform ${
+              className={`glass-panel absolute bottom-22 sm:bottom-24 left-4 right-4 mx-auto md:mx-0 md:left-auto md:right-8 lg:right-12 z-20 w-auto max-w-xl rounded-2xl p-5 sm:p-6 shadow-[0_24px_64px_rgba(0,0,0,0.5)] transition-all duration-500 ease-out will-change-transform ${
                 activeBend === 1
                   ? 'pointer-events-auto opacity-100 translate-y-0'
                   : 'pointer-events-none opacity-0 translate-y-3'
               }`}
             >
-              <p className="text-xs font-semibold text-[#F2845C]">02 / 02 · What AI Is Not</p>
-              <p className="mt-2.5 text-sm leading-relaxed text-[#D8E1E8]">
-                If you have been skeptical because of noisy tech headlines, your instincts are
-                right. For a local business, practical AI is strictly NOT:
+              <p className="text-xs font-semibold tracking-wide text-[#F2845C]">
+                02 · Plain English, Zero Hype
               </p>
-              <ul className="mt-3.5 space-y-2.5">
-                {AI_IS_NOT.map((item) => (
-                  <li
-                    key={item}
-                    className="flex items-start gap-2.5 text-[13.5px] sm:text-sm leading-relaxed text-[#F4F6F8]"
+              <h3 className="mt-2 text-2xl sm:text-[28px] font-semibold leading-[1.12] tracking-[-0.02em] text-[#F4F6F8]">
+                No robots. No IT department. No gimmicks.
+              </h3>
+              <p className="mt-2.5 text-sm sm:text-[15px] leading-relaxed text-[#D8E1E8]">
+                Keep your crew, keep your voice, and start with 1–2 real bottlenecks in a single
+                week.
+              </p>
+
+              {/* 3 Compact Visual Contrast Chips */}
+              <div className="mt-4 grid gap-2 sm:grid-cols-3">
+                {BEAT_2_CHIPS.map((chip) => (
+                  <div
+                    key={chip.title}
+                    className="rounded-xl border border-white/12 bg-[#0A0E12]/70 px-3 py-2.5"
                   >
-                    <Minus className="mt-0.5 h-4 w-4 shrink-0 text-[#F2845C]" aria-hidden="true" />
-                    <span>{item}</span>
-                  </li>
+                    <div className="flex items-center gap-1.5">
+                      <ShieldCheck
+                        className="h-3.5 w-3.5 shrink-0 text-[#F2845C]"
+                        aria-hidden="true"
+                      />
+                      <p className="text-xs font-semibold leading-snug text-[#F4F6F8]">
+                        {chip.title}
+                      </p>
+                    </div>
+                    <p className="mt-1 text-[11px] leading-snug text-[#A3B1BD]">{chip.sub}</p>
+                  </div>
                 ))}
-              </ul>
+              </div>
             </article>
 
             {/* Minimal Floating Bottom Waypoint Pill Bar */}

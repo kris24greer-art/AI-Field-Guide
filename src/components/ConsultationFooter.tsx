@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, CheckCircle2, Mail, MapPin, Phone } from 'lucide-react';
-import { CONTACT_INFO, RESEARCH_STATS } from '../data/fieldGuideContent';
+import { ALL_RESEARCH_CITATIONS, CONTACT_INFO } from '../data/fieldGuideContent';
 import {
   buildConsultationMailto,
   ConsultationFormErrors,
@@ -19,8 +19,8 @@ interface ConsultationFooterProps {
 
 const INTEREST_PILLS: Array<{ value: ConsultationInterest; label: string }> = [
   { value: 'path-1', label: 'Path 1: Team Training' },
-  { value: 'path-2', label: 'Path 2: Website & Automation' },
-  { value: 'both', label: 'Both / Bundle' },
+  { value: 'path-2', label: 'Path 2: AI Automation' },
+  { value: 'both', label: 'Bundle (AI + Website)' },
   { value: 'not-sure', label: 'Not Sure Yet' },
 ];
 
@@ -162,6 +162,8 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
           src="/media/hero-lake-plain.jpeg"
           alt=""
           aria-hidden="true"
+          loading="lazy"
+          decoding="async"
           referrerPolicy="no-referrer"
           className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-100"
         />
@@ -533,17 +535,19 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
             </div>
 
             <div className="md:col-span-7">
-              <p className="text-xs font-semibold text-[#F4F6F8]">Cited Research Sources (2025–2026)</p>
+              <p className="text-xs font-semibold text-[#F4F6F8]">
+                Cited Primary Research Sources (2023–2026)
+              </p>
               <ul className="mt-2.5 grid gap-2 sm:grid-cols-2">
-                {RESEARCH_STATS.map((stat) => (
-                  <li key={stat.id}>
+                {ALL_RESEARCH_CITATIONS.map((cite) => (
+                  <li key={cite.url}>
                     <a
-                      href={stat.sourceUrl}
+                      href={cite.url}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 text-xs text-[#A3B1BD] hover:text-[#64C8F0] transition-colors"
                     >
-                      <span>{stat.sourceLabel}</span>
+                      <span>{cite.label}</span>
                       <ArrowUpRight className="h-3 w-3 shrink-0" aria-hidden="true" />
                     </a>
                   </li>

@@ -40,19 +40,22 @@ export const REALITY_BEAT_WINDOWS: readonly RevealWindow[] = [
 ];
 
 /**
- * Alternating open-lake travel zones and 3 stop reveal windows for the Diagnostic + Examples journey:
- * - 0.00 - 0.07: open glowing lake
- * - 0.07 - 0.34: Stop 01 — Interactive "Which Path Fits Your Business?" diagnostic
- * - 0.34 - 0.42: open glowing lake transition
- * - 0.42 - 0.65: Stop 02 — Fictional Example 1 (Applegate Ridge Plumbing)
- * - 0.65 - 0.72: open glowing lake transition
- * - 0.72 - 0.94: Stop 03 — Fictional Example 2 (Rogue Valley Hearth & Patio)
+ * Alternating open-lake travel zones and 4 stop reveal windows for the Bottom Lake Bundle & Decision Guide:
+ * - 0.00 - 0.06: open glowing lake
+ * - 0.06 - 0.25: Stop 01 — Interactive Bundle & Fit Builder
+ * - 0.25 - 0.31: open glowing lake transition
+ * - 0.31 - 0.49: Stop 02 — Website + AI Bundle Comparison Matrix
+ * - 0.49 - 0.55: open glowing lake transition
+ * - 0.55 - 0.72: Stop 03 — Real Workweek Scenarios (Before / After)
+ * - 0.72 - 0.78: open glowing lake transition
+ * - 0.78 - 0.94: Stop 04 — "Before You Spend a Dollar on AI" Owner Checklist
  * - 0.94 - 1.00: open glowing lake exit
  */
 export const DIAGNOSTIC_STOP_WINDOWS: readonly RevealWindow[] = [
-  { start: 0.07, end: 0.34 },
-  { start: 0.42, end: 0.65 },
-  { start: 0.72, end: 0.94 },
+  { start: 0.06, end: 0.25 },
+  { start: 0.31, end: 0.49 },
+  { start: 0.55, end: 0.72 },
+  { start: 0.78, end: 0.94 },
 ];
 
 export function clamp(value: number, min: number, max: number): number {
@@ -111,20 +114,25 @@ export interface ProgressiveLoadPlan {
  * Splits 0-based frame indices into 3 progressive preload passes:
  * - pass1: frame index 0 (0001.webp)
  * - pass2: every `stride`th frame after 0 (indices 4, 8, 12, ... -> frames 5, 9, 13, ...)
- * - pass3: all remaining frame indices in order
+ * - pass3: all remaining frame indices stepped by `step` (1 on desktop = 240 frames, 2 on mobile = 120 frames)
  */
-export function buildProgressiveLoadPlan(frameCount: number, stride = 4): ProgressiveLoadPlan {
+export function buildProgressiveLoadPlan(
+  frameCount: number,
+  stride = 4,
+  step = 1
+): ProgressiveLoadPlan {
   const count = Math.max(0, Math.floor(frameCount));
   if (count === 0) {
     return { pass1: [], pass2: [], pass3: [] };
   }
 
-  const safeStride = Math.max(2, Math.floor(stride));
+  const safeStep = Math.max(1, Math.floor(step));
+  const safeStride = Math.max(safeStep * 2, Math.floor(stride));
   const pass1 = [0];
   const pass2: number[] = [];
   const pass3: number[] = [];
 
-  for (let i = 1; i < count; i++) {
+  for (let i = safeStep; i < count; i += safeStep) {
     if (i % safeStride === 0) {
       pass2.push(i);
     } else {
