@@ -1,9 +1,15 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowRight } from 'lucide-react';
+import { useBlobVideoUrl } from '../utils/useBlobVideoUrl';
+
+const HERO_VIDEO_SRC = '/media/hero-lake-loop-video.mp4';
 
 export const LivingHero: React.FC = () => {
+  const videoRef = useRef<HTMLVideoElement | null>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
+
+  const resolvedHeroUrl = useBlobVideoUrl(HERO_VIDEO_SRC, !reducedMotion);
 
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return;
@@ -14,23 +20,41 @@ export const LivingHero: React.FC = () => {
     return () => mq.removeEventListener('change', update);
   }, []);
 
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || reducedMotion || videoFailed || !resolvedHeroUrl) return;
+
+    const tryPlay = () => {
+      video.play().catch(() => {});
+    };
+
+    if (video.readyState >= 3) {
+      tryPlay();
+    }
+
+    video.addEventListener('canplay', tryPlay);
+    return () => {
+      video.removeEventListener('canplay', tryPlay);
+    };
+  }, [reducedMotion, videoFailed, resolvedHeroUrl]);
+
   return (
     <section
       id="top"
       className="relative flex min-h-screen w-full items-center overflow-hidden bg-[#0A0E12] pt-24 pb-20"
     >
-      {/* Full-bleed untinted looping twilight lake video at 100% native clarity */}
+      {/* Full-bleed untinted 4K looping twilight lake video playing from RAM at 100% native clarity */}
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-        {reducedMotion || videoFailed ? (
-          <img
-            src="/media/hero-lake-plain.jpeg"
-            alt="Pacific Northwest mountain lake at twilight beneath evergreen ridgelines"
-            referrerPolicy="no-referrer"
-            className="h-full w-full object-cover object-center opacity-100"
-          />
-        ) : (
+        <img
+          src="/media/hero-lake-plain.jpeg"
+          alt="Pacific Northwest mountain lake at twilight beneath evergreen ridgelines"
+          referrerPolicy="no-referrer"
+          className="h-full w-full object-cover object-center opacity-100"
+        />
+        {!reducedMotion && !videoFailed && resolvedHeroUrl && (
           <video
-            src="/media/hero-lake-loop-video.mp4"
+            ref={videoRef}
+            src={resolvedHeroUrl}
             poster="/media/hero-lake-plain.jpeg"
             autoPlay
             loop
@@ -39,7 +63,7 @@ export const LivingHero: React.FC = () => {
             preload="auto"
             onError={() => setVideoFailed(true)}
             aria-label="Looping Pacific Northwest mountain lake at twilight"
-            className="h-full w-full object-cover object-center opacity-100"
+            className="absolute inset-0 h-full w-full object-cover object-center opacity-100"
           />
         )}
       </div>

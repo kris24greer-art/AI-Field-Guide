@@ -4,7 +4,11 @@ import {
   clamp,
   lerp,
   computeScrollProgress,
-  computeSafeVideoTime,
+  computeFrameIndex,
+  buildFrameUrl,
+  buildProgressiveLoadPlan,
+  findNearestLoadedFrameIndex,
+  computeObjectCoverRect,
   computeActiveBend,
   computeBendCenterProgress,
   RIVER_BEND_WINDOWS,
@@ -31,11 +35,54 @@ test('computeScrollProgress maps sticky track geometry cleanly', () => {
   assert.equal(computeScrollProgress(-4500, 4000, 1000), 1);
 });
 
-test('computeSafeVideoTime guards invalid durations and respects end padding', () => {
-  assert.equal(computeSafeVideoTime(0.5, 0), 0);
-  assert.equal(computeSafeVideoTime(0.5, Number.NaN), 0);
-  assert.ok(Math.abs(computeSafeVideoTime(1, 10, 0.05) - 9.95) < 1e-9);
-  assert.ok(Math.abs(computeSafeVideoTime(0.5, 10, 0.05) - 4.975) < 1e-9);
+test('computeFrameIndex maps progress [0..1] to [0..frameCount-1]', () => {
+  assert.equal(computeFrameIndex(0, 120), 0);
+  assert.equal(computeFrameIndex(0.5, 120), 60);
+  assert.equal(computeFrameIndex(1, 120), 119);
+  assert.equal(computeFrameIndex(1.5, 120), 119);
+  assert.equal(computeFrameIndex(-0.2, 120), 0);
+});
+
+test('buildFrameUrl pads 1-based WebP filenames from 0001.webp to 0120.webp', () => {
+  assert.equal(buildFrameUrl('/media/frames/river-red', 0), '/media/frames/river-red/0001.webp');
+  assert.equal(buildFrameUrl('/media/frames/river-red/', 6), '/media/frames/river-red/0007.webp');
+  assert.equal(buildFrameUrl('/media/frames/river-blue', 119), '/media/frames/river-blue/0120.webp');
+});
+
+test('buildProgressiveLoadPlan covers all 120 frames across pass 1, stride-6 pass 2, and pass 3', () => {
+  const plan = buildProgressiveLoadPlan(120, 6);
+  assert.deepEqual(plan.pass1, [0]);
+  assert.equal(plan.pass2[0], 6); // frame 7 (0007.webp)
+  assert.equal(plan.pass2[1], 12); // frame 13 (0013.webp)
+  const combined = [...plan.pass1, ...plan.pass2, ...plan.pass3];
+  assert.equal(combined.length, 120);
+  assert.equal(new Set(combined).size, 120);
+});
+
+test('findNearestLoadedFrameIndex returns exact match, closest loaded neighbor, or -1', () => {
+  const loaded = new Set<number>([0, 6, 12]);
+  const check = (idx: number) => loaded.has(idx);
+  assert.equal(findNearestLoadedFrameIndex(6, check, 120), 6);
+  assert.equal(findNearestLoadedFrameIndex(4, check, 120), 6);
+  assert.equal(findNearestLoadedFrameIndex(2, check, 120), 0);
+  assert.equal(findNearestLoadedFrameIndex(15, check, 120), 12);
+  assert.equal(findNearestLoadedFrameIndex(10, () => false, 120), -1);
+});
+
+test('computeObjectCoverRect preserves aspect ratio and covers target canvas', () => {
+  // 16:9 image into narrow mobile 9:16 canvas -> matches height, crops sides symmetrically
+  const mobile = computeObjectCoverRect(1920, 1080, 375, 844);
+  assert.equal(mobile.dHeight, 844);
+  assert.ok(mobile.dWidth > 375);
+  assert.ok(mobile.dx < 0);
+  assert.equal(mobile.dy, 0);
+
+  // 16:9 image into ultra-wide 21:9 canvas -> matches width, crops top/bottom symmetrically
+  const wide = computeObjectCoverRect(1920, 1080, 2100, 900);
+  assert.equal(wide.dWidth, 2100);
+  assert.ok(wide.dHeight > 900);
+  assert.equal(wide.dx, 0);
+  assert.ok(wide.dy < 0);
 });
 
 test('computeActiveBend returns null inside every pure-river travel gap', () => {

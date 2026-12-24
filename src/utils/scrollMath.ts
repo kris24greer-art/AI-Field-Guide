@@ -1,5 +1,5 @@
 /**
- * Pure scroll-scrubbed video and river-bend interpolation helpers.
+ * Pure scroll-scrubbed frame sequence and river-bend interpolation helpers.
  */
 
 export interface RevealWindow {
@@ -67,18 +67,124 @@ export function computeScrollProgress(
 }
 
 /**
- * Maps progress [0, 1] safely into [0, duration - epsilon] so browsers never seek past EOF.
+ * Maps normalized progress [0, 1] directly to a 0-based frame index [0 .. frameCount - 1].
  */
-export function computeSafeVideoTime(
-  progress: number,
-  duration: number,
-  endPadding = 0.05
-): number {
-  if (!Number.isFinite(duration) || duration <= 0) {
-    return 0;
+export function computeFrameIndex(progress: number, frameCount: number): number {
+  if (!Number.isFinite(frameCount) || frameCount <= 1) return 0;
+  const count = Math.floor(frameCount);
+  return Math.round(clamp(progress, 0, 1) * (count - 1));
+}
+
+/**
+ * Builds the 1-based padded WebP frame URL:
+ * e.g. buildFrameUrl('/media/frames/river-red', 0) -> '/media/frames/river-red/0001.webp'
+ */
+export function buildFrameUrl(frameFolder: string, zeroBasedIndex: number): string {
+  const cleanFolder = frameFolder.replace(/\/+$/, '');
+  const oneBased = Math.max(1, Math.floor(zeroBasedIndex) + 1);
+  return `${cleanFolder}/${String(oneBased).padStart(4, '0')}.webp`;
+}
+
+export interface ProgressiveLoadPlan {
+  pass1: number[];
+  pass2: number[];
+  pass3: number[];
+}
+
+/**
+ * Splits 0-based frame indices into 3 progressive preload passes:
+ * - pass1: frame index 0 (0001.webp)
+ * - pass2: every `stride`th frame after 0 (indices 6, 12, 18, ... -> frames 7, 13, 19, ...)
+ * - pass3: all remaining frame indices in order
+ */
+export function buildProgressiveLoadPlan(frameCount: number, stride = 6): ProgressiveLoadPlan {
+  const count = Math.max(0, Math.floor(frameCount));
+  if (count === 0) {
+    return { pass1: [], pass2: [], pass3: [] };
   }
-  const maxTime = Math.max(0, duration - endPadding);
-  return clamp(progress, 0, 1) * maxTime;
+
+  const safeStride = Math.max(2, Math.floor(stride));
+  const pass1 = [0];
+  const pass2: number[] = [];
+  const pass3: number[] = [];
+
+  for (let i = 1; i < count; i++) {
+    if (i % safeStride === 0) {
+      pass2.push(i);
+    } else {
+      pass3.push(i);
+    }
+  }
+
+  return { pass1, pass2, pass3 };
+}
+
+/**
+ * Finds the nearest already-loaded frame index to `targetIndex`, or -1 if none are loaded yet.
+ */
+export function findNearestLoadedFrameIndex(
+  targetIndex: number,
+  isLoaded: (index: number) => boolean,
+  frameCount: number
+): number {
+  const count = Math.max(0, Math.floor(frameCount));
+  if (count === 0) return -1;
+
+  const target = clamp(Math.round(targetIndex), 0, count - 1);
+  if (isLoaded(target)) return target;
+
+  for (let offset = 1; offset < count; offset++) {
+    const prev = target - offset;
+    if (prev >= 0 && isLoaded(prev)) return prev;
+    const next = target + offset;
+    if (next < count && isLoaded(next)) return next;
+  }
+
+  return -1;
+}
+
+export interface ObjectCoverRect {
+  dx: number;
+  dy: number;
+  dWidth: number;
+  dHeight: number;
+}
+
+/**
+ * Computes full-bleed centered `object-cover` destination coordinates for drawImage().
+ */
+export function computeObjectCoverRect(
+  sourceWidth: number,
+  sourceHeight: number,
+  targetWidth: number,
+  targetHeight: number
+): ObjectCoverRect {
+  if (sourceWidth <= 0 || sourceHeight <= 0 || targetWidth <= 0 || targetHeight <= 0) {
+    return { dx: 0, dy: 0, dWidth: targetWidth, dHeight: targetHeight };
+  }
+
+  const sourceAspect = sourceWidth / sourceHeight;
+  const targetAspect = targetWidth / targetHeight;
+
+  let dWidth: number;
+  let dHeight: number;
+
+  if (sourceAspect > targetAspect) {
+    // Source is wider than canvas: match height, crop left/right evenly
+    dHeight = targetHeight;
+    dWidth = targetHeight * sourceAspect;
+  } else {
+    // Source is taller/narrower than canvas: match width, crop top/bottom evenly
+    dWidth = targetWidth;
+    dHeight = targetWidth / sourceAspect;
+  }
+
+  return {
+    dx: (targetWidth - dWidth) / 2,
+    dy: (targetHeight - dHeight) / 2,
+    dWidth,
+    dHeight,
+  };
 }
 
 /**

@@ -9,7 +9,8 @@ interface RiverJourneySectionProps {
   id: string;
   sectionKicker: string;
   pathTitle: string;
-  videoSrc: string;
+  frameFolder: string;
+  frameCount?: number;
   posterSrc: string;
   videoAlt: string;
   accent: 'copper' | 'alpine';
@@ -28,7 +29,8 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
   id,
   sectionKicker,
   pathTitle,
-  videoSrc,
+  frameFolder,
+  frameCount = 120,
   posterSrc,
   videoAlt,
   accent,
@@ -62,7 +64,8 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
   return (
     <ScrollScrubVideoSection
       id={id}
-      videoSrc={videoSrc}
+      frameFolder={frameFolder}
+      frameCount={frameCount}
       posterSrc={posterSrc}
       videoAlt={videoAlt}
       revealWindows={RIVER_BEND_WINDOWS}

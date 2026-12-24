@@ -1,9 +1,13 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  buildFrameUrl,
+  buildProgressiveLoadPlan,
   computeActiveBend,
   computeBendCenterProgress,
-  computeSafeVideoTime,
+  computeFrameIndex,
+  computeObjectCoverRect,
   computeScrollProgress,
+  findNearestLoadedFrameIndex,
   lerp,
   RevealWindow,
   RIVER_BEND_WINDOWS,
@@ -13,13 +17,13 @@ export interface ScrollScrubRenderProps {
   activeBend: number | null;
   jumpToBend: (bendIndex: number) => void;
   reducedMotion: boolean;
-  videoFailed: boolean;
   progressBarRef: React.RefObject<HTMLDivElement | null>;
 }
 
 interface ScrollScrubVideoSectionProps {
   id?: string;
-  videoSrc: string;
+  frameFolder: string;
+  frameCount?: number;
   posterSrc: string;
   videoAlt: string;
   revealWindows?: readonly RevealWindow[];
@@ -27,17 +31,54 @@ interface ScrollScrubVideoSectionProps {
   children: (props: ScrollScrubRenderProps) => React.ReactNode;
 }
 
+const DEFAULT_FRAME_COUNT = 120;
+const PRELOAD_CONCURRENCY = 6;
+const PASS_2_STRIDE = 6;
+
+function loadFrameImage(url: string): Promise<HTMLImageElement | null> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.decoding = 'async';
+
+    img.onload = () => {
+      if (img.naturalWidth <= 0 || img.naturalHeight <= 0) {
+        resolve(null);
+        return;
+      }
+      if (typeof img.decode === 'function') {
+        img
+          .decode()
+          .then(() => resolve(img))
+          .catch(() => resolve(img));
+      } else {
+        resolve(img);
+      }
+    };
+
+    img.onerror = () => {
+      resolve(null);
+    };
+
+    img.src = url;
+  });
+}
+
 /**
- * Reusable full-bleed sticky scroll-scrubbed video engine.
- * - Renders video and still fallback at 100% native clarity (ZERO dark scrims, overlays, or scale-up).
- * - Binds normalized track scroll progress [0..1] to video.currentTime using frame-rate-independent
- *   damped linear interpolation inside rAF, guarded by loadedmetadata and clamped to [0, duration - 0.05].
- * - Computes alternating pure-river travel gaps (activeBend === null) and reveal windows.
- * - Drives continuous hairline progress via direct DOM ref transform (scaleX) to avoid 60Hz React re-renders.
+ * Locked-60fps sticky scroll-scrubbed <canvas> WebP image-sequence engine.
+ * - Progressively preloads frames when within 2000px of viewport:
+ *   Pass 1: frame 0001.webp (drawn immediately; bails cleanly to posterSrc if absent)
+ *   Pass 2: every 6th frame for immediate smooth scrubbing
+ *   Pass 3: remaining frames in batches of 6 concurrent requests
+ * - Falls back seamlessly to nearest loaded frame or untinted posterSrc underneath so the
+ *   canvas never flashes black or blank.
+ * - Sizes canvas to clientWidth/Height * min(devicePixelRatio, 2) via ResizeObserver.
+ * - Uses rAF exponential damping (1 - Math.exp(-12 * dt)) and only redraws when the resolved
+ *   frame index changes or the canvas resizes.
  */
 export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = ({
   id,
-  videoSrc,
+  frameFolder,
+  frameCount = DEFAULT_FRAME_COUNT,
   posterSrc,
   videoAlt,
   revealWindows = RIVER_BEND_WINDOWS,
@@ -45,19 +86,25 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
   children,
 }) => {
   const trackRef = useRef<HTMLDivElement | null>(null);
-  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const viewportRef = useRef<HTMLDivElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const progressBarRef = useRef<HTMLDivElement | null>(null);
 
   const [activeBend, setActiveBend] = useState<number | null>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
-  const [videoFailed, setVideoFailed] = useState(false);
+  const [shouldPreload, setShouldPreload] = useState(false);
 
   const activeBendRef = useRef<number | null>(null);
   const targetProgressRef = useRef(0);
   const currentProgressRef = useRef(0);
-  const videoReadyRef = useRef(false);
+  const targetFrameIndexRef = useRef(0);
+  const lastDrawnIndexRef = useRef(-1);
+  const framesRef = useRef<Array<HTMLImageElement | null>>([]);
   const rafIdRef = useRef<number | null>(null);
 
+  const safeFrameCount = Math.max(1, Math.floor(frameCount));
+
+  // Observe prefers-reduced-motion
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return;
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -67,41 +114,165 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
     return () => mq.removeEventListener('change', update);
   }, []);
 
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video || reducedMotion) return;
+  // Draw the nearest loaded frame onto the canvas with crisp full-bleed object-cover framing
+  const drawCurrentFrame = useCallback(
+    (force = false) => {
+      const canvas = canvasRef.current;
+      if (!canvas || canvas.width <= 0 || canvas.height <= 0) return;
 
-    const handleLoadedMetadata = () => {
-      if (Number.isFinite(video.duration) && video.duration > 0) {
-        videoReadyRef.current = true;
-        try {
-          video.pause();
-          const initialTime = computeSafeVideoTime(currentProgressRef.current, video.duration);
-          video.currentTime = initialTime;
-        } catch {
-          setVideoFailed(true);
+      const frames = framesRef.current;
+      const nearestIndex = findNearestLoadedFrameIndex(
+        targetFrameIndexRef.current,
+        (idx) => Boolean(frames[idx]),
+        safeFrameCount
+      );
+
+      // Keep canvas transparent while no frames are loaded so posterSrc shows undisturbed
+      if (nearestIndex === -1) return;
+      if (!force && nearestIndex === lastDrawnIndexRef.current) return;
+
+      const img = frames[nearestIndex];
+      if (!img || img.naturalWidth <= 0 || img.naturalHeight <= 0) return;
+
+      const ctx = canvas.getContext('2d', { alpha: true });
+      if (!ctx) return;
+
+      const rect = computeObjectCoverRect(
+        img.naturalWidth,
+        img.naturalHeight,
+        canvas.width,
+        canvas.height
+      );
+
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img, rect.dx, rect.dy, rect.dWidth, rect.dHeight);
+      lastDrawnIndexRef.current = nearestIndex;
+    },
+    [safeFrameCount]
+  );
+
+  // Start progressive frame preloading when section comes within 2000px of viewport
+  useEffect(() => {
+    if (reducedMotion || shouldPreload) return;
+    const track = trackRef.current;
+    if (!track) return;
+
+    if (typeof IntersectionObserver === 'undefined') {
+      setShouldPreload(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setShouldPreload(true);
+          observer.disconnect();
         }
+      },
+      { rootMargin: '2000px 0px' }
+    );
+
+    observer.observe(track);
+    return () => observer.disconnect();
+  }, [reducedMotion, shouldPreload]);
+
+  // Size canvas sharply to viewport * min(devicePixelRatio, 2) via ResizeObserver
+  useEffect(() => {
+    if (reducedMotion) return;
+    const viewport = viewportRef.current;
+    const canvas = canvasRef.current;
+    if (!viewport || !canvas) return;
+
+    const syncCanvasSize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const nextWidth = Math.max(1, Math.round(viewport.clientWidth * dpr));
+      const nextHeight = Math.max(1, Math.round(viewport.clientHeight * dpr));
+
+      if (canvas.width !== nextWidth || canvas.height !== nextHeight) {
+        canvas.width = nextWidth;
+        canvas.height = nextHeight;
+        lastDrawnIndexRef.current = -1;
+        drawCurrentFrame(true);
       }
     };
 
-    const handleError = () => {
-      videoReadyRef.current = false;
-      setVideoFailed(true);
-    };
+    syncCanvasSize();
 
-    if (video.readyState >= 1 && Number.isFinite(video.duration) && video.duration > 0) {
-      handleLoadedMetadata();
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', syncCanvasSize, { passive: true });
+      return () => window.removeEventListener('resize', syncCanvasSize);
     }
 
-    video.addEventListener('loadedmetadata', handleLoadedMetadata);
-    video.addEventListener('error', handleError);
+    const observer = new ResizeObserver(() => {
+      syncCanvasSize();
+    });
+    observer.observe(viewport);
+    window.addEventListener('resize', syncCanvasSize, { passive: true });
 
     return () => {
-      video.removeEventListener('loadedmetadata', handleLoadedMetadata);
-      video.removeEventListener('error', handleError);
+      observer.disconnect();
+      window.removeEventListener('resize', syncCanvasSize);
     };
-  }, [reducedMotion, videoSrc]);
+  }, [reducedMotion, drawCurrentFrame]);
 
+  // Progressive 3-pass WebP frame preloader
+  useEffect(() => {
+    if (reducedMotion || !shouldPreload || !frameFolder) return;
+
+    let cancelled = false;
+    framesRef.current = new Array<HTMLImageElement | null>(safeFrameCount).fill(null);
+    lastDrawnIndexRef.current = -1;
+
+    const plan = buildProgressiveLoadPlan(safeFrameCount, PASS_2_STRIDE);
+
+    const loadBatch = async (indices: number[]) => {
+      for (let i = 0; i < indices.length; i += PRELOAD_CONCURRENCY) {
+        if (cancelled) return;
+        const batch = indices.slice(i, i + PRELOAD_CONCURRENCY);
+        await Promise.all(
+          batch.map(async (frameIdx) => {
+            const url = buildFrameUrl(frameFolder, frameIdx);
+            const img = await loadFrameImage(url);
+            if (cancelled || !img) return;
+            framesRef.current[frameIdx] = img;
+            drawCurrentFrame(false);
+          })
+        );
+      }
+    };
+
+    const runPreload = async () => {
+      // Pass 1: load frame 0001.webp first and draw immediately
+      const firstIndex = plan.pass1[0];
+      if (firstIndex === undefined) return;
+      const firstImg = await loadFrameImage(buildFrameUrl(frameFolder, firstIndex));
+      if (cancelled) return;
+
+      if (!firstImg) {
+        // Frames are not present yet; keep clean posterSrc fallback without firing 119 404s
+        return;
+      }
+
+      framesRef.current[firstIndex] = firstImg;
+      drawCurrentFrame(true);
+
+      // Pass 2: every 6th frame so smooth scrubbing works within ~1 second
+      await loadBatch(plan.pass2);
+      if (cancelled) return;
+
+      // Pass 3: all remaining frames in batches of 6 concurrent requests
+      await loadBatch(plan.pass3);
+    };
+
+    void runPreload();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [reducedMotion, shouldPreload, frameFolder, safeFrameCount, drawCurrentFrame]);
+
+  // Smooth rAF exponential damping mapping scroll progress 0 -> 1 directly to frameIndex
   useEffect(() => {
     let lastTimestamp = performance.now();
 
@@ -110,23 +281,9 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
         progressBarRef.current.style.transform = `scaleX(${Math.max(0.01, visualProgress)})`;
       }
 
-      const video = videoRef.current;
-      if (
-        !reducedMotion &&
-        !videoFailed &&
-        video &&
-        videoReadyRef.current &&
-        video.duration > 0 &&
-        !video.seeking
-      ) {
-        const nextTime = computeSafeVideoTime(visualProgress, video.duration);
-        if (Math.abs(video.currentTime - nextTime) > 0.02) {
-          try {
-            video.currentTime = nextTime;
-          } catch {
-            setVideoFailed(true);
-          }
-        }
+      if (!reducedMotion) {
+        targetFrameIndexRef.current = computeFrameIndex(visualProgress, safeFrameCount);
+        drawCurrentFrame(false);
       }
     };
 
@@ -138,14 +295,14 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
       const current = currentProgressRef.current;
       const diff = Math.abs(target - current);
 
-      if (reducedMotion || diff < 0.001) {
+      if (reducedMotion || diff < 0.0005) {
         currentProgressRef.current = target;
         updateVisuals(target);
         rafIdRef.current = null;
         return;
       }
 
-      const smoothFactor = 1 - Math.exp(-10 * dt);
+      const smoothFactor = 1 - Math.exp(-12 * dt);
       const next = lerp(current, target, smoothFactor);
       currentProgressRef.current = next;
       updateVisuals(next);
@@ -183,7 +340,7 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
         rafIdRef.current = null;
       }
     };
-  }, [revealWindows, reducedMotion, videoFailed]);
+  }, [revealWindows, reducedMotion, safeFrameCount, drawCurrentFrame]);
 
   const jumpToBend = (bendIndex: number) => {
     const track = trackRef.current;
@@ -206,7 +363,10 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
       data-testid={id ? `scrub-section-${id}` : undefined}
       data-active-step={activeBend === null ? 'none' : String(activeBend)}
     >
-      <div className="sticky top-0 h-screen w-full overflow-hidden bg-[#0A0E12]">
+      <div
+        ref={viewportRef}
+        className="sticky top-0 h-screen w-full overflow-hidden bg-[#0A0E12]"
+      >
         {/* High-res poster fallback at 100% native clarity */}
         <img
           src={posterSrc}
@@ -215,16 +375,14 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
           className="absolute inset-0 h-full w-full object-cover object-center opacity-100"
         />
 
-        {!reducedMotion && !videoFailed && (
-          <video
-            ref={videoRef}
-            src={videoSrc}
-            poster={posterSrc}
-            muted
-            playsInline
-            preload="auto"
+        {/* Full-bleed WebP frame sequence canvas at 100% native clarity */}
+        {!reducedMotion && (
+          <canvas
+            ref={canvasRef}
             aria-label={videoAlt}
-            className="absolute inset-0 h-full w-full object-cover object-center opacity-100"
+            role="img"
+            data-testid={id ? `scrub-canvas-${id}` : undefined}
+            className="absolute inset-0 h-full w-full opacity-100"
           />
         )}
 
@@ -234,7 +392,6 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
             activeBend,
             jumpToBend,
             reducedMotion,
-            videoFailed,
             progressBarRef,
           })}
         </div>

@@ -31,7 +31,8 @@ export default function App() {
           id="path-1"
           sectionKicker="03. Path 1 · Oregon High Desert Red River"
           pathTitle="AI Team Training & Monthly Advisory"
-          videoSrc="/media/river-red-video.mp4"
+          frameFolder="/media/frames/river-red"
+          frameCount={120}
           posterSrc="/media/river-red-still.jpeg"
           videoAlt="Oregon High Desert canyon river with glowing copper light current moving upstream"
           accent="copper"
@@ -45,7 +46,8 @@ export default function App() {
           id="path-2"
           sectionKicker="04. Path 2 · PNW Evergreen Alpine-Blue River"
           pathTitle="Done-For-You Websites & Automation"
-          videoSrc="/media/river-blue-video.mp4"
+          frameFolder="/media/frames/river-blue"
+          frameCount={120}
           posterSrc="/media/river-blue-still.jpeg"
           videoAlt="Pacific Northwest evergreen forest river with glowing alpine-blue light current moving upstream"
           accent="alpine"

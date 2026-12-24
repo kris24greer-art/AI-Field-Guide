@@ -15,7 +15,8 @@ export const RealityCheckSection: React.FC = () => {
       {/* Untinted Scroll-Scrubbed Twilight Lake With Twin Copper & Alpine-Blue Light Currents */}
       <ScrollScrubVideoSection
         id="reality-check-visual"
-        videoSrc="/media/lake-lines-video.mp4"
+        frameFolder="/media/frames/lake-lines"
+        frameCount={120}
         posterSrc="/media/lake-lines-still.jpeg"
         videoAlt="Pacific Northwest twilight mountain lake illuminating with twin copper and alpine-blue light currents"
         revealWindows={REALITY_BEAT_WINDOWS}
