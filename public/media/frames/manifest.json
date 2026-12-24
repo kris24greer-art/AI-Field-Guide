@@ -1,17 +1,17 @@
 {
   "river-red": {
     "count": 120,
-    "width": 1920,
+    "width": 2560,
     "ext": "webp"
   },
   "river-blue": {
     "count": 120,
-    "width": 1920,
+    "width": 2560,
     "ext": "webp"
   },
   "lake-lines": {
     "count": 120,
-    "width": 1920,
+    "width": 2560,
     "ext": "webp"
   }
 }
