@@ -47,10 +47,10 @@ test('computeFrameIndex maps progress [0..1] to [0..frameCount-1]', () => {
   assert.equal(computeFrameIndex(-0.2, 240), 0);
 });
 
-test('buildFrameUrl pads 1-based WebP filenames from 0001.webp to 0240.webp with ?v=3 cache-buster', () => {
-  assert.equal(buildFrameUrl('/media/frames/river-red', 0), '/media/frames/river-red/0001.webp?v=3');
-  assert.equal(buildFrameUrl('/media/frames/river-red/', 4), '/media/frames/river-red/0005.webp?v=3');
-  assert.equal(buildFrameUrl('/media/frames/river-blue', 239), '/media/frames/river-blue/0240.webp?v=3');
+test('buildFrameUrl pads 1-based WebP filenames from 0001.webp to 0240.webp with ?v=4 cache-buster', () => {
+  assert.equal(buildFrameUrl('/media/frames/river-red', 0), '/media/frames/river-red/0001.webp?v=4');
+  assert.equal(buildFrameUrl('/media/frames/river-red/', 4), '/media/frames/river-red/0005.webp?v=4');
+  assert.equal(buildFrameUrl('/media/frames/river-blue', 239), '/media/frames/river-blue/0240.webp?v=4');
 });
 
 test('buildProgressiveLoadPlan covers all 240 frames on desktop and 120 even frames on mobile', () => {
