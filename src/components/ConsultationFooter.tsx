@@ -47,7 +47,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
   const [videoFailed, setVideoFailed] = useState(false);
 
   const bookendVideoUrl = useBlobVideoUrl(
-    '/media/hero-lake-loop-video.mp4?v=8',
+    '/media/hero-lake-loop-video.mp4?v=9',
     !reducedMotion && shouldLoadVideo
   );
 
@@ -166,7 +166,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
       >
         {/* High-res calm twilight lake poster at 100% native clarity */}
         <img
-          src="/media/hero-lake-plain.jpeg?v=8"
+          src="/media/hero-lake-plain.jpeg?v=9"
           alt=""
           aria-hidden="true"
           loading="eager"
@@ -180,7 +180,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
           <video
             ref={videoRef}
             src={bookendVideoUrl}
-            poster="/media/hero-lake-plain.jpeg?v=8"
+            poster="/media/hero-lake-plain.jpeg?v=9"
             autoPlay
             loop
             muted
