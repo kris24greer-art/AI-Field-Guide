@@ -98,13 +98,13 @@ export function computeFrameIndex(progress: number, frameCount: number): number 
 }
 
 /**
- * Builds the 1-based padded WebP frame URL with ?v=4 cache-buster for RealESRGAN_x4plus frames:
- * e.g. buildFrameUrl('/media/frames/river-red', 0) -> '/media/frames/river-red/0001.webp?v=4'
+ * Builds the 1-based padded WebP frame URL with ?v=5 cache-buster for RealESRGAN_x4plus frames:
+ * e.g. buildFrameUrl('/media/frames/river-red', 0) -> '/media/frames/river-red/0001.webp?v=5'
  */
 export function buildFrameUrl(frameFolder: string, zeroBasedIndex: number): string {
   const cleanFolder = frameFolder.replace(/\/+$/, '');
   const oneBased = Math.max(1, Math.floor(zeroBasedIndex) + 1);
-  return `${cleanFolder}/${String(oneBased).padStart(4, '0')}.webp?v=4`;
+  return `${cleanFolder}/${String(oneBased).padStart(4, '0')}.webp?v=5`;
 }
 
 export interface ProgressiveLoadPlan {
