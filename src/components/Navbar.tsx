@@ -1,27 +1,111 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { CONTACT_INFO } from '../data/fieldGuideContent';
 import { springScrollToHash } from '../utils/magneticScroll';
 
-const NAV_LINKS = [
-  { label: 'Why AI', href: '#why-ai' },
-  { label: 'Path 1: Training', href: '#path-1' },
-  { label: 'Path 2: Automation', href: '#path-2' },
-  { label: 'Find Your Fit', href: '#find-your-fit' },
+type NavPillKey = 'why-ai' | 'path-1' | 'path-2' | 'find-your-fit' | 'main-site';
+
+const NAV_LINKS: Array<{ key: Exclude<NavPillKey, 'main-site'>; label: string; href: string }> = [
+  { key: 'why-ai', label: 'Why AI', href: '#why-ai' },
+  { key: 'path-1', label: 'Path 1: Training', href: '#path-1' },
+  { key: 'path-2', label: 'Path 2: Automation', href: '#path-2' },
+  { key: 'find-your-fit', label: 'Find Your Fit', href: '#find-your-fit' },
 ];
+
+interface PillMetrics {
+  left: number;
+  width: number;
+  visible: boolean;
+}
 
 export const Navbar: React.FC = () => {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState<Exclude<NavPillKey, 'main-site'> | null>(null);
+  const [hoveredKey, setHoveredKey] = useState<NavPillKey | null>(null);
+  const [pillMetrics, setPillMetrics] = useState<PillMetrics>({
+    left: 0,
+    width: 0,
+    visible: false,
+  });
+
+  const navLinkRefs = useRef<Partial<Record<NavPillKey, HTMLAnchorElement | null>>>({});
+
+  const activePillKey: NavPillKey | null = hoveredKey ?? activeSection;
+
+  const measurePill = useCallback((targetKey: NavPillKey | null) => {
+    if (!targetKey) {
+      setPillMetrics((prev) => (prev.visible ? { ...prev, visible: false } : prev));
+      return;
+    }
+
+    const linkEl = navLinkRefs.current[targetKey];
+    if (!linkEl) {
+      setPillMetrics((prev) => (prev.visible ? { ...prev, visible: false } : prev));
+      return;
+    }
+
+    const nextLeft = linkEl.offsetLeft;
+    const nextWidth = linkEl.offsetWidth;
+    if (nextWidth <= 0) return;
+
+    setPillMetrics((prev) =>
+      prev.left === nextLeft && prev.width === nextWidth && prev.visible
+        ? prev
+        : { left: nextLeft, width: nextWidth, visible: true }
+    );
+  }, []);
 
   useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 28);
+    const syncScrollState = () => {
+      const y = window.scrollY || 0;
+      setScrolled(y > 24);
+
+      // Determine active section in viewport for resting navbar glass pill
+      const anchorLine = y + window.innerHeight * 0.34;
+      const sectionIds: Array<Exclude<NavPillKey, 'main-site'>> = [
+        'why-ai',
+        'path-1',
+        'path-2',
+        'find-your-fit',
+      ];
+
+      let matched: Exclude<NavPillKey, 'main-site'> | null = null;
+      let bestTop = -Infinity;
+
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        const top = rect.top + y;
+        const bottom = top + rect.height;
+        if (anchorLine >= top && anchorLine < bottom && top > bestTop) {
+          bestTop = top;
+          matched = id;
+        }
+      }
+
+      setActiveSection(matched);
     };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+
+    syncScrollState();
+    window.addEventListener('scroll', syncScrollState, { passive: true });
+    window.addEventListener('resize', syncScrollState, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', syncScrollState);
+      window.removeEventListener('resize', syncScrollState);
+    };
   }, []);
+
+  useLayoutEffect(() => {
+    measurePill(activePillKey);
+  }, [activePillKey, measurePill]);
+
+  useEffect(() => {
+    const handleResize = () => measurePill(activePillKey);
+    window.addEventListener('resize', handleResize, { passive: true });
+    return () => window.removeEventListener('resize', handleResize);
+  }, [activePillKey, measurePill]);
 
   const handleAnchorJump = (event: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     if (springScrollToHash(href)) {
@@ -35,20 +119,20 @@ export const Navbar: React.FC = () => {
   };
 
   return (
-    <header className="fixed top-0 inset-x-0 z-50 px-4 pt-3 sm:px-6 sm:pt-4 pointer-events-none">
-      <div
-        className={`pointer-events-auto mx-auto max-w-6xl rounded-xl border transition-all duration-200 ${
-          scrolled || mobileOpen
-            ? 'bg-[#0C1116]/85 backdrop-blur-xl border-white/14 shadow-[0_12px_40px_rgba(0,0,0,0.45)]'
-            : 'bg-[#0C1116]/52 backdrop-blur-md border-white/10'
-        }`}
-      >
-        <div className="flex h-14 items-center justify-between gap-4 px-4 sm:px-5 lg:gap-8">
+    <header
+      data-testid="site-navbar"
+      data-scrolled={scrolled ? 'true' : 'false'}
+      className={`apple-glass-nav fixed top-0 inset-x-0 z-50 border-b border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.20),0_8px_28px_rgba(0,0,0,0.28)] transition-colors duration-300 ${
+        scrolled || mobileOpen ? 'bg-[#0C1116]/76' : 'bg-[#0C1116]/58'
+      }`}
+    >
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="flex h-14 items-center justify-between gap-4 lg:gap-6">
           {/* Zone 1: Sibling KCG Monogram + Single-Line Brand Wordmark */}
           <a
             href="#top"
             onClick={(e) => handleAnchorJump(e, '#top')}
-            className="inline-flex items-center gap-2.5 text-sm sm:text-[15px] font-semibold tracking-tight text-[#F4F6F8] hover:text-white transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] rounded-md"
+            className="nav-link-shadow inline-flex items-center gap-2.5 text-sm sm:text-[15px] font-semibold tracking-tight text-[#F4F7FA] hover:text-white transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] rounded-md"
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -56,7 +140,7 @@ export const Navbar: React.FC = () => {
               width="24"
               height="24"
               aria-hidden="true"
-              className="h-6 w-6 shrink-0 rounded-[5px] ring-1 ring-white/15"
+              className="h-6 w-6 shrink-0 rounded-[5px] ring-1 ring-white/20"
             >
               <rect width="64" height="64" rx="10" fill="#18181B" />
               <path
@@ -79,29 +163,68 @@ export const Navbar: React.FC = () => {
             <span>KCG Consulting · AI Field Guide</span>
           </a>
 
-          {/* Zone 2: Concise Single-Line Nav Links */}
+          {/* Zone 2: Desktop Single-Line Nav Links with Shared Bubbly Gliding Glass Pill */}
           <nav
             aria-label="Primary navigation"
-            className="hidden lg:flex items-center gap-6 text-[13.5px] font-medium text-[#A3B1BD]"
+            onMouseLeave={() => setHoveredKey(null)}
+            className="relative hidden lg:flex items-center gap-1 text-[13.5px] font-medium text-[#F4F7FA]"
           >
-            {NAV_LINKS.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                onClick={(e) => handleAnchorJump(e, link.href)}
-                className="py-1 hover:text-[#F4F6F8] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] rounded"
-              >
-                {link.label}
-              </a>
-            ))}
+            {/* Shared sliding glass highlight pill */}
+            <span
+              aria-hidden="true"
+              data-testid="nav-hover-pill"
+              data-target={activePillKey ?? ''}
+              data-hovered={hoveredKey ? 'true' : 'false'}
+              className="nav-glass-pill pointer-events-none absolute top-1/2 left-0 h-8 rounded-full border border-white/22 bg-white/14 shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]"
+              style={{
+                width: `${pillMetrics.width}px`,
+                opacity: pillMetrics.visible ? 1 : 0,
+                transform: `translate3d(${pillMetrics.left}px, -50%, 0) scale(${
+                  hoveredKey ? 1.03 : 1
+                })`,
+              }}
+            />
+
+            {NAV_LINKS.map((link) => {
+              const isHighlighted = activePillKey === link.key;
+              return (
+                <a
+                  key={link.href}
+                  ref={(el) => {
+                    navLinkRefs.current[link.key] = el;
+                  }}
+                  href={link.href}
+                  data-testid={`nav-link-${link.key}`}
+                  onClick={(e) => handleAnchorJump(e, link.href)}
+                  onMouseEnter={() => setHoveredKey(link.key)}
+                  onFocus={() => setHoveredKey(link.key)}
+                  onBlur={() => setHoveredKey((prev) => (prev === link.key ? null : prev))}
+                  className={`nav-link-shadow relative z-10 inline-flex items-center rounded-full px-3.5 py-1.5 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] ${
+                    isHighlighted ? 'text-white' : 'text-[#F4F7FA] hover:text-white'
+                  }`}
+                >
+                  {link.label}
+                </a>
+              );
+            })}
+
             <a
+              ref={(el) => {
+                navLinkRefs.current['main-site'] = el;
+              }}
               href={CONTACT_INFO.mainSiteUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 py-1 text-[#A3B1BD]/85 hover:text-[#F4F6F8] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] rounded"
+              data-testid="nav-link-main-site"
+              onMouseEnter={() => setHoveredKey('main-site')}
+              onFocus={() => setHoveredKey('main-site')}
+              onBlur={() => setHoveredKey((prev) => (prev === 'main-site' ? null : prev))}
+              className={`nav-link-shadow relative z-10 inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] ${
+                activePillKey === 'main-site' ? 'text-white' : 'text-[#DCE5EE] hover:text-white'
+              }`}
             >
               <span>kcgconsultingor.com</span>
-              <ArrowUpRight className="h-3.5 w-3.5 opacity-75" aria-hidden="true" />
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
           </nav>
 
@@ -110,7 +233,7 @@ export const Navbar: React.FC = () => {
             <a
               href="#book-call"
               onClick={(e) => handleAnchorJump(e, '#book-call')}
-              className="hidden sm:inline-flex items-center justify-center rounded-lg bg-[#F4F6F8] px-4 py-2 text-xs font-semibold text-[#0A0E12] hover:bg-white transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0E12]"
+              className="hidden sm:inline-flex items-center justify-center rounded-full bg-[#F4F7FA] px-4 py-1.5 text-xs font-semibold text-[#0A0E12] shadow-[0_4px_14px_rgba(0,0,0,0.3)] hover:bg-white transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0E12]"
             >
               Book 15-Min Call
             </a>
@@ -121,26 +244,28 @@ export const Navbar: React.FC = () => {
               aria-expanded={mobileOpen}
               aria-controls="mobile-nav-drawer"
               aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              className="inline-flex lg:hidden h-10 w-10 items-center justify-center rounded-lg border border-white/12 bg-white/5 text-[#F4F6F8] hover:bg-white/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
+              className="inline-flex lg:hidden h-10 w-10 items-center justify-center rounded-full border border-white/18 bg-white/8 text-[#F4F7FA] hover:bg-white/16 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
             >
               {mobileOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
             </button>
           </div>
         </div>
+      </div>
 
-        {/* Mobile Drawer */}
-        {mobileOpen && (
-          <nav
-            id="mobile-nav-drawer"
-            aria-label="Mobile navigation"
-            className="lg:hidden border-t border-white/10 px-4 py-4 space-y-1"
-          >
+      {/* Mobile Drawer */}
+      {mobileOpen && (
+        <nav
+          id="mobile-nav-drawer"
+          aria-label="Mobile navigation"
+          className="lg:hidden border-t border-white/15 bg-[#0C1116]/90 px-4 py-4 space-y-1"
+        >
+          <div className="mx-auto max-w-6xl space-y-1">
             {NAV_LINKS.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
                 onClick={(e) => handleAnchorJump(e, link.href)}
-                className="flex min-h-[44px] items-center rounded-lg px-3 text-sm font-medium text-[#F4F6F8] hover:bg-white/8 transition-colors"
+                className="flex min-h-[44px] items-center rounded-xl px-3.5 text-sm font-medium text-[#F4F7FA] hover:bg-white/10 transition-colors"
               >
                 {link.label}
               </a>
@@ -150,7 +275,7 @@ export const Navbar: React.FC = () => {
               target="_blank"
               rel="noopener noreferrer"
               onClick={handleLinkClick}
-              className="flex min-h-[44px] items-center justify-between rounded-lg px-3 text-sm font-medium text-[#A3B1BD] hover:bg-white/8 hover:text-[#F4F6F8] transition-colors"
+              className="flex min-h-[44px] items-center justify-between rounded-xl px-3.5 text-sm font-medium text-[#DCE5EE] hover:bg-white/10 hover:text-white transition-colors"
             >
               <span>Main Website (kcgconsultingor.com)</span>
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -159,14 +284,14 @@ export const Navbar: React.FC = () => {
               <a
                 href="#book-call"
                 onClick={(e) => handleAnchorJump(e, '#book-call')}
-                className="flex min-h-[44px] w-full items-center justify-center rounded-lg bg-[#F4F6F8] px-4 py-2.5 text-sm font-semibold text-[#0A0E12] hover:bg-white transition-colors"
+                className="flex min-h-[44px] w-full items-center justify-center rounded-full bg-[#F4F7FA] px-4 py-2.5 text-sm font-semibold text-[#0A0E12] hover:bg-white transition-colors"
               >
                 Book 15-Min Call
               </a>
             </div>
-          </nav>
-        )}
-      </div>
+          </div>
+        </nav>
+      )}
     </header>
   );
 };

@@ -119,12 +119,12 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
       <SectionSeam className="pointer-events-none absolute inset-x-0 bottom-0 z-25" />
 
       {/* Floating Top Center Intent Pill + Live Next-River Indicator */}
-      <div className="pointer-events-none absolute top-20 sm:top-24 left-1/2 z-30 flex w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 flex-col items-center gap-2">
-        <div className="pointer-events-auto glass-panel-compact flex flex-wrap items-center justify-center gap-2 rounded-2xl sm:rounded-full px-4 py-2 shadow-[0_14px_40px_rgba(0,0,0,0.5)]">
-          <span className="px-1 text-xs sm:text-[13px] font-semibold tracking-wide text-[#F4F6F8]">
+      <div className="pointer-events-none absolute top-20 sm:top-22 left-1/2 z-30 flex w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 flex-col items-center gap-2">
+        <div className="pointer-events-auto glass-panel-compact flex flex-wrap items-center justify-center gap-2 rounded-2xl sm:rounded-full px-4 py-2">
+          <span className="px-1 text-xs sm:text-[13px] font-semibold tracking-wide text-[#F4F7FA]">
             02. Choose Your River
           </span>
-          <span className="hidden sm:inline text-white/30" aria-hidden="true">
+          <span className="hidden sm:inline text-[#BCCAD8]" aria-hidden="true">
             ·
           </span>
           <span
@@ -147,19 +147,19 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
         </div>
 
         {/* Crisp Editorial Hover / Click Cue */}
-        <div className="pointer-events-none glass-panel-compact rounded-2xl sm:rounded-full px-3.5 py-1.5 sm:py-1 text-center shadow-[0_8px_24px_rgba(0,0,0,0.45)]">
+        <div className="pointer-events-none glass-panel-compact rounded-2xl sm:rounded-full px-3.5 py-1.5 sm:py-1 text-center">
           <InteractiveCue
             variant="inline"
             accent={isBlueNext ? 'alpine' : 'copper'}
             label="Hover either river to choose which scrolls next · Click to jump"
-            className="text-[#E6EDF3]"
+            className="text-[#DCE5EE]"
           />
         </div>
       </div>
 
       {/* DESKTOP: Full-Bleed 50/50 Interactive Expanding River Curtain */}
       <div
-        className="hidden md:flex min-h-[92vh] w-full"
+        className="hidden md:flex min-h-[100dvh] w-full"
         onMouseLeave={() => setHoveredSide(null)}
       >
         {/* Left Panel — Red River (Path 1: AI Team Training) */}
@@ -167,7 +167,7 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
           data-testid="fork-panel-red"
           onMouseEnter={() => handleDesktopSelect('red')}
           onFocus={() => handleDesktopSelect('red')}
-          className={`relative flex min-h-[92vh] min-w-0 flex-col justify-end overflow-hidden p-7 lg:p-10 transition-[flex] duration-700 ease-out ${redFlexClass}`}
+          className={`relative flex min-h-[100dvh] min-w-0 flex-col justify-end overflow-hidden p-7 lg:p-10 transition-[flex] duration-700 ease-out ${redFlexClass}`}
         >
           <img
             src="/media/river-red-still.jpeg?v=5"
@@ -180,7 +180,7 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
             }`}
           />
 
-          <div className={`glass-panel relative z-20 mt-auto max-w-md rounded-2xl p-6 shadow-[0_24px_64px_rgba(0,0,0,0.55)] will-change-transform ${forkCardMotionClass}`}>
+          <div className={`glass-panel relative z-20 mt-auto max-w-md rounded-2xl p-6 will-change-transform ${forkCardMotionClass}`}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-xs font-semibold tracking-wide text-[#F2845C]">
                 Red River · Staff Enablement
@@ -189,15 +189,15 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
                 <span className="text-[11px] font-semibold text-[#F2845C]">Next ↓</span>
               )}
             </div>
-            <h3 className="mt-2 text-xl lg:text-2xl font-semibold leading-tight tracking-[-0.018em] text-[#F4F6F8]">
+            <h3 className="mt-2 text-xl lg:text-2xl font-semibold leading-tight tracking-[-0.018em] text-[#F4F7FA]">
               Path 1: AI Team Training &amp; Monthly Advisory
             </h3>
-            <p className="mt-2.5 text-[15px] sm:text-base leading-relaxed text-[#E6EDF3]">
+            <p className="mt-2.5 text-[15px] sm:text-base leading-relaxed text-[#DCE5EE]">
               Train your existing staff to save hours every week inside the tools you already use.
             </p>
-            <div className="mt-4 flex items-baseline justify-between border-t border-white/12 pt-3.5 text-sm">
-              <span className="text-xs text-[#C4D0DA]">Starting Rate</span>
-              <span className="font-semibold tabular-nums text-[#F4F6F8]">
+            <div className="mt-4 flex items-baseline justify-between border-t border-white/14 pt-3.5 text-sm">
+              <span className="text-xs text-[#BCCAD8]">Starting Rate</span>
+              <span className="font-semibold tabular-nums text-[#F4F7FA]">
                 From $750 + $199/mo
               </span>
             </div>
@@ -228,7 +228,7 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
           data-testid="fork-panel-blue"
           onMouseEnter={() => handleDesktopSelect('blue')}
           onFocus={() => handleDesktopSelect('blue')}
-          className={`relative flex min-h-[92vh] min-w-0 flex-col justify-end overflow-hidden p-7 lg:p-10 transition-[flex] duration-700 ease-out ${blueFlexClass}`}
+          className={`relative flex min-h-[100dvh] min-w-0 flex-col justify-end overflow-hidden p-7 lg:p-10 transition-[flex] duration-700 ease-out ${blueFlexClass}`}
         >
           <img
             src="/media/river-blue-still.jpeg?v=5"
@@ -241,7 +241,7 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
             }`}
           />
 
-          <div className={`glass-panel relative z-20 mt-auto ml-auto max-w-md rounded-2xl p-6 shadow-[0_24px_64px_rgba(0,0,0,0.55)] will-change-transform ${forkCardMotionClass}`}>
+          <div className={`glass-panel relative z-20 mt-auto ml-auto max-w-md rounded-2xl p-6 will-change-transform ${forkCardMotionClass}`}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-xs font-semibold tracking-wide text-[#64C8F0]">
                 Blue River · Connected Systems
@@ -250,15 +250,15 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
                 <span className="text-[11px] font-semibold text-[#64C8F0]">Next ↓</span>
               )}
             </div>
-            <h3 className="mt-2 text-xl lg:text-2xl font-semibold leading-tight tracking-[-0.018em] text-[#F4F6F8]">
+            <h3 className="mt-2 text-xl lg:text-2xl font-semibold leading-tight tracking-[-0.018em] text-[#F4F7FA]">
               Path 2: Full AI Automation &amp; Custom Workflows
             </h3>
-            <p className="mt-2.5 text-[15px] sm:text-base leading-relaxed text-[#E6EDF3]">
+            <p className="mt-2.5 text-[15px] sm:text-base leading-relaxed text-[#DCE5EE]">
               Connect scattered apps and automate instant lead replies, scheduling, and follow-up.
             </p>
-            <div className="mt-4 flex items-baseline justify-between border-t border-white/12 pt-3.5 text-sm">
-              <span className="text-xs text-[#C4D0DA]">Starting Rate</span>
-              <span className="font-semibold tabular-nums text-[#F4F6F8]">
+            <div className="mt-4 flex items-baseline justify-between border-t border-white/14 pt-3.5 text-sm">
+              <span className="text-xs text-[#BCCAD8]">Starting Rate</span>
+              <span className="font-semibold tabular-nums text-[#F4F7FA]">
                 From $500 + $149/mo
               </span>
             </div>
@@ -283,7 +283,7 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
       </div>
 
       {/* MOBILE: Clean Interactive Segmented Toggle Over Full-Bleed Untinted Artwork */}
-      <div className="relative flex min-h-[92vh] flex-col justify-end px-4 pb-8 pt-56 md:hidden">
+      <div className="relative flex min-h-[100dvh] flex-col justify-end px-4 pb-8 pt-56 md:hidden">
         <img
           src={
             selectedNextRiver === 'red'
@@ -317,7 +317,7 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
               className={`min-h-[38px] rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
                 selectedNextRiver === 'red'
                   ? 'bg-[#E0633C] text-[#0A0E12]'
-                  : 'text-[#E4EBF0] hover:bg-white/10'
+                  : 'text-[#DCE5EE] hover:bg-white/10'
               }`}
             >
               Red River · Training
@@ -331,7 +331,7 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
               className={`min-h-[38px] rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
                 selectedNextRiver === 'blue'
                   ? 'bg-[#3AA7D6] text-[#0A0E12]'
-                  : 'text-[#E4EBF0] hover:bg-white/10'
+                  : 'text-[#DCE5EE] hover:bg-white/10'
               }`}
             >
               Blue River · Automation
@@ -341,17 +341,17 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
 
         {/* Lower-Half Glass Card for Selected River on Mobile */}
         {selectedNextRiver === 'red' ? (
-          <article className={`glass-panel relative z-20 mx-auto w-full max-w-sm rounded-2xl p-5 shadow-[0_24px_64px_rgba(0,0,0,0.55)] will-change-transform ${forkCardMotionClass}`}>
+          <article className={`glass-panel relative z-20 mx-auto w-full max-w-sm rounded-2xl p-5 will-change-transform ${forkCardMotionClass}`}>
             <p className="text-xs font-semibold text-[#F2845C]">Red River · Staff Enablement</p>
-            <h3 className="mt-1.5 text-xl font-semibold leading-tight text-[#F4F6F8]">
+            <h3 className="mt-1.5 text-xl font-semibold leading-tight text-[#F4F7FA]">
               Path 1: AI Team Training &amp; Monthly Advisory
             </h3>
-            <p className="mt-2 text-[15px] leading-relaxed text-[#E6EDF3]">
+            <p className="mt-2 text-[15px] leading-relaxed text-[#DCE5EE]">
               Train your existing staff to save hours every week inside the tools you already use.
             </p>
-            <div className="mt-3.5 flex items-baseline justify-between border-t border-white/12 pt-3 text-sm">
-              <span className="text-xs text-[#C4D0DA]">Starting Rate</span>
-              <span className="font-semibold tabular-nums text-[#F4F6F8]">From $750 + $199/mo</span>
+            <div className="mt-3.5 flex items-baseline justify-between border-t border-white/14 pt-3 text-sm">
+              <span className="text-xs text-[#BCCAD8]">Starting Rate</span>
+              <span className="font-semibold tabular-nums text-[#F4F7FA]">From $750 + $199/mo</span>
             </div>
             <div className="mt-3">
               <InteractiveCue
@@ -371,17 +371,17 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
             </a>
           </article>
         ) : (
-          <article className={`glass-panel relative z-20 mx-auto w-full max-w-sm rounded-2xl p-5 shadow-[0_24px_64px_rgba(0,0,0,0.55)] will-change-transform ${forkCardMotionClass}`}>
+          <article className={`glass-panel relative z-20 mx-auto w-full max-w-sm rounded-2xl p-5 will-change-transform ${forkCardMotionClass}`}>
             <p className="text-xs font-semibold text-[#64C8F0]">Blue River · Connected Systems</p>
-            <h3 className="mt-1.5 text-xl font-semibold leading-tight text-[#F4F6F8]">
+            <h3 className="mt-1.5 text-xl font-semibold leading-tight text-[#F4F7FA]">
               Path 2: Full AI Automation &amp; Custom Workflows
             </h3>
-            <p className="mt-2 text-[15px] leading-relaxed text-[#E6EDF3]">
+            <p className="mt-2 text-[15px] leading-relaxed text-[#DCE5EE]">
               Connect scattered apps and automate instant lead replies, scheduling, and follow-up.
             </p>
-            <div className="mt-3.5 flex items-baseline justify-between border-t border-white/12 pt-3 text-sm">
-              <span className="text-xs text-[#C4D0DA]">Starting Rate</span>
-              <span className="font-semibold tabular-nums text-[#F4F6F8]">From $500 + $149/mo</span>
+            <div className="mt-3.5 flex items-baseline justify-between border-t border-white/14 pt-3 text-sm">
+              <span className="text-xs text-[#BCCAD8]">Starting Rate</span>
+              <span className="font-semibold tabular-nums text-[#F4F7FA]">From $500 + $149/mo</span>
             </div>
             <div className="mt-3">
               <InteractiveCue

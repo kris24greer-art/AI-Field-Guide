@@ -77,11 +77,11 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
       {({ activeBend, getCardPhase, jumpToBend, progressBarRef }) => (
         <div className="relative h-full w-full">
           {/* Compact Top-Left Path Title */}
-          <div className="pointer-events-none absolute top-20 left-5 right-5 z-20 sm:top-22 sm:left-8 lg:left-12">
-            <p className={`hero-text-shadow text-xs sm:text-[13px] font-semibold tracking-wide ${accentText}`}>
+          <div className="pointer-events-none absolute top-[72px] left-5 right-5 z-20 sm:top-[76px] sm:left-8 lg:left-12">
+            <p className={`eyebrow-glass-pill text-xs sm:text-[13px] font-semibold tracking-wide ${accentText}`}>
               {sectionKicker}
             </p>
-            <h2 className="hero-text-shadow mt-1 text-lg sm:text-2xl font-semibold tracking-[-0.02em] text-[#F4F6F8]">
+            <h2 className="hero-text-shadow mt-2 text-lg sm:text-2xl font-semibold tracking-[-0.02em] text-[#F4F7FA]">
               {pathTitle}
             </h2>
           </div>
@@ -111,15 +111,15 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                 data-testid={`${id}-bend-card-${bend.number}`}
                 data-visible={isVisible ? 'true' : 'false'}
                 data-phase={phase}
-                className={`glass-panel absolute bottom-26 sm:bottom-24 z-20 w-auto max-w-lg rounded-2xl p-5 sm:p-6 shadow-[0_24px_64px_rgba(0,0,0,0.5)] will-change-transform ${positionClass} ${phaseMotionClass}`}
+                className={`glass-panel absolute bottom-24 sm:bottom-22 z-20 max-h-[calc(100dvh-13.5rem)] overflow-y-auto w-auto max-w-lg rounded-2xl p-5 sm:p-6 will-change-transform ${positionClass} ${phaseMotionClass}`}
               >
-                <div className="flex items-center justify-between gap-3 border-b border-white/12 pb-2.5">
+                <div className="flex items-center justify-between gap-3 border-b border-white/14 pb-2.5">
                   <p className={`text-xs font-semibold tabular-nums ${accentText}`}>
                     <span>Bend {bend.number} of 04</span>
-                    <span className="mx-2 text-white/35" aria-hidden="true">
+                    <span className="mx-2 text-[#BCCAD8]" aria-hidden="true">
                       ·
                     </span>
-                    <span className="font-medium text-[#E4EBF0]">{bend.shortLabel}</span>
+                    <span className="font-medium text-[#DCE5EE]">{bend.shortLabel}</span>
                   </p>
                 </div>
 
@@ -133,14 +133,14 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                     {bend.statCallouts.map((stat) => (
                       <div
                         key={stat.value}
-                        className={`rounded-xl border ${statBorderClass} bg-[#0A0E12]/70 px-3.5 py-2.5`}
+                        className={`rounded-xl border ${statBorderClass} bg-[#0A0E12]/74 px-3.5 py-2.5`}
                       >
                         <p
                           className={`text-xl sm:text-2xl font-semibold leading-tight tracking-[-0.02em] tabular-nums ${accentText}`}
                         >
                           {stat.value}
                         </p>
-                        <p className="mt-0.5 text-[11px] font-medium text-[#C4D0DA]">
+                        <p className="mt-0.5 text-[11px] font-medium text-[#BCCAD8]">
                           {stat.label}
                         </p>
                       </div>
@@ -148,11 +148,11 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                   </div>
                 )}
 
-                <h3 className="mt-3.5 text-lg sm:text-[21px] font-semibold leading-[1.2] tracking-[-0.018em] text-[#F4F6F8]">
+                <h3 className="mt-3.5 text-lg sm:text-[21px] font-semibold leading-[1.2] tracking-[-0.018em] text-[#F4F7FA]">
                   {bend.title}
                 </h3>
 
-                <p className="mt-2 text-[15px] sm:text-base leading-relaxed text-[#E6EDF3]">
+                <p className="mt-2 text-[15px] sm:text-base leading-relaxed text-[#DCE5EE]">
                   {bend.summary}
                 </p>
 
@@ -162,7 +162,7 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                     {bend.pills.map((pill) => (
                       <span
                         key={pill}
-                        className="inline-flex items-start gap-1.5 rounded-xl border border-white/16 bg-white/[0.07] px-3 py-1.5 text-xs sm:text-[13px] font-medium leading-snug text-[#F4F6F8]"
+                        className="inline-flex items-start gap-1.5 rounded-xl border border-white/16 bg-white/[0.07] px-3 py-1.5 text-xs sm:text-[13px] font-medium leading-snug text-[#F4F7FA]"
                       >
                         <Check
                           className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${accentText}`}
@@ -180,7 +180,7 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                     {bend.bullets.map((point) => (
                       <li
                         key={point}
-                        className="flex items-start gap-2 text-sm leading-snug text-[#E6EDF3]"
+                        className="flex items-start gap-2 text-sm leading-snug text-[#DCE5EE]"
                       >
                         <Check className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${accentText}`} aria-hidden="true" />
                         <span>{point}</span>
@@ -191,7 +191,7 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
 
                 {/* Path 1 · Bend 04 Interactive Team Size Pricing Toggle */}
                 {isPath1PricingBend && (
-                  <div className="mt-4 space-y-3 border-t border-white/12 pt-3.5">
+                  <div className="mt-4 space-y-3 border-t border-white/14 pt-3.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <InteractiveCue
                         accent="copper"
@@ -216,7 +216,7 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                             className={`min-h-[38px] rounded-lg border px-2 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2845C] ${
                               selected
                                 ? activePillClass
-                                : 'border-white/15 bg-white/5 text-[#E4EBF0] hover:bg-white/12'
+                                : 'border-white/16 bg-white/5 text-[#DCE5EE] hover:bg-white/12'
                             }`}
                           >
                             {pill.label}
@@ -226,24 +226,24 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                     </div>
 
                     <div
-                      className="rounded-xl border border-white/14 bg-[#0A0E12]/75 p-3.5"
+                      className="rounded-xl border border-white/14 bg-[#0A0E12]/78 p-3.5"
                       data-testid="path-1-live-pricing"
                     >
                       <div className="grid grid-cols-2 gap-3">
                         <div>
-                          <p className="text-[11px] font-medium text-[#A3B1BD]">1-Week Launch Sprint</p>
-                          <p className="mt-0.5 text-xl font-semibold tabular-nums text-[#F4F6F8]">
+                          <p className="text-[11px] font-medium text-[#BCCAD8]">1-Week Launch Sprint</p>
+                          <p className="mt-0.5 text-xl font-semibold tabular-nums text-[#F4F7FA]">
                             {path1Pricing.sprintPrice}
                           </p>
                         </div>
-                        <div className="border-l border-white/10 pl-3">
-                          <p className="text-[11px] font-medium text-[#A3B1BD]">Monthly Advisory</p>
+                        <div className="border-l border-white/12 pl-3">
+                          <p className="text-[11px] font-medium text-[#BCCAD8]">Monthly Advisory</p>
                           <p className="mt-0.5 text-xl font-semibold tabular-nums text-[#F2845C]">
                             {path1Pricing.monthlyPrice}
                           </p>
                         </div>
                       </div>
-                      <p className="mt-2 border-t border-white/10 pt-2 text-xs text-[#C4D0DA]">
+                      <p className="mt-2 border-t border-white/12 pt-2 text-xs text-[#BCCAD8]">
                         {path1Pricing.advisoryFormat}
                       </p>
                     </div>
@@ -252,7 +252,7 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
 
                 {/* Path 2 · Bend 04 Interactive Automation Scope Toggle */}
                 {isPath2ScopeBend && (
-                  <div className="mt-4 space-y-3 border-t border-white/12 pt-3.5">
+                  <div className="mt-4 space-y-3 border-t border-white/14 pt-3.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <InteractiveCue
                         accent="alpine"
@@ -273,7 +273,7 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                         className={`min-h-[38px] rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] ${
                           path2Scope === 'autopilot'
                             ? activePillClass
-                            : 'border-white/15 bg-white/5 text-[#E4EBF0] hover:bg-white/12'
+                            : 'border-white/16 bg-white/5 text-[#DCE5EE] hover:bg-white/12'
                         }`}
                       >
                         Operations Autopilot
@@ -287,7 +287,7 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                         className={`min-h-[38px] rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] ${
                           path2Scope === 'custom'
                             ? activePillClass
-                            : 'border-white/15 bg-white/5 text-[#E4EBF0] hover:bg-white/12'
+                            : 'border-white/16 bg-white/5 text-[#DCE5EE] hover:bg-white/12'
                         }`}
                       >
                         Custom Multi-Step Workflows
@@ -295,7 +295,7 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                     </div>
 
                     <div
-                      className="rounded-xl border border-white/14 bg-[#0A0E12]/75 p-3.5"
+                      className="rounded-xl border border-white/14 bg-[#0A0E12]/78 p-3.5"
                       data-testid="path-2-live-scope"
                     >
                       {path2Scope === 'autopilot' ? (
@@ -304,11 +304,11 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                             <span className="text-xs font-semibold text-[#64C8F0]">
                               Operations Autopilot
                             </span>
-                            <span className="text-base sm:text-lg font-semibold tabular-nums text-[#F4F6F8]">
+                            <span className="text-base sm:text-lg font-semibold tabular-nums text-[#F4F7FA]">
                               $500 setup + $149/mo
                             </span>
                           </div>
-                          <p className="mt-1.5 text-xs sm:text-[13px] leading-relaxed text-[#E6EDF3]">
+                          <p className="mt-1.5 text-xs sm:text-[13px] leading-relaxed text-[#DCE5EE]">
                             Instant missed-call &amp; web-lead follow-up, CRM-to-scheduling sync,
                             automated reminders, invoice/review triggers &amp; quote follow-ups wired
                             into your existing tools.
@@ -320,11 +320,11 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                             <span className="text-xs font-semibold text-[#64C8F0]">
                               Custom Multi-Step Workflows
                             </span>
-                            <span className="text-sm sm:text-base font-semibold text-[#F4F6F8]">
+                            <span className="text-sm sm:text-base font-semibold text-[#F4F7FA]">
                               Flat scoped quote
                             </span>
                           </div>
-                          <p className="mt-1.5 text-xs sm:text-[13px] leading-relaxed text-[#E6EDF3]">
+                          <p className="mt-1.5 text-xs sm:text-[13px] leading-relaxed text-[#DCE5EE]">
                             Custom multi-step app integrations, quote-to-invoice handoffs &amp;
                             automated reporting that eliminate manual copy-paste across your stack.
                           </p>
@@ -336,7 +336,7 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
 
                 {/* Verified Primary Source Citations */}
                 {bend.citations && bend.citations.length > 0 && (
-                  <div className="mt-3.5 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-white/10 pt-2.5">
+                  <div className="mt-3.5 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-white/12 pt-2.5">
                     {bend.citations.map((cite) => (
                       <a
                         key={cite.url}
@@ -344,7 +344,7 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                         target="_blank"
                         rel="noopener noreferrer"
                         tabIndex={isVisible ? 0 : -1}
-                        className="inline-flex items-center gap-1 text-[11px] font-medium text-[#C4D0DA] hover:text-[#64C8F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] rounded"
+                        className="inline-flex items-center gap-1 text-[11px] font-medium text-[#BCCAD8] hover:text-[#64C8F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] rounded"
                       >
                         <span>Source: {cite.label}</span>
                         <ArrowUpRight className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -375,7 +375,7 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
 
           {/* Sleek Minimal Floating Bottom River Waypoints Pill Bar */}
           <div className="pointer-events-auto absolute bottom-5 left-1/2 z-30 -translate-x-1/2 max-w-[calc(100%-1rem)]">
-            <div className="glass-panel-compact rounded-2xl sm:rounded-full px-2.5 pt-1.5 pb-1.5 shadow-[0_12px_36px_rgba(0,0,0,0.45)]">
+            <div className="glass-panel-compact rounded-2xl sm:rounded-full px-2.5 pt-1.5 pb-1.5">
               <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-2">
                 <InteractiveCue
                   variant="inline"
@@ -384,7 +384,7 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                   label="Click any bend to jump"
                   className="px-1.5 text-[10.5px] sm:text-[11px] whitespace-nowrap"
                 />
-                <span className="hidden sm:inline h-3.5 w-px bg-white/15" aria-hidden="true" />
+                <span className="hidden sm:inline h-3.5 w-px bg-white/18" aria-hidden="true" />
                 <div
                   className="flex items-center gap-1 sm:gap-1.5"
                   role="tablist"
@@ -405,7 +405,7 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                         className={`min-h-[34px] rounded-full px-2.5 sm:px-3.5 py-1 text-xs font-semibold tabular-nums transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
                           isActive
                             ? `${activeWaypointClass} ${activePulseClass}`
-                            : 'text-[#E4EBF0]/85 hover:bg-white/10 hover:text-white'
+                            : 'text-[#DCE5EE] hover:bg-white/10 hover:text-white'
                         }`}
                       >
                         Bend {bend.number}

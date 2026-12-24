@@ -48,7 +48,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
   const [videoFailed, setVideoFailed] = useState(false);
 
   const bookendVideoUrl = useBlobVideoUrl(
-    '/media/hero-lake-loop-video.mp4?v=5',
+    '/media/hero-lake-loop-video.mp4?v=6',
     !reducedMotion && shouldLoadVideo
   );
 
@@ -207,16 +207,20 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
         <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-8 lg:px-10">
           <SectionPhaseReveal>
             <div className="max-w-2xl">
-              <p className="hero-text-shadow text-[13px] font-medium tracking-wide text-[#F4F6F8]/95">
-                06. Start a Conversation · Central Point, Oregon
+              <p className="eyebrow-glass-pill text-[12.5px] sm:text-[13px] font-medium tracking-wide text-[#F4F7FA]">
+                <span>06. Start a Conversation</span>
+                <span className="text-[#BCCAD8]" aria-hidden="true">
+                  ·
+                </span>
+                <span className="text-[#DCE5EE]">Central Point, Oregon</span>
               </p>
               <h2
                 id="consultation-heading"
-                className="hero-text-shadow mt-2.5 text-[clamp(1.85rem,3.6vw,2.75rem)] font-semibold leading-[1.12] tracking-[-0.02em] text-[#F4F6F8]"
+                className="hero-text-shadow mt-3 text-[clamp(1.85rem,3.6vw,2.75rem)] font-semibold leading-[1.12] tracking-[-0.02em] text-[#F4F7FA]"
               >
                 Book a free 15-minute call
               </h2>
-              <p className="hero-text-shadow mt-3 text-[15px] sm:text-base leading-relaxed text-[#E6EDF3]">
+              <p className="hero-text-shadow mt-3 text-[15px] sm:text-base leading-relaxed text-[#F4F7FA]">
                 Tell me a little about your business and what is eating up your week. We will walk
                 through your options in plain English—and if AI is not the right move yet, I will tell
                 you straight.
@@ -227,7 +231,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
           <SectionPhaseReveal delayMs={90}>
             <div className="mt-10 grid gap-7 lg:grid-cols-12 items-start">
             {/* Frosted-Glass Consultation Form Column */}
-            <div className="glass-panel rounded-2xl p-6 sm:p-8 lg:col-span-7 shadow-[0_24px_64px_rgba(0,0,0,0.5)]">
+            <div className="glass-panel rounded-2xl p-6 sm:p-8 lg:col-span-7">
               {submittedValues ? (
                 <div
                   className="space-y-6"
@@ -241,12 +245,12 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
                       aria-hidden="true"
                     />
                     <div>
-                      <h3 className="text-xl font-semibold text-[#F4F6F8]">
+                      <h3 className="text-xl font-semibold text-[#F4F7FA]">
                         Request ready for Kris
                       </h3>
-                      <p className="mt-2 text-sm sm:text-[15px] leading-relaxed text-[#D8E1E8]">
+                      <p className="mt-2 text-sm sm:text-[15px] leading-relaxed text-[#DCE5EE]">
                         Thanks, {submittedValues.fullName}. Your details for{' '}
-                        <span className="font-semibold text-[#F4F6F8]">
+                        <span className="font-semibold text-[#F4F7FA]">
                           {submittedValues.businessName}
                         </span>{' '}
                         ({formatInterestLabel(submittedValues.interest)}) are logged below. Because
@@ -256,21 +260,21 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
                     </div>
                   </div>
 
-                  <dl className="grid gap-3 border-y border-white/12 py-4 text-sm sm:grid-cols-2">
+                  <dl className="grid gap-3 border-y border-white/14 py-4 text-sm sm:grid-cols-2">
                     <div>
-                      <dt className="text-xs text-[#A3B1BD]">Contact</dt>
-                      <dd className="mt-1 font-medium text-[#F4F6F8]">{submittedValues.contact}</dd>
+                      <dt className="text-xs text-[#BCCAD8]">Contact</dt>
+                      <dd className="mt-1 font-medium text-[#F4F7FA]">{submittedValues.contact}</dd>
                     </div>
                     <div>
-                      <dt className="text-xs text-[#A3B1BD]">Interested In</dt>
-                      <dd className="mt-1 font-medium text-[#F4F6F8]">
+                      <dt className="text-xs text-[#BCCAD8]">Interested In</dt>
+                      <dd className="mt-1 font-medium text-[#F4F7FA]">
                         {formatInterestLabel(submittedValues.interest)}
                       </dd>
                     </div>
                     {submittedValues.note.trim() && (
                       <div className="sm:col-span-2">
-                        <dt className="text-xs text-[#A3B1BD]">Note</dt>
-                        <dd className="mt-1 text-[#D8E1E8]">{submittedValues.note}</dd>
+                        <dt className="text-xs text-[#BCCAD8]">Note</dt>
+                        <dd className="mt-1 text-[#DCE5EE]">{submittedValues.note}</dd>
                       </div>
                     )}
                   </dl>
@@ -278,7 +282,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
                   <div className="flex flex-wrap items-center gap-3">
                     <a
                       href={buildConsultationMailto(submittedValues)}
-                      className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-lg bg-[#F4F6F8] px-5 py-2.5 text-sm font-semibold text-[#0A0E12] hover:bg-white transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
+                      className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-lg bg-[#F4F7FA] px-5 py-2.5 text-sm font-semibold text-[#0A0E12] hover:bg-white transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
                     >
                       <Mail className="h-4 w-4" aria-hidden="true" />
                       <span>Send Pre-Filled Email to Kris</span>
@@ -286,7 +290,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
 
                     <a
                       href={CONTACT_INFO.phoneHref}
-                      className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-lg border border-white/18 bg-white/6 px-5 py-2.5 text-sm font-semibold text-[#F4F6F8] hover:bg-white/14 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
+                      className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-lg border border-white/18 bg-white/6 px-5 py-2.5 text-sm font-semibold text-[#F4F7FA] hover:bg-white/14 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
                     >
                       <Phone className="h-4 w-4" aria-hidden="true" />
                       <span>Call {CONTACT_INFO.phoneDisplay}</span>
@@ -295,7 +299,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
                     <button
                       type="button"
                       onClick={handleReset}
-                      className="min-h-[44px] px-3 text-xs font-medium text-[#A3B1BD] hover:text-[#F4F6F8] transition-colors"
+                      className="min-h-[44px] px-3 text-xs font-medium text-[#BCCAD8] hover:text-[#F4F7FA] transition-colors"
                     >
                       Edit details
                     </button>
@@ -307,7 +311,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
                     <div>
                       <label
                         htmlFor="consult-full-name"
-                        className="block text-sm font-medium text-[#F4F6F8]"
+                        className="block text-sm font-medium text-[#F4F7FA]"
                       >
                         Full Name
                       </label>
@@ -325,7 +329,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
                         placeholder="e.g., Jordan Vance"
                         aria-invalid={Boolean(errors.fullName)}
                         aria-describedby={errors.fullName ? 'err-full-name' : undefined}
-                        className="mt-2 block min-h-[46px] w-full rounded-xl border border-white/16 bg-[#0A0E12]/70 px-4 py-2.5 text-sm text-[#F4F6F8] placeholder:text-[#A3B1BD]/65 focus:border-[#64C8F0] focus:outline-none focus:ring-2 focus:ring-[#64C8F0]/35"
+                        className="mt-2 block min-h-[46px] w-full rounded-xl border border-white/18 bg-[#0A0E12]/78 px-4 py-2.5 text-sm text-[#F4F7FA] placeholder:text-[#BCCAD8]/90 focus:border-[#64C8F0] focus:outline-none focus:ring-2 focus:ring-[#64C8F0]/35"
                       />
                       {errors.fullName && (
                         <p id="err-full-name" role="alert" className="mt-1.5 text-xs font-medium text-[#F2845C]">
@@ -337,7 +341,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
                     <div>
                       <label
                         htmlFor="consult-business-name"
-                        className="block text-sm font-medium text-[#F4F6F8]"
+                        className="block text-sm font-medium text-[#F4F7FA]"
                       >
                         Business Name
                       </label>
@@ -356,7 +360,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
                         placeholder="e.g., Applegate Ridge Plumbing"
                         aria-invalid={Boolean(errors.businessName)}
                         aria-describedby={errors.businessName ? 'err-business-name' : undefined}
-                        className="mt-2 block min-h-[46px] w-full rounded-xl border border-white/16 bg-[#0A0E12]/70 px-4 py-2.5 text-sm text-[#F4F6F8] placeholder:text-[#A3B1BD]/65 focus:border-[#64C8F0] focus:outline-none focus:ring-2 focus:ring-[#64C8F0]/35"
+                        className="mt-2 block min-h-[46px] w-full rounded-xl border border-white/18 bg-[#0A0E12]/78 px-4 py-2.5 text-sm text-[#F4F7FA] placeholder:text-[#BCCAD8]/90 focus:border-[#64C8F0] focus:outline-none focus:ring-2 focus:ring-[#64C8F0]/35"
                       />
                       {errors.businessName && (
                         <p id="err-business-name" role="alert" className="mt-1.5 text-xs font-medium text-[#F2845C]">
@@ -369,7 +373,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
                   <div>
                     <label
                       htmlFor="consult-contact"
-                      className="block text-sm font-medium text-[#F4F6F8]"
+                      className="block text-sm font-medium text-[#F4F7FA]"
                     >
                       Email or Phone
                     </label>
@@ -386,7 +390,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
                       placeholder="name@company.com or (541) 555-0199"
                       aria-invalid={Boolean(errors.contact)}
                       aria-describedby={errors.contact ? 'err-contact' : undefined}
-                      className="mt-2 block min-h-[46px] w-full rounded-xl border border-white/16 bg-[#0A0E12]/70 px-4 py-2.5 text-sm text-[#F4F6F8] placeholder:text-[#A3B1BD]/65 focus:border-[#64C8F0] focus:outline-none focus:ring-2 focus:ring-[#64C8F0]/35"
+                      className="mt-2 block min-h-[46px] w-full rounded-xl border border-white/18 bg-[#0A0E12]/78 px-4 py-2.5 text-sm text-[#F4F7FA] placeholder:text-[#BCCAD8]/90 focus:border-[#64C8F0] focus:outline-none focus:ring-2 focus:ring-[#64C8F0]/35"
                     />
                     {errors.contact && (
                       <p id="err-contact" role="alert" className="mt-1.5 text-xs font-medium text-[#F2845C]">
@@ -398,7 +402,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
                   {/* Interactive 1-Tap Interest Pill Buttons */}
                   <fieldset>
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <legend className="text-sm font-medium text-[#F4F6F8]">
+                      <legend className="text-sm font-medium text-[#F4F7FA]">
                         Interested In
                       </legend>
                       <InteractiveCue
@@ -421,7 +425,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
                             ? 'border-[#F2845C] bg-[#E0633C] text-[#0A0E12]'
                             : pill.value === 'path-2'
                             ? 'border-[#64C8F0] bg-[#3AA7D6] text-[#0A0E12]'
-                            : 'border-[#F4F6F8] bg-[#F4F6F8] text-[#0A0E12]';
+                            : 'border-[#F4F7FA] bg-[#F4F7FA] text-[#0A0E12]';
 
                         return (
                           <button
@@ -433,7 +437,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
                             className={`min-h-[40px] rounded-full border px-4 py-1.5 text-xs sm:text-[13px] font-semibold transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] ${
                               isSelected
                                 ? activeStyle
-                                : 'border-white/16 bg-[#0A0E12]/65 text-[#E4EBF0] hover:border-white/30 hover:bg-white/10'
+                                : 'border-white/18 bg-[#0A0E12]/72 text-[#DCE5EE] hover:border-white/32 hover:bg-white/10'
                             }`}
                           >
                             {pill.label}
@@ -446,7 +450,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
                   <div>
                     <label
                       htmlFor="consult-note"
-                      className="block text-sm font-medium text-[#F4F6F8]"
+                      className="block text-sm font-medium text-[#F4F7FA]"
                     >
                       Optional Note
                     </label>
@@ -457,7 +461,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
                       value={note}
                       onChange={(e) => setNote(e.target.value)}
                       placeholder="What takes up the most time in your week right now? (Optional)"
-                      className="mt-2 block w-full rounded-xl border border-white/16 bg-[#0A0E12]/70 px-4 py-3 text-sm text-[#F4F6F8] placeholder:text-[#A3B1BD]/65 focus:border-[#64C8F0] focus:outline-none focus:ring-2 focus:ring-[#64C8F0]/35"
+                      className="mt-2 block w-full rounded-xl border border-white/18 bg-[#0A0E12]/78 px-4 py-3 text-sm text-[#F4F7FA] placeholder:text-[#BCCAD8]/90 focus:border-[#64C8F0] focus:outline-none focus:ring-2 focus:ring-[#64C8F0]/35"
                     />
                   </div>
 
@@ -484,7 +488,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
                         }}
                         className="mt-0.5 h-5 w-5 shrink-0 rounded border-white/30 bg-[#0A0E12] accent-[#3AA7D6] focus:outline-none focus:ring-2 focus:ring-[#64C8F0]"
                       />
-                      <span className="text-xs sm:text-[13px] leading-relaxed text-[#E6EDF3]">
+                      <span className="text-xs sm:text-[13px] leading-relaxed text-[#DCE5EE]">
                         I agree to the{' '}
                         <button
                           type="button"
@@ -521,11 +525,11 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
                     <button
                       type="submit"
                       data-testid="consult-submit-btn"
-                      className="inline-flex min-h-[48px] items-center justify-center rounded-lg bg-[#F4F6F8] px-6 py-3 text-sm font-semibold text-[#0A0E12] hover:bg-white transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0E12]"
+                      className="inline-flex min-h-[48px] items-center justify-center rounded-lg bg-[#F4F7FA] px-6 py-3 text-sm font-semibold text-[#0A0E12] hover:bg-white transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0E12]"
                     >
                       Request 15-Min Call
                     </button>
-                    <p className="text-xs text-[#E6EDF3]">
+                    <p className="text-xs text-[#DCE5EE]">
                       Direct response from Kris · Never sold or shared.
                     </p>
                   </div>
@@ -534,27 +538,27 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
             </div>
 
             {/* Frosted-Glass Direct Local Contact Card */}
-            <aside className="glass-panel rounded-2xl p-6 sm:p-8 lg:col-span-5 shadow-[0_24px_64px_rgba(0,0,0,0.5)]">
+            <aside className="glass-panel rounded-2xl p-6 sm:p-8 lg:col-span-5">
               <p className="text-xs font-semibold tracking-wide text-[#64C8F0]">
                 Direct Local Contact
               </p>
-              <h3 className="mt-2 text-2xl font-semibold text-[#F4F6F8]">
+              <h3 className="mt-2 text-2xl font-semibold text-[#F4F7FA]">
                 {CONTACT_INFO.founder}
               </h3>
-              <p className="mt-1 text-sm font-medium text-[#D8E1E8]">{CONTACT_INFO.role}</p>
+              <p className="mt-1 text-sm font-medium text-[#DCE5EE]">{CONTACT_INFO.role}</p>
 
-              <div className="mt-6 space-y-4 border-t border-white/12 pt-6 text-sm">
+              <div className="mt-6 space-y-4 border-t border-white/14 pt-6 text-sm">
                 <div className="flex items-start gap-3">
                   <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#64C8F0]" aria-hidden="true" />
                   <div>
-                    <p className="font-medium text-[#F4F6F8]">{CONTACT_INFO.location}</p>
-                    <p className="mt-0.5 text-xs text-[#D8E1E8]">{CONTACT_INFO.serviceArea}</p>
+                    <p className="font-medium text-[#F4F7FA]">{CONTACT_INFO.location}</p>
+                    <p className="mt-0.5 text-xs text-[#BCCAD8]">{CONTACT_INFO.serviceArea}</p>
                   </div>
                 </div>
 
                 <a
                   href={`mailto:${CONTACT_INFO.email}`}
-                  className="flex min-h-[40px] items-center gap-3 text-[#F4F6F8] hover:text-[#64C8F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] rounded"
+                  className="flex min-h-[40px] items-center gap-3 text-[#F4F7FA] hover:text-[#64C8F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] rounded"
                 >
                   <Mail className="h-4 w-4 shrink-0 text-[#64C8F0]" aria-hidden="true" />
                   <span>{CONTACT_INFO.email}</span>
@@ -562,7 +566,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
 
                 <a
                   href={CONTACT_INFO.phoneHref}
-                  className="flex min-h-[40px] items-center gap-3 tabular-nums text-[#F4F6F8] hover:text-[#64C8F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] rounded"
+                  className="flex min-h-[40px] items-center gap-3 tabular-nums text-[#F4F7FA] hover:text-[#64C8F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] rounded"
                 >
                   <Phone className="h-4 w-4 shrink-0 text-[#64C8F0]" aria-hidden="true" />
                   <span>{CONTACT_INFO.phoneDisplay}</span>
@@ -572,14 +576,14 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
                   href={CONTACT_INFO.mainSiteUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex min-h-[40px] items-center gap-3 text-[#D8E1E8] hover:text-[#F4F6F8] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] rounded"
+                  className="flex min-h-[40px] items-center gap-3 text-[#DCE5EE] hover:text-[#F4F7FA] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] rounded"
                 >
                   <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>Main Website: {CONTACT_INFO.mainSiteLabel}</span>
                 </a>
               </div>
 
-              <div className="mt-6 border-t border-white/12 pt-5 text-sm leading-relaxed text-[#E6EDF3]">
+              <div className="mt-6 border-t border-white/14 pt-5 text-sm leading-relaxed text-[#DCE5EE]">
                 Prefer a quick phone call or coffee in Central Point or Medford? Reach out directly
                 anytime—no call centers, no outsourced account managers.
               </div>
@@ -590,19 +594,19 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
       </section>
 
       {/* Slim Clean Obsidian Footer Bar with Privacy Note, Legal Modals & Clickable Research Citations */}
-      <footer className="border-t border-white/10 bg-[#0A0E12] py-10">
+      <footer className="border-t border-white/12 bg-[#0A0E12] py-10">
         <div className="mx-auto max-w-6xl px-5 sm:px-8 lg:px-10">
           <div className="grid gap-8 md:grid-cols-12">
             <div className="md:col-span-5 space-y-2.5">
-              <p className="text-sm font-semibold text-[#F4F6F8]">
+              <p className="text-sm font-semibold text-[#F4F7FA]">
                 KCG Consulting · AI Field Guide
               </p>
-              <p className="text-xs leading-relaxed text-[#E6EDF3]/90 max-w-sm">
+              <p className="text-xs leading-relaxed text-[#DCE5EE] max-w-sm">
                 Privacy &amp; No-Spam Note: Your contact information is only used to reply to your
                 consultation request. We never sell client lists, run automated spam drips, or train
                 public AI models on your business data.
               </p>
-              <p className="text-xs text-[#C4D0DA]">
+              <p className="text-xs text-[#BCCAD8]">
                 Central Point, OR ·{' '}
                 <a
                   href={`mailto:${CONTACT_INFO.email}`}
@@ -621,7 +625,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
             </div>
 
             <div className="md:col-span-7">
-              <p className="text-xs font-semibold text-[#F4F6F8]">
+              <p className="text-xs font-semibold text-[#F4F7FA]">
                 Cited Primary Research Sources (2023–2026)
               </p>
               <ul className="mt-2.5 grid gap-2 sm:grid-cols-2">
@@ -631,7 +635,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
                       href={cite.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs text-[#C4D0DA] hover:text-[#64C8F0] transition-colors"
+                      className="inline-flex items-center gap-1 text-xs text-[#BCCAD8] hover:text-[#64C8F0] transition-colors"
                     >
                       <span>{cite.label}</span>
                       <ArrowUpRight className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -642,7 +646,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
             </div>
           </div>
 
-          <div className="mt-8 flex flex-col gap-4 border-t border-white/10 pt-5 text-xs text-[#C4D0DA]">
+          <div className="mt-8 flex flex-col gap-4 border-t border-white/12 pt-5 text-xs text-[#BCCAD8]">
             {/* Legal & Privacy Policy Modal Links */}
             <div
               className="flex flex-wrap items-center gap-x-5 gap-y-2"
@@ -652,7 +656,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
                 type="button"
                 data-testid="footer-legal-privacy"
                 onClick={() => setActiveLegalPolicy('privacy')}
-                className="font-medium text-[#E6EDF3] hover:text-[#64C8F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] rounded"
+                className="font-medium text-[#DCE5EE] hover:text-[#64C8F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] rounded"
               >
                 Privacy Policy
               </button>
@@ -660,7 +664,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
                 type="button"
                 data-testid="footer-legal-terms"
                 onClick={() => setActiveLegalPolicy('terms')}
-                className="font-medium text-[#E6EDF3] hover:text-[#64C8F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] rounded"
+                className="font-medium text-[#DCE5EE] hover:text-[#64C8F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] rounded"
               >
                 Terms of Service
               </button>
@@ -668,7 +672,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
                 type="button"
                 data-testid="footer-legal-disclaimer"
                 onClick={() => setActiveLegalPolicy('disclaimer')}
-                className="font-medium text-[#E6EDF3] hover:text-[#64C8F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] rounded"
+                className="font-medium text-[#DCE5EE] hover:text-[#64C8F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] rounded"
               >
                 AI &amp; Results Disclaimer
               </button>
@@ -676,7 +680,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
                 type="button"
                 data-testid="footer-legal-accessibility"
                 onClick={() => setActiveLegalPolicy('accessibility')}
-                className="font-medium text-[#E6EDF3] hover:text-[#64C8F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] rounded"
+                className="font-medium text-[#DCE5EE] hover:text-[#64C8F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] rounded"
               >
                 Accessibility Statement
               </button>
@@ -690,7 +694,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
                   onClick={(e) => {
                     if (springScrollToHash('#why-ai')) e.preventDefault();
                   }}
-                  className="hover:text-[#F4F6F8] transition-colors"
+                  className="hover:text-[#F4F7FA] transition-colors"
                 >
                   Why AI
                 </a>
@@ -699,7 +703,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
                   onClick={(e) => {
                     if (springScrollToHash('#path-1')) e.preventDefault();
                   }}
-                  className="hover:text-[#F4F6F8] transition-colors"
+                  className="hover:text-[#F4F7FA] transition-colors"
                 >
                   Path 1
                 </a>
@@ -708,7 +712,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
                   onClick={(e) => {
                     if (springScrollToHash('#path-2')) e.preventDefault();
                   }}
-                  className="hover:text-[#F4F6F8] transition-colors"
+                  className="hover:text-[#F4F7FA] transition-colors"
                 >
                   Path 2
                 </a>
@@ -717,7 +721,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
                   onClick={(e) => {
                     if (springScrollToHash('#find-your-fit')) e.preventDefault();
                   }}
-                  className="hover:text-[#F4F6F8] transition-colors"
+                  className="hover:text-[#F4F7FA] transition-colors"
                 >
                   Find Your Fit
                 </a>
@@ -725,7 +729,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
                   href={CONTACT_INFO.mainSiteUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-[#F4F6F8] transition-colors"
+                  className="hover:text-[#F4F7FA] transition-colors"
                 >
                   kcgconsultingor.com
                 </a>

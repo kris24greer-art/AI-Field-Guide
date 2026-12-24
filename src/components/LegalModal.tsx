@@ -161,12 +161,12 @@ export const LegalModal: React.FC<LegalModalProps> = ({ activePolicy, onClose })
         data-testid={`legal-modal-${activePolicy}`}
         className="glass-panel relative flex max-h-[85dvh] w-full max-w-2xl flex-col rounded-2xl shadow-[0_28px_80px_rgba(0,0,0,0.7)]"
       >
-        <div className="flex items-start justify-between gap-4 border-b border-white/14 px-6 py-5">
+        <div className="flex items-start justify-between gap-4 border-b border-white/16 px-6 py-5">
           <div>
             <p className="text-xs font-semibold tracking-wide text-[#64C8F0]">{doc.updated}</p>
             <h2
               id="legal-modal-title"
-              className="mt-1 text-xl sm:text-2xl font-semibold tracking-[-0.018em] text-[#F4F6F8]"
+              className="mt-1 text-xl sm:text-2xl font-semibold tracking-[-0.018em] text-[#F4F7FA]"
             >
               {doc.title}
             </h2>
@@ -178,7 +178,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({ activePolicy, onClose })
             onClick={onClose}
             aria-label={`Close ${doc.title}`}
             data-testid="legal-modal-close"
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/6 text-[#F4F6F8] hover:bg-white/14 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-white/16 bg-white/6 text-[#F4F7FA] hover:bg-white/14 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -187,22 +187,22 @@ export const LegalModal: React.FC<LegalModalProps> = ({ activePolicy, onClose })
         <div className="overflow-y-auto px-6 py-5 space-y-5">
           {doc.sections.map((section) => (
             <section key={section.heading}>
-              <h3 className="text-sm sm:text-[15px] font-semibold text-[#F4F6F8]">
+              <h3 className="text-sm sm:text-[15px] font-semibold text-[#F4F7FA]">
                 {section.heading}
               </h3>
-              <p className="mt-1.5 text-[15px] leading-relaxed text-[#E6EDF3]">{section.body}</p>
+              <p className="mt-1.5 text-[15px] leading-relaxed text-[#DCE5EE]">{section.body}</p>
             </section>
           ))}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/14 px-6 py-4">
-          <p className="text-xs text-[#C4D0DA]">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/16 px-6 py-4">
+          <p className="text-xs text-[#BCCAD8]">
             KCG Consulting · Central Point, OR · {CONTACT_INFO.email}
           </p>
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex min-h-[40px] items-center justify-center rounded-lg bg-[#F4F6F8] px-4 py-2 text-xs sm:text-sm font-semibold text-[#0A0E12] hover:bg-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
+            className="inline-flex min-h-[40px] items-center justify-center rounded-lg bg-[#F4F7FA] px-4 py-2 text-xs sm:text-sm font-semibold text-[#0A0E12] hover:bg-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
           >
             Close
           </button>

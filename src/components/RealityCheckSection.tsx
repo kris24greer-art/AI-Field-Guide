@@ -131,15 +131,15 @@ export const RealityCheckSection: React.FC = () => {
           return (
           <div className="relative h-full w-full">
             {/* Compact Top-Left Editorial Header */}
-            <div className="pointer-events-none absolute top-20 left-5 right-5 z-20 sm:top-22 sm:left-8 lg:left-12 max-w-xl">
-              <p className="hero-text-shadow text-xs sm:text-[13px] font-medium tracking-wide text-[#F4F6F8]/95">
+            <div className="pointer-events-none absolute top-[72px] left-5 right-5 z-20 sm:top-[76px] sm:left-8 lg:left-12 max-w-xl">
+              <p className="eyebrow-glass-pill text-xs sm:text-[13px] font-medium tracking-wide text-[#F4F7FA]">
                 <span>01. The Reality Check</span>
-                <span className="mx-2 text-white/50" aria-hidden="true">
+                <span className="text-[#BCCAD8]" aria-hidden="true">
                   ·
                 </span>
-                <span>Plain English, Zero Buzzwords</span>
+                <span className="text-[#DCE5EE]">Plain English, Zero Buzzwords</span>
               </p>
-              <h2 className="hero-text-shadow mt-1.5 text-xl sm:text-3xl font-semibold leading-[1.14] tracking-[-0.02em] text-[#F4F6F8]">
+              <h2 className="hero-text-shadow mt-2 text-xl sm:text-3xl font-semibold leading-[1.14] tracking-[-0.02em] text-[#F4F7FA]">
                 What practical AI actually looks like on a Tuesday afternoon.
               </h2>
             </div>
@@ -150,15 +150,15 @@ export const RealityCheckSection: React.FC = () => {
               data-testid="reality-beat-0"
               data-visible={activeBend === 0 ? 'true' : 'false'}
               data-phase={beat0Phase}
-              className={`glass-panel absolute bottom-22 sm:bottom-24 left-4 right-4 mx-auto md:mx-0 md:right-auto md:left-8 lg:left-12 z-20 w-auto max-w-xl rounded-2xl p-5 sm:p-6 shadow-[0_24px_64px_rgba(0,0,0,0.5)] will-change-transform ${phaseClass(beat0Phase)}`}
+              className={`glass-panel absolute bottom-22 sm:bottom-24 left-4 right-4 mx-auto md:mx-0 md:right-auto md:left-8 lg:left-12 z-20 w-auto max-w-xl rounded-2xl p-5 sm:p-6 will-change-transform ${phaseClass(beat0Phase)}`}
             >
               <p className="text-xs font-semibold tracking-wide text-[#64C8F0]">
                 01 · Why You&apos;re Seeing Competitors Move Faster
               </p>
-              <h3 className="mt-2 text-2xl sm:text-[28px] font-semibold leading-[1.12] tracking-[-0.02em] text-[#F4F6F8]">
+              <h3 className="mt-2 text-2xl sm:text-[28px] font-semibold leading-[1.12] tracking-[-0.02em] text-[#F4F7FA]">
                 They didn&apos;t hire 3 more office staff.
               </h3>
-              <p className="mt-2.5 text-[15px] sm:text-base leading-relaxed text-[#E6EDF3]">
+              <p className="mt-2.5 text-[15px] sm:text-base leading-relaxed text-[#DCE5EE]">
                 Practical AI is quietly giving everyday local shops hours back every single
                 week—without adding payroll.
               </p>
@@ -168,12 +168,12 @@ export const RealityCheckSection: React.FC = () => {
                 {BEAT_1_PILLS.map((pill) => (
                   <div
                     key={pill.value}
-                    className="rounded-xl border border-white/12 bg-[#0A0E12]/70 px-3 py-2.5"
+                    className="rounded-xl border border-white/14 bg-[#0A0E12]/74 px-3 py-2.5"
                   >
                     <p className="text-base sm:text-lg font-semibold tabular-nums text-[#64C8F0]">
                       {pill.value}
                     </p>
-                    <p className="mt-0.5 text-xs leading-snug text-[#E6EDF3]">{pill.label}</p>
+                    <p className="mt-0.5 text-xs leading-snug text-[#DCE5EE]">{pill.label}</p>
                   </div>
                 ))}
               </div>
@@ -182,7 +182,7 @@ export const RealityCheckSection: React.FC = () => {
                 type="button"
                 tabIndex={activeBend === 0 ? 0 : -1}
                 onClick={() => jumpToBend(1)}
-                className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#F4F6F8] hover:text-[#64C8F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] rounded"
+                className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#F4F7FA] hover:text-[#64C8F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] rounded"
               >
                 <span>Keep scrolling to see how it works</span>
                 <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
@@ -195,15 +195,15 @@ export const RealityCheckSection: React.FC = () => {
               data-testid="reality-beat-1"
               data-visible={activeBend === 1 ? 'true' : 'false'}
               data-phase={beat1Phase}
-              className={`glass-panel absolute bottom-22 sm:bottom-24 left-4 right-4 mx-auto md:mx-0 md:left-auto md:right-8 lg:right-12 z-20 w-auto max-w-xl rounded-2xl p-5 sm:p-6 shadow-[0_24px_64px_rgba(0,0,0,0.5)] will-change-transform ${phaseClass(beat1Phase)}`}
+              className={`glass-panel absolute bottom-22 sm:bottom-24 left-4 right-4 mx-auto md:mx-0 md:left-auto md:right-8 lg:right-12 z-20 w-auto max-w-xl rounded-2xl p-5 sm:p-6 will-change-transform ${phaseClass(beat1Phase)}`}
             >
               <p className="text-xs font-semibold tracking-wide text-[#F2845C]">
                 02 · Plain English, Zero Hype
               </p>
-              <h3 className="mt-2 text-2xl sm:text-[28px] font-semibold leading-[1.12] tracking-[-0.02em] text-[#F4F6F8]">
+              <h3 className="mt-2 text-2xl sm:text-[28px] font-semibold leading-[1.12] tracking-[-0.02em] text-[#F4F7FA]">
                 No robots. No IT department. No gimmicks.
               </h3>
-              <p className="mt-2.5 text-[15px] sm:text-base leading-relaxed text-[#E6EDF3]">
+              <p className="mt-2.5 text-[15px] sm:text-base leading-relaxed text-[#DCE5EE]">
                 Keep your crew, keep your voice, and start with 1–2 real bottlenecks in a single
                 week.
               </p>
@@ -213,18 +213,18 @@ export const RealityCheckSection: React.FC = () => {
                 {BEAT_2_CHIPS.map((chip) => (
                   <div
                     key={chip.title}
-                    className="rounded-xl border border-white/12 bg-[#0A0E12]/70 px-3 py-2.5"
+                    className="rounded-xl border border-white/14 bg-[#0A0E12]/74 px-3 py-2.5"
                   >
                     <div className="flex items-center gap-1.5">
                       <ShieldCheck
                         className="h-3.5 w-3.5 shrink-0 text-[#F2845C]"
                         aria-hidden="true"
                       />
-                      <p className="text-xs font-semibold leading-snug text-[#F4F6F8]">
+                      <p className="text-xs font-semibold leading-snug text-[#F4F7FA]">
                         {chip.title}
                       </p>
                     </div>
-                    <p className="mt-1 text-xs leading-snug text-[#E6EDF3]/90">{chip.sub}</p>
+                    <p className="mt-1 text-xs leading-snug text-[#DCE5EE]">{chip.sub}</p>
                   </div>
                 ))}
               </div>
@@ -232,7 +232,7 @@ export const RealityCheckSection: React.FC = () => {
 
             {/* Minimal Floating Bottom Waypoint Pill Bar */}
             <div className="pointer-events-auto absolute bottom-5 left-1/2 z-30 -translate-x-1/2 max-w-[calc(100%-1.5rem)]">
-              <div className="glass-panel-compact rounded-full px-2.5 pt-2 pb-1.5 shadow-[0_12px_36px_rgba(0,0,0,0.45)]">
+              <div className="glass-panel-compact rounded-full px-2.5 pt-2 pb-1.5">
                 <div
                   className="flex items-center gap-1.5"
                   role="tablist"
@@ -249,8 +249,8 @@ export const RealityCheckSection: React.FC = () => {
                         onClick={() => jumpToBend(idx)}
                         className={`min-h-[34px] rounded-full px-3.5 py-1 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] ${
                           isActive
-                            ? 'bg-[#F4F6F8] text-[#0A0E12] waypoint-pill-active-light'
-                            : 'text-[#E4EBF0]/85 hover:bg-white/10 hover:text-white'
+                            ? 'bg-[#F4F7FA] text-[#0A0E12] waypoint-pill-active-light'
+                            : 'text-[#DCE5EE] hover:bg-white/10 hover:text-white'
                         }`}
                       >
                         {beat.label}
@@ -393,16 +393,16 @@ export const RealityCheckSection: React.FC = () => {
         <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-8 lg:px-10">
           <SectionPhaseReveal>
             <div className="max-w-2xl">
-              <p className="text-[13px] font-medium tracking-wide text-[#C4D0DA]">
+              <p className="text-[13px] font-medium tracking-wide text-[#BCCAD8]">
                 Verified 2025–2026 Data · Independent Research
               </p>
               <h3
                 id="research-heading"
-                className="mt-3 text-2xl sm:text-4xl font-semibold leading-[1.12] tracking-[-0.02em] text-[#F4F6F8]"
+                className="mt-3 text-2xl sm:text-4xl font-semibold leading-[1.12] tracking-[-0.02em] text-[#F4F7FA]"
               >
                 Why local owners are paying attention now
               </h3>
-              <p className="mt-3 text-[15px] sm:text-base leading-relaxed text-[#E6EDF3]">
+              <p className="mt-3 text-[15px] sm:text-base leading-relaxed text-[#DCE5EE]">
                 No made-up agency numbers. Tap any study below to see what it means for a Southern
                 Oregon shop—or estimate your own weekly hours below.
               </p>
@@ -425,9 +425,9 @@ export const RealityCheckSection: React.FC = () => {
               const accentTextClass = isCopper ? 'text-[#F2845C]' : 'text-[#64C8F0]';
               const activeBorderClass = isSelected
                 ? isCopper
-                  ? 'border-[#E0633C]/60 bg-[#141B22]/90 shadow-[0_16px_48px_rgba(224,99,60,0.12)]'
-                  : 'border-[#3AA7D6]/60 bg-[#141B22]/90 shadow-[0_16px_48px_rgba(58,167,214,0.12)]'
-                : 'border-white/10 bg-[#11171D]/80 hover:border-white/22 hover:bg-[#141B22]/85';
+                  ? 'border-[#E0633C]/65 bg-[#141B22]/92 shadow-[0_16px_48px_rgba(224,99,60,0.14)]'
+                  : 'border-[#3AA7D6]/65 bg-[#141B22]/92 shadow-[0_16px_48px_rgba(58,167,214,0.14)]'
+                : 'border-white/14 bg-[#11171D]/86 hover:border-white/26 hover:bg-[#141B22]/90';
 
               const animatedVal = stat.percentValue * countProgress;
               const formattedNumber = stat.decimals
@@ -452,10 +452,10 @@ export const RealityCheckSection: React.FC = () => {
                   >
                     <div className="flex items-start justify-between gap-4">
                       <div>
-                        <p className="text-4xl sm:text-[44px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-[#F4F6F8]">
+                        <p className="text-4xl sm:text-[44px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-[#F4F7FA]">
                           {formattedNumber}
                         </p>
-                        <h4 className="mt-3.5 text-base sm:text-[17px] font-semibold leading-snug text-[#F4F6F8]">
+                        <h4 className="mt-3.5 text-base sm:text-[17px] font-semibold leading-snug text-[#F4F7FA]">
                           {stat.headline}
                         </h4>
                       </div>
@@ -468,7 +468,7 @@ export const RealityCheckSection: React.FC = () => {
                             cy="24"
                             r={RING_RADIUS}
                             fill="none"
-                            stroke="rgba(244,246,248,0.1)"
+                            stroke="rgba(244,247,250,0.12)"
                             strokeWidth="3.5"
                           />
                           <circle
@@ -491,24 +491,24 @@ export const RealityCheckSection: React.FC = () => {
                       </div>
                     </div>
 
-                    <p className="mt-2.5 text-[15px] sm:text-base leading-relaxed text-[#E6EDF3]">
+                    <p className="mt-2.5 text-[15px] sm:text-base leading-relaxed text-[#DCE5EE]">
                       {stat.detail}
                     </p>
                   </button>
 
-                  <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/8 pt-4">
+                  <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/12 pt-4">
                     <a
                       href={stat.sourceUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-xs font-medium text-[#A3B1BD] hover:text-[#64C8F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] rounded"
+                      className="inline-flex items-center gap-1.5 text-xs font-medium text-[#BCCAD8] hover:text-[#64C8F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] rounded"
                     >
                       <span>Source: {stat.sourceLabel}</span>
                       <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     </a>
                     <span
-                      className={`text-[11px] font-semibold transition-opacity ${
-                        isSelected ? `${accentTextClass} opacity-100` : 'text-[#A3B1BD]/70 opacity-80'
+                      className={`text-[11px] font-semibold transition-colors ${
+                        isSelected ? accentTextClass : 'text-[#BCCAD8]'
                       }`}
                     >
                       {isSelected ? 'Spotlight active' : 'Tap for local takeaway'}
@@ -534,7 +534,7 @@ export const RealityCheckSection: React.FC = () => {
               >
                 What this means in Southern Oregon · {activeStat.figure} ({activeStat.sourceLabel})
               </p>
-              <p className="mt-2 text-[15px] sm:text-base leading-relaxed text-[#E6EDF3]">
+              <p className="mt-2 text-[15px] sm:text-base leading-relaxed text-[#DCE5EE]">
                 {activeStat.localTakeaway}
               </p>
             </div>
@@ -557,7 +557,7 @@ export const RealityCheckSection: React.FC = () => {
                       label="Interactive · Drag sliders to estimate"
                     />
                   </div>
-                  <h4 className="mt-2 text-xl sm:text-2xl font-semibold tracking-[-0.015em] text-[#F4F6F8]">
+                  <h4 className="mt-2 text-xl sm:text-2xl font-semibold tracking-[-0.015em] text-[#F4F7FA]">
                     What does a busy week add up to over a year?
                   </h4>
                 </div>
@@ -567,7 +567,7 @@ export const RealityCheckSection: React.FC = () => {
                   <div className="flex items-baseline justify-between gap-4">
                     <label
                       htmlFor="slider-admin-hours"
-                      className="text-sm font-medium text-[#E4EBF0]"
+                      className="text-sm font-medium text-[#DCE5EE]"
                     >
                       Hours your crew spends on repetitive quotes, emails &amp; admin each week
                     </label>
@@ -588,7 +588,7 @@ export const RealityCheckSection: React.FC = () => {
                     }}
                     className="mt-3 h-2 w-full cursor-pointer appearance-none rounded-full bg-white/15 accent-[#E0633C]"
                   />
-                  <div className="mt-1.5 flex justify-between text-[11px] tabular-nums text-[#A3B1BD]">
+                  <div className="mt-1.5 flex justify-between text-[11px] tabular-nums text-[#BCCAD8]">
                     <span>2 hrs/wk</span>
                     <span>15 hrs/wk</span>
                     <span>30 hrs/wk</span>
@@ -600,7 +600,7 @@ export const RealityCheckSection: React.FC = () => {
                   <div className="flex items-baseline justify-between gap-4">
                     <label
                       htmlFor="slider-missed-leads"
-                      className="text-sm font-medium text-[#E4EBF0]"
+                      className="text-sm font-medium text-[#DCE5EE]"
                     >
                       Incoming calls or web leads missed/delayed per week
                     </label>
@@ -621,7 +621,7 @@ export const RealityCheckSection: React.FC = () => {
                     }}
                     className="mt-3 h-2 w-full cursor-pointer appearance-none rounded-full bg-white/15 accent-[#3AA7D6]"
                   />
-                  <div className="mt-1.5 flex justify-between text-[11px] tabular-nums text-[#A3B1BD]">
+                  <div className="mt-1.5 flex justify-between text-[11px] tabular-nums text-[#BCCAD8]">
                     <span>1 /wk</span>
                     <span>10 /wk</span>
                     <span>20 /wk</span>
@@ -630,15 +630,15 @@ export const RealityCheckSection: React.FC = () => {
               </div>
 
               {/* Live Annualized Readout Column */}
-              <div className="lg:col-span-5 rounded-xl border border-white/12 bg-[#0A0E12]/80 p-5 sm:p-6 space-y-5">
+              <div className="lg:col-span-5 rounded-xl border border-white/14 bg-[#0A0E12]/82 p-5 sm:p-6 space-y-5">
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
-                  <div className="border-b border-white/10 pb-4 sm:border-b-0 sm:pb-0 lg:border-b lg:pb-4">
-                    <p className="text-xs font-medium text-[#A3B1BD]">
+                  <div className="border-b border-white/12 pb-4 sm:border-b-0 sm:pb-0 lg:border-b lg:pb-4">
+                    <p className="text-xs font-medium text-[#BCCAD8]">
                       Admin hours spent per year (50 wks)
                     </p>
                     <p
                       data-testid="calc-annual-admin"
-                      className="mt-1 text-3xl font-semibold tracking-[-0.02em] tabular-nums text-[#F4F6F8]"
+                      className="mt-1 text-3xl font-semibold tracking-[-0.02em] tabular-nums text-[#F4F7FA]"
                     >
                       {waitingEstimate.annualAdminHours.toLocaleString()} hrs/yr
                     </p>
@@ -650,7 +650,7 @@ export const RealityCheckSection: React.FC = () => {
                   </div>
 
                   <div>
-                    <p className="text-xs font-medium text-[#A3B1BD]">
+                    <p className="text-xs font-medium text-[#BCCAD8]">
                       Delayed / missed inquiries per year
                     </p>
                     <p
@@ -659,7 +659,7 @@ export const RealityCheckSection: React.FC = () => {
                     >
                       {waitingEstimate.annualMissedLeads.toLocaleString()} leads/yr
                     </p>
-                    <p className="mt-1 text-xs text-[#A3B1BD]">
+                    <p className="mt-1 text-xs text-[#BCCAD8]">
                       Prospects waiting while your crew is in the field.
                     </p>
                   </div>
@@ -670,7 +670,7 @@ export const RealityCheckSection: React.FC = () => {
                   onClick={(e) => {
                     if (springScrollToHash('#find-your-fit')) e.preventDefault();
                   }}
-                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#F4F6F8] px-5 py-2.5 text-xs sm:text-sm font-semibold text-[#0A0E12] hover:bg-white transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
+                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#F4F7FA] px-5 py-2.5 text-xs sm:text-sm font-semibold text-[#0A0E12] hover:bg-white transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
                 >
                   <span>Match These Numbers to a Path</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />

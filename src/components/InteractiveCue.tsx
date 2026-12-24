@@ -21,26 +21,26 @@ export const InteractiveCue: React.FC<InteractiveCueProps> = ({
       ? 'bg-[#F2845C]'
       : accent === 'alpine'
       ? 'bg-[#64C8F0]'
-      : 'bg-[#F4F6F8]';
+      : 'bg-[#F4F7FA]';
 
   const pingColor =
     accent === 'copper'
       ? 'bg-[#E0633C]/70'
       : accent === 'alpine'
       ? 'bg-[#3AA7D6]/70'
-      : 'bg-[#F4F6F8]/55';
+      : 'bg-[#F4F7FA]/60';
 
   const iconTextColor =
     accent === 'copper'
       ? 'text-[#F2845C]'
       : accent === 'alpine'
       ? 'text-[#64C8F0]'
-      : 'text-[#D8E1E8]';
+      : 'text-[#DCE5EE]';
 
   const containerStyle =
     variant === 'pill'
-      ? 'inline-flex items-center gap-2 rounded-full border border-white/14 bg-white/[0.06] px-3 py-1 text-[11px] font-medium tracking-wide text-[#E4EBF0]'
-      : 'inline-flex items-center gap-1.5 text-[11px] font-medium tracking-wide text-[#C4D0DA]';
+      ? 'inline-flex items-center gap-2 rounded-full border border-white/16 bg-white/[0.07] px-3 py-1 text-[11px] font-medium tracking-wide text-[#F4F7FA]'
+      : 'inline-flex items-center gap-1.5 text-[11px] font-medium tracking-wide text-[#BCCAD8]';
 
   return (
     <span className={`${containerStyle} ${className}`}>
