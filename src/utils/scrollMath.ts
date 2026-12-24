@@ -75,6 +75,29 @@ export function computeFrameIndex(progress: number, frameCount: number): number 
   return Math.round(clamp(progress, 0, 1) * (count - 1));
 }
 
+export interface SubFrameBlend {
+  floatFrame: number;
+  baseIdx: number;
+  nextIdx: number;
+  blend: number;
+}
+
+/**
+ * Computes continuous floating-point frame position and optical crossfade blend weights
+ * so canvas playback glides smoothly between adjacent WebP frames without stepping/clicking.
+ */
+export function computeSubFrameBlend(progress: number, frameCount: number): SubFrameBlend {
+  if (!Number.isFinite(frameCount) || frameCount <= 1) {
+    return { floatFrame: 0, baseIdx: 0, nextIdx: 0, blend: 0 };
+  }
+  const count = Math.floor(frameCount);
+  const floatFrame = clamp(progress, 0, 1) * (count - 1);
+  const baseIdx = Math.floor(floatFrame);
+  const nextIdx = Math.min(count - 1, baseIdx + 1);
+  const blend = floatFrame - baseIdx;
+  return { floatFrame, baseIdx, nextIdx, blend };
+}
+
 /**
  * Builds the 1-based padded WebP frame URL:
  * e.g. buildFrameUrl('/media/frames/river-red', 0) -> '/media/frames/river-red/0001.webp'

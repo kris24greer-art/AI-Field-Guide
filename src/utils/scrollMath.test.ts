@@ -5,6 +5,7 @@ import {
   lerp,
   computeScrollProgress,
   computeFrameIndex,
+  computeSubFrameBlend,
   buildFrameUrl,
   buildProgressiveLoadPlan,
   findNearestLoadedFrameIndex,
@@ -36,27 +37,44 @@ test('computeScrollProgress maps sticky track geometry cleanly', () => {
 });
 
 test('computeFrameIndex maps progress [0..1] to [0..frameCount-1]', () => {
-  assert.equal(computeFrameIndex(0, 120), 0);
-  assert.equal(computeFrameIndex(0.5, 120), 60);
-  assert.equal(computeFrameIndex(1, 120), 119);
-  assert.equal(computeFrameIndex(1.5, 120), 119);
-  assert.equal(computeFrameIndex(-0.2, 120), 0);
+  assert.equal(computeFrameIndex(0, 240), 0);
+  assert.equal(computeFrameIndex(0.5, 240), 120);
+  assert.equal(computeFrameIndex(1, 240), 239);
+  assert.equal(computeFrameIndex(1.5, 240), 239);
+  assert.equal(computeFrameIndex(-0.2, 240), 0);
 });
 
-test('buildFrameUrl pads 1-based WebP filenames from 0001.webp to 0120.webp', () => {
+test('computeSubFrameBlend calculates continuous floatFrame, baseIdx, nextIdx, and blend', () => {
+  const start = computeSubFrameBlend(0, 240);
+  assert.deepEqual(start, { floatFrame: 0, baseIdx: 0, nextIdx: 1, blend: 0 });
+
+  const mid = computeSubFrameBlend(0.5, 240);
+  assert.equal(mid.floatFrame, 119.5);
+  assert.equal(mid.baseIdx, 119);
+  assert.equal(mid.nextIdx, 120);
+  assert.equal(mid.blend, 0.5);
+
+  const end = computeSubFrameBlend(1, 240);
+  assert.deepEqual(end, { floatFrame: 239, baseIdx: 239, nextIdx: 239, blend: 0 });
+
+  const clamped = computeSubFrameBlend(1.4, 240);
+  assert.deepEqual(clamped, { floatFrame: 239, baseIdx: 239, nextIdx: 239, blend: 0 });
+});
+
+test('buildFrameUrl pads 1-based WebP filenames from 0001.webp to 0240.webp', () => {
   assert.equal(buildFrameUrl('/media/frames/river-red', 0), '/media/frames/river-red/0001.webp');
   assert.equal(buildFrameUrl('/media/frames/river-red/', 6), '/media/frames/river-red/0007.webp');
-  assert.equal(buildFrameUrl('/media/frames/river-blue', 119), '/media/frames/river-blue/0120.webp');
+  assert.equal(buildFrameUrl('/media/frames/river-blue', 239), '/media/frames/river-blue/0240.webp');
 });
 
-test('buildProgressiveLoadPlan covers all 120 frames across pass 1, stride-6 pass 2, and pass 3', () => {
-  const plan = buildProgressiveLoadPlan(120, 6);
+test('buildProgressiveLoadPlan covers all 240 frames across pass 1, stride-6 pass 2, and pass 3', () => {
+  const plan = buildProgressiveLoadPlan(240, 6);
   assert.deepEqual(plan.pass1, [0]);
   assert.equal(plan.pass2[0], 6); // frame 7 (0007.webp)
   assert.equal(plan.pass2[1], 12); // frame 13 (0013.webp)
   const combined = [...plan.pass1, ...plan.pass2, ...plan.pass3];
-  assert.equal(combined.length, 120);
-  assert.equal(new Set(combined).size, 120);
+  assert.equal(combined.length, 240);
+  assert.equal(new Set(combined).size, 240);
 });
 
 test('findNearestLoadedFrameIndex returns exact match, closest loaded neighbor, or -1', () => {

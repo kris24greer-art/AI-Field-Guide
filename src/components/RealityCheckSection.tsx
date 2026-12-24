@@ -16,7 +16,7 @@ export const RealityCheckSection: React.FC = () => {
       <ScrollScrubVideoSection
         id="reality-check-visual"
         frameFolder="/media/frames/lake-lines"
-        frameCount={120}
+        frameCount={240}
         posterSrc="/media/lake-lines-still.jpeg"
         videoAlt="Pacific Northwest twilight mountain lake illuminating with twin copper and alpine-blue light currents"
         revealWindows={REALITY_BEAT_WINDOWS}
@@ -43,10 +43,10 @@ export const RealityCheckSection: React.FC = () => {
               aria-hidden={activeBend !== 0}
               data-testid="reality-beat-0"
               data-visible={activeBend === 0 ? 'true' : 'false'}
-              className={`glass-panel absolute bottom-22 sm:bottom-24 left-4 right-4 mx-auto md:mx-0 md:right-auto md:left-8 lg:left-12 z-20 w-auto max-w-lg rounded-2xl p-5 sm:p-6 shadow-[0_24px_64px_rgba(0,0,0,0.5)] transition-all duration-400 ease-out will-change-transform ${
+              className={`glass-panel absolute bottom-22 sm:bottom-24 left-4 right-4 mx-auto md:mx-0 md:right-auto md:left-8 lg:left-12 z-20 w-auto max-w-lg rounded-2xl p-5 sm:p-6 shadow-[0_24px_64px_rgba(0,0,0,0.5)] transition-all duration-500 ease-out will-change-transform ${
                 activeBend === 0
-                  ? 'pointer-events-auto opacity-100 translate-y-0 scale-100'
-                  : 'pointer-events-none opacity-0 translate-y-5 scale-[0.97]'
+                  ? 'pointer-events-auto opacity-100 translate-y-0'
+                  : 'pointer-events-none opacity-0 translate-y-3'
               }`}
             >
               <p className="text-xs font-semibold text-[#64C8F0]">01 / 02 · What AI Helps With Today</p>
@@ -72,10 +72,10 @@ export const RealityCheckSection: React.FC = () => {
               aria-hidden={activeBend !== 1}
               data-testid="reality-beat-1"
               data-visible={activeBend === 1 ? 'true' : 'false'}
-              className={`glass-panel absolute bottom-22 sm:bottom-24 left-4 right-4 mx-auto md:mx-0 md:left-auto md:right-8 lg:right-12 z-20 w-auto max-w-lg rounded-2xl p-5 sm:p-6 shadow-[0_24px_64px_rgba(0,0,0,0.5)] transition-all duration-400 ease-out will-change-transform ${
+              className={`glass-panel absolute bottom-22 sm:bottom-24 left-4 right-4 mx-auto md:mx-0 md:left-auto md:right-8 lg:right-12 z-20 w-auto max-w-lg rounded-2xl p-5 sm:p-6 shadow-[0_24px_64px_rgba(0,0,0,0.5)] transition-all duration-500 ease-out will-change-transform ${
                 activeBend === 1
-                  ? 'pointer-events-auto opacity-100 translate-y-0 scale-100'
-                  : 'pointer-events-none opacity-0 translate-y-5 scale-[0.97]'
+                  ? 'pointer-events-auto opacity-100 translate-y-0'
+                  : 'pointer-events-none opacity-0 translate-y-3'
               }`}
             >
               <p className="text-xs font-semibold text-[#F2845C]">02 / 02 · What AI Is Not</p>

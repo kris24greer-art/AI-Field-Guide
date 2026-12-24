@@ -30,7 +30,7 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
   sectionKicker,
   pathTitle,
   frameFolder,
-  frameCount = 120,
+  frameCount = 240,
   posterSrc,
   videoAlt,
   accent,
@@ -100,10 +100,10 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                 aria-hidden={!isVisible}
                 data-testid={`${id}-bend-card-${bend.number}`}
                 data-visible={isVisible ? 'true' : 'false'}
-                className={`glass-panel absolute bottom-22 sm:bottom-24 z-20 w-auto max-w-lg rounded-2xl p-5 sm:p-6 shadow-[0_24px_64px_rgba(0,0,0,0.5)] transition-all duration-400 ease-out will-change-transform ${positionClass} ${
+                className={`glass-panel absolute bottom-22 sm:bottom-24 z-20 w-auto max-w-lg rounded-2xl p-5 sm:p-6 shadow-[0_24px_64px_rgba(0,0,0,0.5)] transition-all duration-500 ease-out will-change-transform ${positionClass} ${
                   isVisible
-                    ? 'pointer-events-auto opacity-100 translate-y-0 scale-100'
-                    : 'pointer-events-none opacity-0 translate-y-5 scale-[0.97]'
+                    ? 'pointer-events-auto opacity-100 translate-y-0'
+                    : 'pointer-events-none opacity-0 translate-y-3'
                 }`}
               >
                 <div className="flex items-center justify-between gap-3 border-b border-white/12 pb-3">
