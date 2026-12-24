@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { CONTACT_INFO } from '../data/fieldGuideContent';
+import { springScrollToHash } from '../utils/magneticScroll';
 
 const NAV_LINKS = [
   { label: 'Why AI', href: '#why-ai' },
@@ -22,6 +23,13 @@ export const Navbar: React.FC = () => {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  const handleAnchorJump = (event: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (springScrollToHash(href)) {
+      event.preventDefault();
+    }
+    setMobileOpen(false);
+  };
+
   const handleLinkClick = () => {
     setMobileOpen(false);
   };
@@ -39,6 +47,7 @@ export const Navbar: React.FC = () => {
           {/* Zone 1: Sibling KCG Monogram + Single-Line Brand Wordmark */}
           <a
             href="#top"
+            onClick={(e) => handleAnchorJump(e, '#top')}
             className="inline-flex items-center gap-2.5 text-sm sm:text-[15px] font-semibold tracking-tight text-[#F4F6F8] hover:text-white transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] rounded-md"
           >
             <svg
@@ -79,6 +88,7 @@ export const Navbar: React.FC = () => {
               <a
                 key={link.href}
                 href={link.href}
+                onClick={(e) => handleAnchorJump(e, link.href)}
                 className="py-1 hover:text-[#F4F6F8] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] rounded"
               >
                 {link.label}
@@ -99,6 +109,7 @@ export const Navbar: React.FC = () => {
           <div className="flex items-center gap-2 shrink-0">
             <a
               href="#book-call"
+              onClick={(e) => handleAnchorJump(e, '#book-call')}
               className="hidden sm:inline-flex items-center justify-center rounded-lg bg-[#F4F6F8] px-4 py-2 text-xs font-semibold text-[#0A0E12] hover:bg-white transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0E12]"
             >
               Book 15-Min Call
@@ -128,7 +139,7 @@ export const Navbar: React.FC = () => {
               <a
                 key={link.href}
                 href={link.href}
-                onClick={handleLinkClick}
+                onClick={(e) => handleAnchorJump(e, link.href)}
                 className="flex min-h-[44px] items-center rounded-lg px-3 text-sm font-medium text-[#F4F6F8] hover:bg-white/8 transition-colors"
               >
                 {link.label}
@@ -147,7 +158,7 @@ export const Navbar: React.FC = () => {
             <div className="pt-2">
               <a
                 href="#book-call"
-                onClick={handleLinkClick}
+                onClick={(e) => handleAnchorJump(e, '#book-call')}
                 className="flex min-h-[44px] w-full items-center justify-center rounded-lg bg-[#F4F6F8] px-4 py-2.5 text-sm font-semibold text-[#0A0E12] hover:bg-white transition-colors"
               >
                 Book 15-Min Call

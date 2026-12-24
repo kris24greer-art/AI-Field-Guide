@@ -9,10 +9,13 @@ import { ConsultationFooter } from './components/ConsultationFooter';
 import { PATH_1_BENDS, PATH_2_BENDS } from './data/fieldGuideContent';
 import { ConsultationInterest } from './utils/diagnostic';
 import { getOrderedRivers, RiverChoice } from './utils/riverRouting';
+import { useMagneticScroll } from './utils/magneticScroll';
 
 export default function App() {
   const [selectedInterest, setSelectedInterest] = useState<ConsultationInterest>('not-sure');
   const [selectedNextRiver, setSelectedNextRiver] = useState<RiverChoice>('red');
+
+  useMagneticScroll(selectedNextRiver);
 
   const orderedRivers = getOrderedRivers(selectedNextRiver);
 

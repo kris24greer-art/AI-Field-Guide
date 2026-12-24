@@ -3,6 +3,7 @@ import { ArrowDown, ArrowRight, ArrowUpRight, ShieldCheck } from 'lucide-react';
 import { RESEARCH_STATS } from '../data/fieldGuideContent';
 import { computeCostOfWaiting } from '../utils/diagnostic';
 import { REALITY_BEAT_WINDOWS } from '../utils/scrollMath';
+import { springScrollToHash } from '../utils/magneticScroll';
 import { ScrollScrubVideoSection } from './ScrollScrubVideoSection';
 import { InteractiveCue } from './InteractiveCue';
 import { SectionPhaseReveal, SectionSeam } from './SectionPhaseReveal';
@@ -117,7 +118,17 @@ export const RealityCheckSection: React.FC = () => {
         trackHeightClass="h-[340vh] md:h-[420vh]"
         enableSkyClouds
       >
-        {({ activeBend, jumpToBend, progressBarRef }) => (
+        {({ activeBend, getCardPhase, jumpToBend, progressBarRef }) => {
+          const beat0Phase = getCardPhase(0);
+          const beat1Phase = getCardPhase(1);
+          const phaseClass = (phase: 'upcoming' | 'active' | 'exited') =>
+            phase === 'active'
+              ? 'pointer-events-auto magnetic-card-active'
+              : phase === 'exited'
+              ? 'pointer-events-none magnetic-card-exit'
+              : 'pointer-events-none magnetic-card-upcoming';
+
+          return (
           <div className="relative h-full w-full">
             {/* Compact Top-Left Editorial Header */}
             <div className="pointer-events-none absolute top-20 left-5 right-5 z-20 sm:top-22 sm:left-8 lg:left-12 max-w-xl">
@@ -138,11 +149,8 @@ export const RealityCheckSection: React.FC = () => {
               aria-hidden={activeBend !== 0}
               data-testid="reality-beat-0"
               data-visible={activeBend === 0 ? 'true' : 'false'}
-              className={`glass-panel absolute bottom-22 sm:bottom-24 left-4 right-4 mx-auto md:mx-0 md:right-auto md:left-8 lg:left-12 z-20 w-auto max-w-xl rounded-2xl p-5 sm:p-6 shadow-[0_24px_64px_rgba(0,0,0,0.5)] transition-all duration-500 ease-out will-change-transform ${
-                activeBend === 0
-                  ? 'pointer-events-auto opacity-100 translate-y-0'
-                  : 'pointer-events-none opacity-0 translate-y-3'
-              }`}
+              data-phase={beat0Phase}
+              className={`glass-panel absolute bottom-22 sm:bottom-24 left-4 right-4 mx-auto md:mx-0 md:right-auto md:left-8 lg:left-12 z-20 w-auto max-w-xl rounded-2xl p-5 sm:p-6 shadow-[0_24px_64px_rgba(0,0,0,0.5)] will-change-transform ${phaseClass(beat0Phase)}`}
             >
               <p className="text-xs font-semibold tracking-wide text-[#64C8F0]">
                 01 · Why You&apos;re Seeing Competitors Move Faster
@@ -186,11 +194,8 @@ export const RealityCheckSection: React.FC = () => {
               aria-hidden={activeBend !== 1}
               data-testid="reality-beat-1"
               data-visible={activeBend === 1 ? 'true' : 'false'}
-              className={`glass-panel absolute bottom-22 sm:bottom-24 left-4 right-4 mx-auto md:mx-0 md:left-auto md:right-8 lg:right-12 z-20 w-auto max-w-xl rounded-2xl p-5 sm:p-6 shadow-[0_24px_64px_rgba(0,0,0,0.5)] transition-all duration-500 ease-out will-change-transform ${
-                activeBend === 1
-                  ? 'pointer-events-auto opacity-100 translate-y-0'
-                  : 'pointer-events-none opacity-0 translate-y-3'
-              }`}
+              data-phase={beat1Phase}
+              className={`glass-panel absolute bottom-22 sm:bottom-24 left-4 right-4 mx-auto md:mx-0 md:left-auto md:right-8 lg:right-12 z-20 w-auto max-w-xl rounded-2xl p-5 sm:p-6 shadow-[0_24px_64px_rgba(0,0,0,0.5)] will-change-transform ${phaseClass(beat1Phase)}`}
             >
               <p className="text-xs font-semibold tracking-wide text-[#F2845C]">
                 02 · Plain English, Zero Hype
@@ -244,7 +249,7 @@ export const RealityCheckSection: React.FC = () => {
                         onClick={() => jumpToBend(idx)}
                         className={`min-h-[34px] rounded-full px-3.5 py-1 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] ${
                           isActive
-                            ? 'bg-[#F4F6F8] text-[#0A0E12]'
+                            ? 'bg-[#F4F6F8] text-[#0A0E12] waypoint-pill-active-light'
                             : 'text-[#E4EBF0]/85 hover:bg-white/10 hover:text-white'
                         }`}
                       >
@@ -263,7 +268,8 @@ export const RealityCheckSection: React.FC = () => {
               </div>
             </div>
           </div>
-        )}
+          );
+        }}
       </ScrollScrubVideoSection>
 
       {/* Atmospheric Oregon Topographic Data Stage + Interactive Cost-of-Waiting Mini-Calculator */}
@@ -661,6 +667,9 @@ export const RealityCheckSection: React.FC = () => {
 
                 <a
                   href="#find-your-fit"
+                  onClick={(e) => {
+                    if (springScrollToHash('#find-your-fit')) e.preventDefault();
+                  }}
                   className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#F4F6F8] px-5 py-2.5 text-xs sm:text-sm font-semibold text-[#0A0E12] hover:bg-white transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
                 >
                   <span>Match These Numbers to a Path</span>

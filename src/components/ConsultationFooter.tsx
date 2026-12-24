@@ -10,6 +10,7 @@ import {
   validateConsultationForm,
 } from '../utils/diagnostic';
 import { useBlobVideoUrl } from '../utils/useBlobVideoUrl';
+import { springScrollToHash } from '../utils/magneticScroll';
 import { InteractiveCue } from './InteractiveCue';
 import { LegalModal, LegalPolicyKey } from './LegalModal';
 import { SectionPhaseReveal, SectionSeam } from './SectionPhaseReveal';
@@ -684,16 +685,40 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <p>© {new Date().getFullYear()} KCG Consulting · Central Point, Oregon</p>
               <div className="flex flex-wrap items-center gap-4">
-                <a href="#why-ai" className="hover:text-[#F4F6F8] transition-colors">
+                <a
+                  href="#why-ai"
+                  onClick={(e) => {
+                    if (springScrollToHash('#why-ai')) e.preventDefault();
+                  }}
+                  className="hover:text-[#F4F6F8] transition-colors"
+                >
                   Why AI
                 </a>
-                <a href="#path-1" className="hover:text-[#F4F6F8] transition-colors">
+                <a
+                  href="#path-1"
+                  onClick={(e) => {
+                    if (springScrollToHash('#path-1')) e.preventDefault();
+                  }}
+                  className="hover:text-[#F4F6F8] transition-colors"
+                >
                   Path 1
                 </a>
-                <a href="#path-2" className="hover:text-[#F4F6F8] transition-colors">
+                <a
+                  href="#path-2"
+                  onClick={(e) => {
+                    if (springScrollToHash('#path-2')) e.preventDefault();
+                  }}
+                  className="hover:text-[#F4F6F8] transition-colors"
+                >
                   Path 2
                 </a>
-                <a href="#find-your-fit" className="hover:text-[#F4F6F8] transition-colors">
+                <a
+                  href="#find-your-fit"
+                  onClick={(e) => {
+                    if (springScrollToHash('#find-your-fit')) e.preventDefault();
+                  }}
+                  className="hover:text-[#F4F6F8] transition-colors"
+                >
                   Find Your Fit
                 </a>
                 <a

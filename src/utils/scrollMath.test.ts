@@ -11,6 +11,9 @@ import {
   computeObjectCoverRect,
   computeActiveBend,
   computeBendCenterProgress,
+  stepCanvasSpringProgress,
+  computeSectionZone,
+  computeCardPhaseFromZone,
   RIVER_BEND_WINDOWS,
   REALITY_BEAT_WINDOWS,
   DIAGNOSTIC_STOP_WINDOWS,
@@ -161,4 +164,44 @@ test('computeBendCenterProgress lands squarely inside the requested bend reveal 
     const center = computeBendCenterProgress(i, DIAGNOSTIC_STOP_WINDOWS);
     assert.equal(computeActiveBend(center, DIAGNOSTIC_STOP_WINDOWS), i);
   }
+});
+
+test('stepCanvasSpringProgress glides monotonically with inertia and zero reverse flicker', () => {
+  let pos = 0;
+  let vel = 0;
+  let settled = false;
+
+  for (let frame = 0; frame < 240; frame++) {
+    const next = stepCanvasSpringProgress(pos, 0.5, vel, 1 / 60);
+    assert.ok(next.progress >= pos - 1e-9, `expected monotone forward glide, regressed from ${pos} to ${next.progress}`);
+    assert.ok(next.progress <= 0.5 + 1e-6, `expected zero reverse-flicker overshoot past 0.5, got ${next.progress}`);
+    pos = next.progress;
+    vel = next.velocity;
+    if (next.settled) {
+      settled = true;
+      break;
+    }
+  }
+
+  assert.equal(settled, true);
+  assert.equal(pos, 0.5);
+});
+
+test('computeSectionZone and computeCardPhaseFromZone track upcoming, active, and exited card states', () => {
+  const beforeAll = computeSectionZone(0.02, RIVER_BEND_WINDOWS);
+  assert.equal(computeCardPhaseFromZone(0, beforeAll), 'upcoming');
+  assert.equal(computeCardPhaseFromZone(1, beforeAll), 'upcoming');
+
+  const onBend1 = computeSectionZone(0.15, RIVER_BEND_WINDOWS);
+  assert.equal(computeCardPhaseFromZone(0, onBend1), 'active');
+  assert.equal(computeCardPhaseFromZone(1, onBend1), 'upcoming');
+
+  const gapAfterBend1 = computeSectionZone(0.27, RIVER_BEND_WINDOWS);
+  assert.equal(computeCardPhaseFromZone(0, gapAfterBend1), 'exited');
+  assert.equal(computeCardPhaseFromZone(1, gapAfterBend1), 'upcoming');
+
+  const onBend2 = computeSectionZone(0.39, RIVER_BEND_WINDOWS);
+  assert.equal(computeCardPhaseFromZone(0, onBend2), 'exited');
+  assert.equal(computeCardPhaseFromZone(1, onBend2), 'active');
+  assert.equal(computeCardPhaseFromZone(2, onBend2), 'upcoming');
 });

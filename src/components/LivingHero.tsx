@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowRight } from 'lucide-react';
 import { useBlobVideoUrl } from '../utils/useBlobVideoUrl';
+import { springScrollToHash } from '../utils/magneticScroll';
 import { SectionSeam } from './SectionPhaseReveal';
 
 const HERO_VIDEO_SRC = '/media/hero-lake-loop-video.mp4';
@@ -160,6 +161,9 @@ export const LivingHero: React.FC = () => {
           <div className="mt-8 flex flex-wrap items-center gap-3.5">
             <a
               href="#river-fork"
+              onClick={(e) => {
+                if (springScrollToHash('#river-fork')) e.preventDefault();
+              }}
               className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg bg-[#F4F6F8] px-6 py-3 text-sm font-semibold text-[#0A0E12] shadow-[0_8px_28px_rgba(0,0,0,0.45)] hover:bg-white transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0E12]"
             >
               <span>Explore the Two Paths</span>
@@ -168,6 +172,9 @@ export const LivingHero: React.FC = () => {
 
             <a
               href="#book-call"
+              onClick={(e) => {
+                if (springScrollToHash('#book-call')) e.preventDefault();
+              }}
               className="glass-panel-compact inline-flex min-h-[48px] items-center justify-center rounded-lg px-6 py-3 text-sm font-semibold text-[#F4F6F8] hover:bg-[#0A0E12]/85 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
             >
               Book a Free 15-Min Call
@@ -179,6 +186,9 @@ export const LivingHero: React.FC = () => {
       {/* Subtle Scroll Cue */}
       <a
         href="#why-ai"
+        onClick={(e) => {
+          if (springScrollToHash('#why-ai')) e.preventDefault();
+        }}
         aria-label="Scroll to The Reality Check"
         className="hero-text-shadow absolute bottom-7 left-1/2 z-10 -translate-x-1/2 flex flex-col items-center gap-2 text-xs font-medium text-[#F4F6F8]/90 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] rounded-md px-2 py-1"
       >

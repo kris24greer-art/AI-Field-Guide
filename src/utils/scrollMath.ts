@@ -244,3 +244,76 @@ export function computeBendCenterProgress(
   const win = windows[safeIdx];
   return clamp((win.start + win.end) / 2, 0, 1);
 }
+
+export interface CanvasSpringStep {
+  progress: number;
+  velocity: number;
+  settled: boolean;
+}
+
+/**
+ * Silky velocity-spring integrator for sticky canvas frame scrubbing.
+ * Tuned slightly above critical damping (stiffness=78, damping=18.2 -> ζ ≈ 1.03) so
+ * frames carry weighty inertial momentum and cushion softly into each stop with
+ * ZERO reverse-frame flicker or jitter.
+ */
+export function stepCanvasSpringProgress(
+  current: number,
+  target: number,
+  velocity: number,
+  dtSeconds: number,
+  stiffness = 78,
+  damping = 18.2
+): CanvasSpringStep {
+  const safeTarget = clamp(target, 0, 1);
+  const safeDt = clamp(dtSeconds, 0.001, 0.05);
+  const subSteps = Math.max(1, Math.ceil(safeDt / 0.008));
+  const subDt = safeDt / subSteps;
+
+  let pos = clamp(current, 0, 1);
+  let vel = Number.isFinite(velocity) ? velocity : 0;
+
+  for (let i = 0; i < subSteps; i++) {
+    const accel = -stiffness * (pos - safeTarget) - damping * vel;
+    vel += accel * subDt;
+    pos += vel * subDt;
+  }
+
+  pos = clamp(pos, 0, 1);
+
+  if (Math.abs(safeTarget - pos) < 0.00035 && Math.abs(vel) < 0.004) {
+    return { progress: safeTarget, velocity: 0, settled: true };
+  }
+
+  return { progress: pos, velocity: vel, settled: false };
+}
+
+export type CardPhase = 'upcoming' | 'active' | 'exited';
+
+/**
+ * Computes a discrete zone index (0 .. 2*windows.length) that only changes when
+ * crossing a reveal window boundary—preventing 60Hz React state updates while
+ * preserving exact directional enter/exit phase for every card.
+ */
+export function computeSectionZone(
+  progress: number,
+  windows: readonly RevealWindow[] = RIVER_BEND_WINDOWS
+): number {
+  const p = clamp(progress, 0, 1);
+  for (let i = 0; i < windows.length; i++) {
+    const win = windows[i];
+    if (p < win.start) return i * 2;
+    if (p <= win.end) return i * 2 + 1;
+  }
+  return windows.length * 2;
+}
+
+/**
+ * Resolves a card's directional transition phase from the discrete section zone index.
+ */
+export function computeCardPhaseFromZone(index: number, zone: number): CardPhase {
+  const activeZone = index * 2 + 1;
+  if (zone === activeZone) return 'active';
+  return zone > activeZone ? 'exited' : 'upcoming';
+}
+

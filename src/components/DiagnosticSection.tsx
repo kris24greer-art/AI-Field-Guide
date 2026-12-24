@@ -13,6 +13,7 @@ import {
   WebsiteTier,
 } from '../utils/diagnostic';
 import { DIAGNOSTIC_STOP_WINDOWS } from '../utils/scrollMath';
+import { springScrollToHash } from '../utils/magneticScroll';
 import { ScrollScrubVideoSection } from './ScrollScrubVideoSection';
 import { InteractiveCue } from './InteractiveCue';
 
@@ -102,7 +103,16 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
       trackHeightClass="h-[600vh] md:h-[700vh]"
       enableSkyClouds
     >
-      {({ activeBend, jumpToBend, progressBarRef }) => (
+      {({ activeBend, getCardPhase, jumpToBend, progressBarRef }) => {
+        const stopPhaseClass = (index: number) => {
+          const phase = getCardPhase(index);
+          if (phase === 'active') return 'pointer-events-auto magnetic-card-active';
+          return phase === 'exited'
+            ? 'pointer-events-none magnetic-card-exit'
+            : 'pointer-events-none magnetic-card-upcoming';
+        };
+
+        return (
         <div className="relative h-full w-full">
           {/* Compact Top-Left Editorial Header */}
           <div className="pointer-events-none absolute top-18 left-5 right-5 z-20 sm:top-20 sm:left-8 lg:left-12 max-w-xl">
@@ -126,11 +136,8 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
             aria-hidden={activeBend !== 0}
             data-testid="diagnostic-stop-0"
             data-visible={activeBend === 0 ? 'true' : 'false'}
-            className={`glass-panel absolute bottom-26 sm:bottom-24 left-4 right-4 mx-auto md:mx-0 md:right-auto md:left-8 lg:left-12 z-20 w-auto max-w-2xl rounded-2xl p-5 sm:p-7 shadow-[0_24px_64px_rgba(0,0,0,0.55)] transition-all duration-500 ease-out will-change-transform ${
-              activeBend === 0
-                ? 'pointer-events-auto opacity-100 translate-y-0'
-                : 'pointer-events-none opacity-0 translate-y-3'
-            }`}
+            data-phase={getCardPhase(0)}
+            className={`glass-panel absolute bottom-26 sm:bottom-24 left-4 right-4 mx-auto md:mx-0 md:right-auto md:left-8 lg:left-12 z-20 w-auto max-w-2xl rounded-2xl p-5 sm:p-7 shadow-[0_24px_64px_rgba(0,0,0,0.55)] will-change-transform ${stopPhaseClass(0)}`}
           >
             <p className="text-xs sm:text-[13px] font-semibold tracking-wide text-[#64C8F0]">
               Where Both Currents Meet · Website + AI Bundles
@@ -182,11 +189,8 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
             aria-hidden={activeBend !== 1}
             data-testid="diagnostic-stop-1"
             data-visible={activeBend === 1 ? 'true' : 'false'}
-            className={`absolute inset-x-4 sm:inset-x-6 lg:inset-x-10 bottom-25 sm:bottom-22 z-20 mx-auto max-w-5xl transition-all duration-500 ease-out will-change-transform ${
-              activeBend === 1
-                ? 'pointer-events-auto opacity-100 translate-y-0'
-                : 'pointer-events-none opacity-0 translate-y-3'
-            }`}
+            data-phase={getCardPhase(1)}
+            className={`absolute inset-x-4 sm:inset-x-6 lg:inset-x-10 bottom-25 sm:bottom-22 z-20 mx-auto max-w-5xl will-change-transform ${stopPhaseClass(1)}`}
           >
             <div
               data-testid="bundle-builder-card"
@@ -499,7 +503,10 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                     <a
                       href="#book-call"
                       tabIndex={activeBend === 1 ? 0 : -1}
-                      onClick={handleBookClick}
+                      onClick={(e) => {
+                        handleBookClick();
+                        if (springScrollToHash('#book-call')) e.preventDefault();
+                      }}
                       className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-lg bg-[#F4F6F8] px-5 py-2 text-xs sm:text-sm font-semibold text-[#0A0E12] hover:bg-white transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
                     >
                       <span>Discuss This Plan With Kris</span>
@@ -517,11 +524,8 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
             aria-hidden={activeBend !== 2}
             data-testid="diagnostic-stop-2"
             data-visible={activeBend === 2 ? 'true' : 'false'}
-            className={`absolute inset-x-4 sm:inset-x-6 lg:inset-x-10 bottom-25 sm:bottom-22 z-20 mx-auto max-w-5xl transition-all duration-500 ease-out will-change-transform ${
-              activeBend === 2
-                ? 'pointer-events-auto opacity-100 translate-y-0'
-                : 'pointer-events-none opacity-0 translate-y-3'
-            }`}
+            data-phase={getCardPhase(2)}
+            className={`absolute inset-x-4 sm:inset-x-6 lg:inset-x-10 bottom-25 sm:bottom-22 z-20 mx-auto max-w-5xl will-change-transform ${stopPhaseClass(2)}`}
           >
             <div className="glass-panel max-h-[calc(100dvh-13.5rem)] sm:max-h-[calc(100dvh-11.5rem)] overflow-y-auto rounded-2xl p-4 sm:p-5 lg:p-6 shadow-[0_24px_64px_rgba(0,0,0,0.55)]">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/12 pb-3.5">
@@ -634,11 +638,8 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
             aria-hidden={activeBend !== 3}
             data-testid="diagnostic-stop-3"
             data-visible={activeBend === 3 ? 'true' : 'false'}
-            className={`glass-panel absolute bottom-26 sm:bottom-24 left-4 right-4 mx-auto md:mx-0 md:right-auto md:left-8 lg:left-12 z-20 w-auto max-w-xl rounded-2xl p-5 sm:p-6 shadow-[0_24px_64px_rgba(0,0,0,0.55)] transition-all duration-500 ease-out will-change-transform ${
-              activeBend === 3
-                ? 'pointer-events-auto opacity-100 translate-y-0'
-                : 'pointer-events-none opacity-0 translate-y-3'
-            }`}
+            data-phase={getCardPhase(3)}
+            className={`glass-panel absolute bottom-26 sm:bottom-24 left-4 right-4 mx-auto md:mx-0 md:right-auto md:left-8 lg:left-12 z-20 w-auto max-w-xl rounded-2xl p-5 sm:p-6 shadow-[0_24px_64px_rgba(0,0,0,0.55)] will-change-transform ${stopPhaseClass(3)}`}
           >
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/12 pb-3">
               <p
@@ -749,11 +750,8 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
             aria-hidden={activeBend !== 4}
             data-testid="diagnostic-stop-4"
             data-visible={activeBend === 4 ? 'true' : 'false'}
-            className={`absolute inset-x-4 sm:inset-x-6 lg:inset-x-10 bottom-25 sm:bottom-22 z-20 mx-auto max-w-4xl transition-all duration-500 ease-out will-change-transform ${
-              activeBend === 4
-                ? 'pointer-events-auto opacity-100 translate-y-0'
-                : 'pointer-events-none opacity-0 translate-y-3'
-            }`}
+            data-phase={getCardPhase(4)}
+            className={`absolute inset-x-4 sm:inset-x-6 lg:inset-x-10 bottom-25 sm:bottom-22 z-20 mx-auto max-w-4xl will-change-transform ${stopPhaseClass(4)}`}
           >
             <div className="glass-panel max-h-[calc(100dvh-13.5rem)] sm:max-h-[calc(100dvh-11.5rem)] overflow-y-auto rounded-2xl p-5 sm:p-6 shadow-[0_24px_64px_rgba(0,0,0,0.55)]">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/12 pb-3">
@@ -801,6 +799,9 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                 <a
                   href="#book-call"
                   tabIndex={activeBend === 4 ? 0 : -1}
+                  onClick={(e) => {
+                    if (springScrollToHash('#book-call')) e.preventDefault();
+                  }}
                   className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-lg bg-[#F4F6F8] px-5 py-2 text-xs sm:text-sm font-semibold text-[#0A0E12] hover:bg-white transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
                 >
                   <span>Book Your Free 15-Min Call</span>
@@ -841,7 +842,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                         onClick={() => jumpToBend(idx)}
                         className={`min-h-[32px] sm:min-h-[34px] rounded-full px-1.5 sm:px-3 py-1 text-[10px] sm:text-xs font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] ${
                           isActive
-                            ? 'bg-[#F4F6F8] text-[#0A0E12]'
+                            ? 'bg-[#F4F6F8] text-[#0A0E12] waypoint-pill-active-light'
                             : 'text-[#E6EDF3]/90 hover:bg-white/10 hover:text-white'
                         }`}
                       >
@@ -862,7 +863,8 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
             </div>
           </div>
         </div>
-      )}
+        );
+      }}
     </ScrollScrubVideoSection>
   );
 };

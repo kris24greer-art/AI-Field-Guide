@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowDown } from 'lucide-react';
 import { resolveNextRiverUpdate, RiverChoice } from '../utils/riverRouting';
+import { springScrollToHash } from '../utils/magneticScroll';
 import { InteractiveCue } from './InteractiveCue';
 import { SectionSeam } from './SectionPhaseReveal';
 
@@ -17,6 +18,7 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
   const isForkVisibleRef = useRef<boolean>(false);
 
   const [hoveredSide, setHoveredSide] = useState<RiverChoice | null>(null);
+  const [forkInView, setForkInView] = useState<boolean>(false);
 
   // Track visibility so river order below the fork only changes while the fork is on screen
   useEffect(() => {
@@ -25,12 +27,17 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
 
     if (typeof IntersectionObserver === 'undefined') {
       isForkVisibleRef.current = true;
+      setForkInView(true);
       return;
     }
 
     const observer = new IntersectionObserver(
       (entries) => {
-        isForkVisibleRef.current = entries.some((entry) => entry.isIntersecting);
+        const visible = entries.some((entry) => entry.isIntersecting);
+        isForkVisibleRef.current = visible;
+        if (visible) {
+          setForkInView(true);
+        }
       },
       { threshold: 0.12 }
     );
@@ -45,6 +52,19 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
     onSelectNextRiver(next);
   };
 
+  const handleEnterRiverClick = (
+    event: React.MouseEvent<HTMLAnchorElement>,
+    side: RiverChoice,
+    hash: '#path-1' | '#path-2'
+  ) => {
+    event.preventDefault();
+    selectRiverWhileVisible(side);
+    // Wait one frame in case selecting the river reorders Path 1 / Path 2 in the DOM
+    window.requestAnimationFrame(() => {
+      springScrollToHash(hash);
+    });
+  };
+
   const handleDesktopSelect = (side: RiverChoice) => {
     setHoveredSide(side);
     selectRiverWhileVisible(side);
@@ -53,6 +73,8 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
   const handleMobileSelect = (side: RiverChoice) => {
     selectRiverWhileVisible(side);
   };
+
+  const forkCardMotionClass = forkInView ? 'magnetic-card-active' : 'magnetic-card-upcoming';
 
   const redFlexClass =
     hoveredSide === 'red'
@@ -153,7 +175,7 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
             className="absolute inset-0 h-full w-full object-cover object-center opacity-100"
           />
 
-          <div className="glass-panel relative z-20 mt-auto max-w-md rounded-2xl p-6 shadow-[0_24px_64px_rgba(0,0,0,0.55)]">
+          <div className={`glass-panel relative z-20 mt-auto max-w-md rounded-2xl p-6 shadow-[0_24px_64px_rgba(0,0,0,0.55)] will-change-transform ${forkCardMotionClass}`}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-xs font-semibold tracking-wide text-[#F2845C]">
                 Red River · Staff Enablement
@@ -184,7 +206,7 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
             </div>
             <a
               href="#path-1"
-              onClick={() => selectRiverWhileVisible('red')}
+              onClick={(e) => handleEnterRiverClick(e, 'red', '#path-1')}
               className="mt-2 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#E0633C] px-5 py-2.5 text-sm font-semibold text-[#0A0E12] hover:bg-[#F2845C] transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2845C]"
             >
               <span>Enter the Red River</span>
@@ -212,7 +234,7 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
             className="absolute inset-0 h-full w-full object-cover object-center opacity-100"
           />
 
-          <div className="glass-panel relative z-20 mt-auto ml-auto max-w-md rounded-2xl p-6 shadow-[0_24px_64px_rgba(0,0,0,0.55)]">
+          <div className={`glass-panel relative z-20 mt-auto ml-auto max-w-md rounded-2xl p-6 shadow-[0_24px_64px_rgba(0,0,0,0.55)] will-change-transform ${forkCardMotionClass}`}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-xs font-semibold tracking-wide text-[#64C8F0]">
                 Blue River · Connected Systems
@@ -243,7 +265,7 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
             </div>
             <a
               href="#path-2"
-              onClick={() => selectRiverWhileVisible('blue')}
+              onClick={(e) => handleEnterRiverClick(e, 'blue', '#path-2')}
               className="mt-2 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#3AA7D6] px-5 py-2.5 text-sm font-semibold text-[#0A0E12] hover:bg-[#64C8F0] transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
             >
               <span>Enter the Blue River</span>
@@ -312,7 +334,7 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
 
         {/* Lower-Half Glass Card for Selected River on Mobile */}
         {selectedNextRiver === 'red' ? (
-          <article className="glass-panel relative z-20 mx-auto w-full max-w-sm rounded-2xl p-5 shadow-[0_24px_64px_rgba(0,0,0,0.55)]">
+          <article className={`glass-panel relative z-20 mx-auto w-full max-w-sm rounded-2xl p-5 shadow-[0_24px_64px_rgba(0,0,0,0.55)] will-change-transform ${forkCardMotionClass}`}>
             <p className="text-xs font-semibold text-[#F2845C]">Red River · Staff Enablement</p>
             <h3 className="mt-1.5 text-xl font-semibold leading-tight text-[#F4F6F8]">
               Path 1: AI Team Training &amp; Monthly Advisory
@@ -334,7 +356,7 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
             </div>
             <a
               href="#path-1"
-              onClick={() => selectRiverWhileVisible('red')}
+              onClick={(e) => handleEnterRiverClick(e, 'red', '#path-1')}
               className="mt-2 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#E0633C] px-4 py-2.5 text-sm font-semibold text-[#0A0E12]"
             >
               <span>Enter the Red River</span>
@@ -342,7 +364,7 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
             </a>
           </article>
         ) : (
-          <article className="glass-panel relative z-20 mx-auto w-full max-w-sm rounded-2xl p-5 shadow-[0_24px_64px_rgba(0,0,0,0.55)]">
+          <article className={`glass-panel relative z-20 mx-auto w-full max-w-sm rounded-2xl p-5 shadow-[0_24px_64px_rgba(0,0,0,0.55)] will-change-transform ${forkCardMotionClass}`}>
             <p className="text-xs font-semibold text-[#64C8F0]">Blue River · Connected Systems</p>
             <h3 className="mt-1.5 text-xl font-semibold leading-tight text-[#F4F6F8]">
               Path 2: Full AI Automation &amp; Custom Workflows
@@ -364,7 +386,7 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
             </div>
             <a
               href="#path-2"
-              onClick={() => selectRiverWhileVisible('blue')}
+              onClick={(e) => handleEnterRiverClick(e, 'blue', '#path-2')}
               className="mt-2 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#3AA7D6] px-4 py-2.5 text-sm font-semibold text-[#0A0E12]"
             >
               <span>Enter the Blue River</span>

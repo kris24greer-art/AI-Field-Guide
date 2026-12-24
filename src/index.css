@@ -129,13 +129,108 @@
   animation: twilightCloudAmbientLower 42s ease-in-out infinite;
 }
 
+/* Elastic magnetic card entrances & smooth directional exits */
+.magnetic-card-active {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    opacity 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 580ms cubic-bezier(0.22, 1.18, 0.36, 1);
+}
+
+.magnetic-card-upcoming {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0) scale(0.97);
+  transition:
+    opacity 320ms cubic-bezier(0.4, 0, 0.2, 1),
+    transform 360ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.magnetic-card-exit {
+  opacity: 0;
+  transform: translate3d(0, -14px, 0) scale(0.985);
+  transition:
+    opacity 320ms cubic-bezier(0.4, 0, 0.2, 1),
+    transform 360ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Subtle spring pulse on active waypoint pill when a stop snaps into focus */
+@keyframes waypointSpringPulseLight {
+  0% {
+    transform: scale(0.93);
+    box-shadow: 0 0 0 0 rgba(244, 246, 248, 0.45);
+  }
+  58% {
+    transform: scale(1.055);
+    box-shadow: 0 0 0 6px rgba(244, 246, 248, 0.14);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(244, 246, 248, 0);
+  }
+}
+
+@keyframes waypointSpringPulseCopper {
+  0% {
+    transform: scale(0.93);
+    box-shadow: 0 0 0 0 rgba(242, 132, 92, 0.5);
+  }
+  58% {
+    transform: scale(1.055);
+    box-shadow: 0 0 0 6px rgba(224, 99, 60, 0.18);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(224, 99, 60, 0);
+  }
+}
+
+@keyframes waypointSpringPulseAlpine {
+  0% {
+    transform: scale(0.93);
+    box-shadow: 0 0 0 0 rgba(100, 200, 240, 0.5);
+  }
+  58% {
+    transform: scale(1.055);
+    box-shadow: 0 0 0 6px rgba(58, 167, 214, 0.18);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(58, 167, 214, 0);
+  }
+}
+
+.waypoint-pill-active-light {
+  animation: waypointSpringPulseLight 520ms cubic-bezier(0.22, 1.18, 0.36, 1) both;
+}
+
+.waypoint-pill-active-copper {
+  animation: waypointSpringPulseCopper 520ms cubic-bezier(0.22, 1.18, 0.36, 1) both;
+}
+
+.waypoint-pill-active-alpine {
+  animation: waypointSpringPulseAlpine 520ms cubic-bezier(0.22, 1.18, 0.36, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
   .animate-scroll-cue,
   .twilight-cloud-upper,
-  .twilight-cloud-lower {
+  .twilight-cloud-lower,
+  .waypoint-pill-active-light,
+  .waypoint-pill-active-copper,
+  .waypoint-pill-active-alpine {
     animation: none !important;
+  }
+  .magnetic-card-active,
+  .magnetic-card-upcoming,
+  .magnetic-card-exit {
+    transition: none !important;
+  }
+  .magnetic-card-upcoming,
+  .magnetic-card-exit {
+    transform: none !important;
   }
 }

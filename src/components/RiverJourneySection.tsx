@@ -3,6 +3,7 @@ import { ArrowRight, ArrowUpRight, Check } from 'lucide-react';
 import { RiverBend } from '../data/fieldGuideContent';
 import { computePath1BendPricing, TeamSize } from '../utils/diagnostic';
 import { RIVER_BEND_WINDOWS } from '../utils/scrollMath';
+import { springScrollToHash } from '../utils/magneticScroll';
 import { ScrollScrubVideoSection } from './ScrollScrubVideoSection';
 import { InteractiveCue } from './InteractiveCue';
 
@@ -73,7 +74,7 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
       revealWindows={RIVER_BEND_WINDOWS}
       trackHeightClass="h-[520vh] md:h-[640vh]"
     >
-      {({ activeBend, jumpToBend, progressBarRef }) => (
+      {({ activeBend, getCardPhase, jumpToBend, progressBarRef }) => (
         <div className="relative h-full w-full">
           {/* Compact Top-Left Path Title */}
           <div className="pointer-events-none absolute top-20 left-5 right-5 z-20 sm:top-22 sm:left-8 lg:left-12">
@@ -88,6 +89,13 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
           {/* Alternating Scannable Bend Cards (Bend 01 & 03 lower-left; Bend 02 & 04 lower-right) */}
           {bends.map((bend, idx) => {
             const isVisible = activeBend === idx;
+            const phase = getCardPhase(idx);
+            const phaseMotionClass =
+              phase === 'active'
+                ? 'pointer-events-auto magnetic-card-active'
+                : phase === 'exited'
+                ? 'pointer-events-none magnetic-card-exit'
+                : 'pointer-events-none magnetic-card-upcoming';
             const isRightSide = idx % 2 === 1;
             const positionClass = isRightSide
               ? 'left-4 right-4 mx-auto md:mx-0 md:left-auto md:right-8 lg:right-12'
@@ -102,11 +110,8 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                 aria-hidden={!isVisible}
                 data-testid={`${id}-bend-card-${bend.number}`}
                 data-visible={isVisible ? 'true' : 'false'}
-                className={`glass-panel absolute bottom-26 sm:bottom-24 z-20 w-auto max-w-lg rounded-2xl p-5 sm:p-6 shadow-[0_24px_64px_rgba(0,0,0,0.5)] transition-all duration-500 ease-out will-change-transform ${positionClass} ${
-                  isVisible
-                    ? 'pointer-events-auto opacity-100 translate-y-0'
-                    : 'pointer-events-none opacity-0 translate-y-3'
-                }`}
+                data-phase={phase}
+                className={`glass-panel absolute bottom-26 sm:bottom-24 z-20 w-auto max-w-lg rounded-2xl p-5 sm:p-6 shadow-[0_24px_64px_rgba(0,0,0,0.5)] will-change-transform ${positionClass} ${phaseMotionClass}`}
               >
                 <div className="flex items-center justify-between gap-3 border-b border-white/12 pb-2.5">
                   <p className={`text-xs font-semibold tabular-nums ${accentText}`}>
@@ -353,7 +358,10 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                     <a
                       href="#book-call"
                       tabIndex={isVisible ? 0 : -1}
-                      onClick={onSelectInterest}
+                      onClick={(e) => {
+                        onSelectInterest?.();
+                        if (springScrollToHash('#book-call')) e.preventDefault();
+                      }}
                       className={`inline-flex min-h-[42px] items-center justify-center gap-2 rounded-lg px-5 py-2 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0E12] ${accentBtn}`}
                     >
                       <span>{ctaLabel}</span>
@@ -384,6 +392,9 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                 >
                   {bends.map((bend, idx) => {
                     const isActive = activeBend === idx;
+                    const activePulseClass = isCopper
+                      ? 'waypoint-pill-active-copper'
+                      : 'waypoint-pill-active-alpine';
                     return (
                       <button
                         key={bend.number}
@@ -393,7 +404,7 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                         onClick={() => jumpToBend(idx)}
                         className={`min-h-[34px] rounded-full px-2.5 sm:px-3.5 py-1 text-xs font-semibold tabular-nums transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
                           isActive
-                            ? activeWaypointClass
+                            ? `${activeWaypointClass} ${activePulseClass}`
                             : 'text-[#E4EBF0]/85 hover:bg-white/10 hover:text-white'
                         }`}
                       >

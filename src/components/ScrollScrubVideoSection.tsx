@@ -2,20 +2,25 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   buildFrameUrl,
   buildProgressiveLoadPlan,
+  CardPhase,
   computeActiveBend,
   computeBendCenterProgress,
+  computeCardPhaseFromZone,
   computeFrameIndex,
   computeObjectCoverRect,
   computeScrollProgress,
+  computeSectionZone,
   findNearestLoadedFrameIndex,
-  lerp,
   RevealWindow,
   RIVER_BEND_WINDOWS,
+  stepCanvasSpringProgress,
 } from '../utils/scrollMath';
+import { springScrollTo } from '../utils/magneticScroll';
 import { SectionSeam } from './SectionPhaseReveal';
 
 export interface ScrollScrubRenderProps {
   activeBend: number | null;
+  getCardPhase: (index: number) => CardPhase;
   jumpToBend: (bendIndex: number) => void;
   reducedMotion: boolean;
   progressBarRef: React.RefObject<HTMLDivElement | null>;
@@ -180,12 +185,15 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
   const lowerCloudRef = useRef<HTMLDivElement | null>(null);
 
   const [activeBend, setActiveBend] = useState<number | null>(null);
+  const [sectionZone, setSectionZone] = useState<number>(0);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [shouldPreload, setShouldPreload] = useState(false);
 
   const activeBendRef = useRef<number | null>(null);
+  const sectionZoneRef = useRef<number>(0);
   const targetProgressRef = useRef(0);
   const currentProgressRef = useRef(0);
+  const velocityRef = useRef(0);
   const lastDrawnIndexRef = useRef(-1);
   const rafIdRef = useRef<number | null>(null);
 
@@ -353,24 +361,34 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
     };
 
     const stepLoop = (now: number) => {
-      const dt = Math.min(0.1, Math.max(0.008, (now - lastTimestamp) / 1000));
+      const dt = Math.min(0.05, Math.max(0.004, (now - lastTimestamp) / 1000));
       lastTimestamp = now;
 
       const target = targetProgressRef.current;
-      const current = currentProgressRef.current;
-      const diff = Math.abs(target - current);
 
-      if (reducedMotion || diff < 0.0004) {
+      if (reducedMotion) {
         currentProgressRef.current = target;
+        velocityRef.current = 0;
         updateVisuals(target);
         rafIdRef.current = null;
         return;
       }
 
-      const smoothFactor = 1 - Math.exp(-8 * dt);
-      const next = lerp(current, target, smoothFactor);
-      currentProgressRef.current = next;
-      updateVisuals(next);
+      const step = stepCanvasSpringProgress(
+        currentProgressRef.current,
+        target,
+        velocityRef.current,
+        dt
+      );
+      currentProgressRef.current = step.progress;
+      velocityRef.current = step.velocity;
+      updateVisuals(step.progress);
+
+      if (step.settled) {
+        rafIdRef.current = null;
+        return;
+      }
+
       rafIdRef.current = window.requestAnimationFrame(stepLoop);
     };
 
@@ -385,6 +403,12 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
       if (nextBend !== activeBendRef.current) {
         activeBendRef.current = nextBend;
         setActiveBend(nextBend);
+      }
+
+      const nextZone = computeSectionZone(progress, revealWindows);
+      if (nextZone !== sectionZoneRef.current) {
+        sectionZoneRef.current = nextZone;
+        setSectionZone(nextZone);
       }
 
       if (rafIdRef.current === null) {
@@ -414,11 +438,10 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
     const scrollable = Math.max(1, track.offsetHeight - window.innerHeight);
     const targetProgress = computeBendCenterProgress(bendIndex, revealWindows);
     const destinationY = trackTop + targetProgress * scrollable;
-    window.scrollTo({
-      top: destinationY,
-      behavior: reducedMotion ? 'auto' : 'smooth',
-    });
+    springScrollTo(destinationY);
   };
+
+  const getCardPhase = (index: number): CardPhase => computeCardPhaseFromZone(index, sectionZone);
 
   return (
     <section
@@ -496,6 +519,7 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
         <div className="relative z-10 h-full w-full pointer-events-none">
           {children({
             activeBend,
+            getCardPhase,
             jumpToBend,
             reducedMotion,
             progressBarRef,
