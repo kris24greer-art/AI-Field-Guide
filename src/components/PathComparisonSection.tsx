@@ -3,7 +3,6 @@ import { ArrowRight, Check } from 'lucide-react';
 import { ConsultationInterest } from '../utils/diagnostic';
 import { springScrollToHash } from '../utils/magneticScroll';
 import { SectionPhaseReveal, SectionSeam } from './SectionPhaseReveal';
-import { TourCardPauseButton } from './GuidedTourUI';
 
 interface PathComparisonSectionProps {
   onSelectPath: (interest: ConsultationInterest) => void;
@@ -76,7 +75,6 @@ export const PathComparisonSection: React.FC<PathComparisonSectionProps> = ({ on
               <p className="eyebrow-glass-pill text-xs sm:text-[13px] font-medium tracking-wide text-[#F4F7FA]">
                 <span>Side-by-Side Comparison</span>
               </p>
-              <TourCardPauseButton />
             </div>
             <h2
               id="path-comparison-heading"

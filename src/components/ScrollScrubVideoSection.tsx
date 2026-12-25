@@ -5,6 +5,7 @@ import {
   CANVAS_SPRING_DAMPING,
   CANVAS_SPRING_STIFFNESS,
   CardPhase,
+  clamp,
   computeActiveBend,
   computeBendCenterProgress,
   computeBoundaryDissolveOpacity,
@@ -216,7 +217,8 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
     return () => mq.removeEventListener('change', update);
   }, []);
 
-  // Draw one 100% sharp single frame from the shared folder cache
+  // Draw 60fps video-like frames: smoothly blends adjacent frames while moving and locks
+  // to a 100% tack-sharp single frame when settled.
   const drawCurrentFrame = useCallback(
     (force = false) => {
       const canvas = canvasRef.current;
@@ -226,6 +228,45 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
       if (!entry) return;
 
       const frames = entry.frames;
+      const exactFrame = clamp(currentProgressRef.current, 0, 1) * Math.max(0, safeFrameCount - 1);
+      const lowIdx = Math.floor(exactFrame);
+      const highIdx = Math.min(safeFrameCount - 1, lowIdx + 1);
+      const frac = exactFrame - lowIdx;
+
+      const lowImg = frames[lowIdx];
+      const highImg = frames[highIdx];
+      const canBlendAdjacent =
+        lowIdx !== highIdx &&
+        frac > 0.02 &&
+        frac < 0.98 &&
+        Boolean(lowImg && lowImg.naturalWidth > 0 && lowImg.naturalHeight > 0) &&
+        Boolean(highImg && highImg.naturalWidth > 0 && highImg.naturalHeight > 0);
+
+      if (canBlendAdjacent && lowImg && highImg) {
+        const quantizedKey = Math.round(exactFrame * 64);
+        if (!force && quantizedKey === lastDrawnIndexRef.current) return;
+
+        const ctx = canvas.getContext('2d', { alpha: true });
+        if (!ctx) return;
+
+        const rect = computeObjectCoverRect(
+          lowImg.naturalWidth,
+          lowImg.naturalHeight,
+          canvas.width,
+          canvas.height
+        );
+
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.globalAlpha = 1.0;
+        ctx.drawImage(lowImg, rect.dx, rect.dy, rect.dWidth, rect.dHeight);
+        ctx.globalAlpha = frac;
+        ctx.drawImage(highImg, rect.dx, rect.dy, rect.dWidth, rect.dHeight);
+        ctx.globalAlpha = 1.0;
+        lastDrawnIndexRef.current = quantizedKey;
+        return;
+      }
+
       const targetIndex = computeFrameIndex(currentProgressRef.current, safeFrameCount);
       const nearestIdx = findNearestLoadedFrameIndex(
         targetIndex,
@@ -234,7 +275,8 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
       );
 
       if (nearestIdx === -1) return;
-      if (!force && nearestIdx === lastDrawnIndexRef.current) return;
+      const exactKey = nearestIdx * 64;
+      if (!force && exactKey === lastDrawnIndexRef.current) return;
 
       const img = frames[nearestIdx];
       if (!img || img.naturalWidth <= 0 || img.naturalHeight <= 0) return;
@@ -253,7 +295,7 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
       ctx.imageSmoothingQuality = 'high';
       ctx.globalAlpha = 1.0;
       ctx.drawImage(img, rect.dx, rect.dy, rect.dWidth, rect.dHeight);
-      lastDrawnIndexRef.current = nearestIdx;
+      lastDrawnIndexRef.current = exactKey;
     },
     [frameFolder, safeFrameCount]
   );

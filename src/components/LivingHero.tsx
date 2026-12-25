@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowRight, Pause, Play } from 'lucide-react';
+import { ArrowDown, ArrowRight, Play } from 'lucide-react';
 import { useBlobVideoUrl } from '../utils/useBlobVideoUrl';
 import { springScrollToHash } from '../utils/magneticScroll';
 import { SectionSeam } from './SectionPhaseReveal';
@@ -203,28 +203,19 @@ export const LivingHero: React.FC = () => {
                 type="button"
                 data-tour-control="true"
                 data-testid="hero-guided-tour-btn"
-                aria-pressed={Boolean(tour?.isActive)}
+                aria-pressed={Boolean(tour?.isPlaying)}
                 onClick={() => {
                   if (!tour) return;
-                  if (tour.isActive) {
-                    tour.togglePause();
+                  if (tour.isPlaying) {
+                    tour.stopTour();
                   } else {
                     tour.startTour();
                   }
                 }}
-                className="apple-glass-pill nav-link-shadow inline-flex min-h-[44px] sm:min-h-[48px] items-center justify-center gap-2 rounded-full px-5 py-2.5 sm:py-3 text-sm font-semibold text-[#F4F7FA] hover:text-white whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
+                className="apple-glass-pill nav-link-shadow inline-flex min-h-[44px] sm:min-h-[48px] items-center justify-center gap-2 rounded-full px-5 sm:px-6 py-2.5 sm:py-3 text-sm font-semibold text-[#F4F7FA] hover:text-white whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
               >
-                {tour?.isActive && !tour.isPaused ? (
-                  <>
-                    <Pause className="h-3.5 w-3.5 fill-current text-[#64C8F0]" aria-hidden="true" />
-                    <span>Pause Tour</span>
-                  </>
-                ) : (
-                  <>
-                    <Play className="h-3.5 w-3.5 fill-current text-[#64C8F0]" aria-hidden="true" />
-                    <span>{tour?.isActive ? 'Resume Tour' : 'Guided Tour'}</span>
-                  </>
-                )}
+                <Play className="h-3.5 w-3.5 fill-current text-[#64C8F0]" aria-hidden="true" />
+                <span>{tour?.isPlaying ? 'Tour Playing…' : 'Guided Tour'}</span>
               </button>
             </div>
           </div>

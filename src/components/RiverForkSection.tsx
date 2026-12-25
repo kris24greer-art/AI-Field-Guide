@@ -3,7 +3,6 @@ import { ArrowDown } from 'lucide-react';
 import { resolveNextRiverUpdate, RiverChoice } from '../utils/riverRouting';
 import { springScrollToHash } from '../utils/magneticScroll';
 import { SectionSeam } from './SectionPhaseReveal';
-import { TourCardPauseButton } from './GuidedTourUI';
 import { HD, HdPicture } from './HdPicture';
 
 interface RiverForkSectionProps {
@@ -145,7 +144,6 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
             />
             <span>{isBlueNext ? 'Scrolling Next: Blue River ↓' : 'Scrolling Next: Red River ↓'}</span>
           </span>
-          <TourCardPauseButton />
         </div>
       </div>
 

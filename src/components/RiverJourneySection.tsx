@@ -5,7 +5,6 @@ import { computePath1BendPricing, TeamSize } from '../utils/diagnostic';
 import { RIVER_BEND_WINDOWS } from '../utils/scrollMath';
 import { springScrollToHash } from '../utils/magneticScroll';
 import { ScrollScrubVideoSection } from './ScrollScrubVideoSection';
-import { TourCardPauseButton } from './GuidedTourUI';
 
 interface RiverJourneySectionProps {
   id: string;
@@ -164,7 +163,6 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                         Recommended for 99% of Owners
                       </span>
                     )}
-                    <TourCardPauseButton tabIndex={isVisible ? 0 : -1} />
                   </div>
                 </div>
 
