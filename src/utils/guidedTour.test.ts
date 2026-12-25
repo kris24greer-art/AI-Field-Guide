@@ -9,6 +9,7 @@ import {
   GuidedTourStop,
   MAX_TRANSITION_MS,
   MIN_TRANSITION_MS,
+  resolveTourStartIndex,
 } from './guidedTour';
 import { shouldSuppressMagneticSnap } from './magneticScroll';
 
@@ -42,6 +43,14 @@ test('findNextTourStopIndex advances smoothly to the next stop ahead of currentY
   assert.equal(findNextTourStopIndex(1210, SAMPLE_STOPS), 2);
   assert.equal(findNextTourStopIndex(3000, SAMPLE_STOPS), 3);
   assert.equal(findNextTourStopIndex(9100, SAMPLE_STOPS), 4);
+});
+
+test('resolveTourStartIndex restarts from stop 0 when launched near the bottom', () => {
+  assert.equal(resolveTourStartIndex(0, SAMPLE_STOPS), 1);
+  assert.equal(resolveTourStartIndex(3000, SAMPLE_STOPS), 3);
+  assert.equal(resolveTourStartIndex(8936, SAMPLE_STOPS), 0);
+  assert.equal(resolveTourStartIndex(9200, SAMPLE_STOPS), 0);
+  assert.equal(resolveTourStartIndex(0, []), 0);
 });
 
 test('findClosestTourStopIndex returns the nearest stop for HUD sync', () => {

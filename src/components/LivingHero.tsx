@@ -138,6 +138,16 @@ export const LivingHero: React.FC = () => {
         )}
       </div>
 
+      {/* Directional dark scrim behind left text column — keeps right-side lake & mountains crisp */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-[2] bg-gradient-to-r from-[#0A0E12]/68 via-[#0A0E12]/36 to-transparent md:via-[#0A0E12]/22"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-[2] bg-gradient-to-b from-[#0A0E12]/40 via-transparent to-[#0A0E12]/55 md:hidden"
+      />
+
       {/* Balanced vertical centering inside flex-1 so CTAs always stay separated from the bottom scroll cue */}
       <div className="relative z-10 flex flex-1 items-center py-3 sm:py-10">
         <div
@@ -145,9 +155,9 @@ export const LivingHero: React.FC = () => {
           className="mx-auto w-full max-w-6xl px-5 sm:px-8 lg:px-10 will-change-transform"
         >
           <div className="max-w-2xl">
-            <p className="eyebrow-glass-pill text-[12px] sm:text-[13px] font-medium tracking-wide text-[#F4F7FA]">
+            <p className="eyebrow-glass-pill rounded-2xl sm:rounded-full flex-col items-start gap-0.5 sm:flex-row sm:items-center sm:gap-1.5 text-[12px] sm:text-[13px] font-medium tracking-wide text-[#F4F7FA]">
               <span>Southern Oregon Field Guide</span>
-              <span className="text-[#BCCAD8]" aria-hidden="true">
+              <span className="hidden sm:inline text-[#BCCAD8]" aria-hidden="true">
                 ·
               </span>
               <span className="text-[#DCE5EE]">
@@ -230,7 +240,7 @@ export const LivingHero: React.FC = () => {
             if (springScrollToHash('#why-ai')) e.preventDefault();
           }}
           aria-label="Scroll to The Reality Check"
-          className="apple-glass-pill nav-link-shadow inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium text-[#F4F7FA] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
+          className="apple-glass-pill nav-link-shadow inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 py-2.5 text-xs font-medium text-[#F4F7FA] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
         >
           <span>Scroll the field guide</span>
           <ArrowDown className="animate-scroll-cue h-3.5 w-3.5" aria-hidden="true" />

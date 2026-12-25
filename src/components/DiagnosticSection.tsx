@@ -40,11 +40,11 @@ const BUNDLE_INTRO_HIGHLIGHTS = [
 ] as const;
 
 const DIAGNOSTIC_STOPS = [
-  { id: 'bundle-intro', mobileLabel: '01 Bundles', desktopLabel: '01 Bundles' },
-  { id: 'bundle-builder', mobileLabel: '02 Builder', desktopLabel: '02 Builder' },
+  { id: 'bundle-intro', mobileLabel: '01 Intro', desktopLabel: '01 Bundles' },
+  { id: 'bundle-builder', mobileLabel: '02 Build', desktopLabel: '02 Builder' },
   { id: 'website-bundles', mobileLabel: '03 Tiers', desktopLabel: '03 Tiers' },
-  { id: 'scenarios', mobileLabel: '04 Examples', desktopLabel: '04 Examples' },
-  { id: 'checklist', mobileLabel: '05 Checklist', desktopLabel: '05 Checklist' },
+  { id: 'scenarios', mobileLabel: '04 Cases', desktopLabel: '04 Examples' },
+  { id: 'checklist', mobileLabel: '05 Check', desktopLabel: '05 Checklist' },
 ] as const;
 
 export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
@@ -113,15 +113,15 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
         };
 
         return (
-          <div className="relative h-full w-full">
-            {/* Compact Top-Left Editorial Header with explicit safe-zone height */}
+          <div className="relative flex h-full w-full flex-col justify-between pt-[60px] pb-3 sm:pt-[70px] sm:pb-4">
+            {/* Compact Top-Left Editorial Header */}
             <div
               data-testid="diagnostic-header"
-              className="pointer-events-none absolute top-[62px] left-4 right-4 z-20 sm:top-[70px] sm:left-8 lg:left-12 max-w-xl"
+              className="pointer-events-none shrink-0 px-4 sm:px-8 lg:px-12 max-w-xl"
             >
-              <p className="eyebrow-glass-pill text-[11.5px] sm:text-xs font-medium tracking-wide text-[#F4F7FA]">
+              <p className="eyebrow-glass-pill rounded-2xl sm:rounded-full flex-col items-start gap-0.5 sm:flex-row sm:items-center sm:gap-1.5 text-[11.5px] sm:text-xs font-medium tracking-wide text-[#F4F7FA]">
                 <span>Lake Fit-Check</span>
-                <span className="text-[#BCCAD8]" aria-hidden="true">
+                <span className="hidden sm:inline text-[#BCCAD8]" aria-hidden="true">
                   ·
                 </span>
                 <span className="text-[#DCE5EE]">Bundles, Website Tiers &amp; Decision Guide</span>
@@ -134,13 +134,15 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
               </h2>
             </div>
 
+            {/* Middle Stage: All 5 stop cards bounded strictly between header and bottom dock */}
+            <div className="relative min-h-0 flex-1 my-2 sm:my-3">
             {/* STOP 01: Catchy Website + AI Bundle Intro Card */}
             <div
               aria-hidden={activeBend !== 0}
               data-testid="diagnostic-stop-0"
               data-visible={activeBend === 0 ? 'true' : 'false'}
               data-phase={getCardPhase(0)}
-              className={`absolute inset-x-4 sm:inset-x-8 lg:inset-x-12 top-[116px] sm:top-[140px] bottom-[74px] sm:bottom-[68px] z-20 flex items-center will-change-transform ${stopPhaseClass(0)}`}
+              className={`absolute inset-x-4 sm:inset-x-8 lg:inset-x-12 inset-y-0 z-20 flex items-center will-change-transform ${stopPhaseClass(0)}`}
             >
               <article className="glass-panel max-h-full overflow-y-auto w-full max-w-2xl rounded-2xl p-4 sm:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -198,7 +200,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
               data-testid="diagnostic-stop-1"
               data-visible={activeBend === 1 ? 'true' : 'false'}
               data-phase={getCardPhase(1)}
-              className={`absolute inset-x-4 sm:inset-x-6 lg:inset-x-10 top-[116px] sm:top-[140px] bottom-[74px] sm:bottom-[68px] z-20 mx-auto flex max-w-5xl items-center will-change-transform ${stopPhaseClass(1)}`}
+              className={`absolute inset-x-4 sm:inset-x-6 lg:inset-x-10 inset-y-0 z-20 mx-auto flex max-w-5xl items-center will-change-transform ${stopPhaseClass(1)}`}
             >
               <div
                 data-testid="bundle-builder-card"
@@ -401,13 +403,14 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                           aria-pressed={rateMode === 'founding'}
                           data-testid="builder-rate-founding"
                           onClick={() => setRateMode('founding')}
-                          className={`apple-bubble-btn min-h-[32px] min-w-0 rounded-full border px-2 py-1 text-center text-[11px] sm:text-xs font-semibold ${
+                          className={`apple-bubble-btn min-h-[32px] min-w-0 rounded-full border px-2 py-1 text-center text-[11px] sm:text-xs font-semibold whitespace-nowrap ${
                             rateMode === 'founding'
                               ? 'border-[#64C8F0]/80 bg-[#3AA7D6] text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]'
                               : 'border-transparent text-[#DCE5EE] hover:border-white/28 hover:bg-white/16 hover:text-white'
                           }`}
                         >
-                          Founding Partner · 5 Spots
+                          <span className="sm:hidden">Founding (5 Spots)</span>
+                          <span className="hidden sm:inline">Founding Partner · 5 Spots</span>
                         </button>
                         <button
                           type="button"
@@ -415,7 +418,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                           aria-pressed={rateMode === 'standard'}
                           data-testid="builder-rate-standard"
                           onClick={() => setRateMode('standard')}
-                          className={`apple-bubble-btn min-h-[32px] min-w-0 rounded-full border px-2 py-1 text-center text-[11px] sm:text-xs font-semibold ${
+                          className={`apple-bubble-btn min-h-[32px] min-w-0 rounded-full border px-2 py-1 text-center text-[11px] sm:text-xs font-semibold whitespace-nowrap ${
                             rateMode === 'standard'
                               ? 'border-white/40 bg-[#F4F7FA] text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.6)]'
                               : 'border-transparent text-[#DCE5EE] hover:border-white/28 hover:bg-white/16 hover:text-white'
@@ -537,15 +540,15 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
               data-testid="diagnostic-stop-2"
               data-visible={activeBend === 2 ? 'true' : 'false'}
               data-phase={getCardPhase(2)}
-              className={`absolute inset-x-4 sm:inset-x-6 lg:inset-x-10 top-[116px] sm:top-[140px] bottom-[74px] sm:bottom-[68px] z-20 mx-auto flex max-w-5xl items-center will-change-transform ${stopPhaseClass(2)}`}
+              className={`absolute inset-x-4 sm:inset-x-6 lg:inset-x-10 inset-y-0 z-20 mx-auto flex max-w-5xl items-center will-change-transform ${stopPhaseClass(2)}`}
             >
-              <div className="glass-panel max-h-full w-full overflow-y-auto rounded-2xl p-4 sm:p-5">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/14 pb-3">
+              <div className="glass-panel max-h-full w-full overflow-y-auto rounded-2xl p-3 sm:p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 border-b border-white/14 pb-2.5 sm:pb-3">
                   <div>
                     <p className="text-xs font-semibold text-[#64C8F0]">
                       03 / 05 · Website + AI Bundle Tiers
                     </p>
-                    <h3 className="mt-0.5 text-lg sm:text-xl font-semibold text-[#F4F7FA]">
+                    <h3 className="mt-0.5 text-base sm:text-xl font-semibold text-[#F4F7FA]">
                       Pair a fast Southern Oregon site with Path 1 or Path 2
                     </h3>
                   </div>
@@ -591,7 +594,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                 </div>
 
                 {/* 3-Column Comparison Matrix */}
-                <div className="mt-3.5 grid gap-3 md:grid-cols-3">
+                <div className="mt-2.5 sm:mt-3.5 grid gap-2 sm:gap-3 md:grid-cols-3">
                   {WEBSITE_BUNDLE_TIERS.map((tier) => {
                     const activeSetup =
                       matrixRateMode === 'founding' ? tier.foundingSetup : tier.standardSetup;
@@ -612,21 +615,21 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                       <article
                         key={tier.id}
                         data-testid={`matrix-${tier.id}`}
-                        className={`flex flex-col justify-between rounded-xl border p-3.5 ${borderAccent}`}
+                        className={`flex flex-col justify-between rounded-xl border p-2.5 sm:p-3.5 ${borderAccent}`}
                       >
                         <div>
                           <p className={`text-[11px] font-semibold tracking-wide ${badgeColor}`}>
                             {tier.badge}
                           </p>
                           <h4 className="mt-1 text-base font-semibold text-[#F4F7FA]">{tier.title}</h4>
-                          <div className="mt-1.5 flex items-baseline gap-2 tabular-nums">
+                          <div className="mt-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 tabular-nums">
                             {matrixRateMode === 'founding' && (
-                              <span className="text-xs text-[#BCCAD8] line-through">
+                              <span className="whitespace-nowrap text-xs text-[#BCCAD8] line-through">
                                 {tier.standardSetup}
                               </span>
                             )}
-                            <span className="text-xl font-semibold text-[#F4F7FA]">{activeSetup}</span>
-                            <span className="text-xs font-medium text-[#64C8F0]">+ {tier.monthly}</span>
+                            <span className="whitespace-nowrap text-xl font-semibold text-[#F4F7FA]">{activeSetup}</span>
+                            <span className="whitespace-nowrap text-xs font-medium text-[#64C8F0]">+ {tier.monthly}</span>
                           </div>
                           <p className="mt-2 text-xs sm:text-[13px] leading-relaxed text-[#DCE5EE]">
                             {tier.summary}
@@ -651,7 +654,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
               data-testid="diagnostic-stop-3"
               data-visible={activeBend === 3 ? 'true' : 'false'}
               data-phase={getCardPhase(3)}
-              className={`absolute inset-x-4 sm:inset-x-8 lg:inset-x-12 top-[116px] sm:top-[140px] bottom-[74px] sm:bottom-[68px] z-20 flex items-center will-change-transform ${stopPhaseClass(3)}`}
+              className={`absolute inset-x-4 sm:inset-x-8 lg:inset-x-12 inset-y-0 z-20 flex items-center will-change-transform ${stopPhaseClass(3)}`}
             >
               <article className="glass-panel max-h-full overflow-y-auto w-full max-w-xl rounded-2xl p-4 sm:p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/14 pb-2.5">
@@ -762,7 +765,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
               data-testid="diagnostic-stop-4"
               data-visible={activeBend === 4 ? 'true' : 'false'}
               data-phase={getCardPhase(4)}
-              className={`absolute inset-x-4 sm:inset-x-6 lg:inset-x-10 top-[116px] sm:top-[140px] bottom-[74px] sm:bottom-[68px] z-20 mx-auto flex max-w-4xl items-center will-change-transform ${stopPhaseClass(4)}`}
+              className={`absolute inset-x-4 sm:inset-x-6 lg:inset-x-10 inset-y-0 z-20 mx-auto flex max-w-4xl items-center will-change-transform ${stopPhaseClass(4)}`}
             >
               <div className="glass-panel max-h-full w-full overflow-y-auto rounded-2xl p-4 sm:p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/14 pb-2.5">
@@ -823,14 +826,16 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
               </div>
             </div>
 
+            </div>
+
             {/* Sleek Floating Bottom 5-Stop Waypoints Pill Bar */}
             <div
               data-testid="diagnostic-waypoints"
-              className="pointer-events-auto absolute bottom-4 sm:bottom-5 left-1/2 z-30 -translate-x-1/2 max-w-[calc(100vw-1rem)]"
+              className="pointer-events-auto shrink-0 flex justify-center px-2"
             >
-              <div className="apple-glass-track rounded-full px-1.5 sm:px-2.5 pt-1.5 pb-1.5">
+              <div className="apple-glass-track max-w-full rounded-full px-1.5 sm:px-2.5 pt-1.5 pb-1.5">
                 <div
-                  className="flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                  className="flex items-center gap-0.5 sm:gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
                   role="tablist"
                   aria-label="Bottom lake bundle and decision stops"
                 >
@@ -842,8 +847,19 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                           type="button"
                           role="tab"
                           aria-selected={isActive}
-                          onClick={() => jumpToBend(idx)}
-                          className={`apple-bubble-btn min-h-[34px] rounded-full border px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] ${
+                          aria-label={stop.desktopLabel}
+                          onClick={(e) => {
+                            const prefersReduced =
+                              typeof window !== 'undefined' &&
+                              window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+                            e.currentTarget.scrollIntoView({
+                              behavior: prefersReduced ? 'auto' : 'smooth',
+                              inline: 'center',
+                              block: 'nearest',
+                            });
+                            jumpToBend(idx);
+                          }}
+                          className={`apple-bubble-btn min-h-[34px] rounded-full border px-2 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] ${
                             isActive
                               ? 'border-white/40 bg-[#F4F7FA] text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.6)] waypoint-pill-active-light'
                               : 'border-transparent text-[#DCE5EE] hover:border-white/28 hover:bg-white/16 hover:text-white'

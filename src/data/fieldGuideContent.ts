@@ -165,7 +165,7 @@ export const PATH_1_BENDS: RiverBend[] = [
     summary:
       'A Stanford/MIT study of 5,179 real workers proved AI transfers top-performer know-how directly to everyday staff.',
     pills: [
-      '2-month hires matching 6-month veterans',
+      'Capture veteran playbooks into guided daily prompts',
       'Turn field notes into clean SOPs',
       'Instant internal handbook Q&A',
     ],
@@ -187,7 +187,7 @@ export const PATH_1_BENDS: RiverBend[] = [
     summary:
       "MIT's Science experiment and St. Louis Fed FRED data confirm everyday writing and estimating are the fastest payback wins.",
     pills: [
-      'Repeatable SOP, proposal & email drafting workflows',
+      'Draft proposals, follow-ups & job summaries 40% faster',
       'Voice memo → client estimate in 4 min (saves 4–6 hrs/wk)',
     ],
     citations: [

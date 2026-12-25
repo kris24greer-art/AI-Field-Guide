@@ -83,7 +83,7 @@ export const GuidedTourHUD: React.FC = () => {
               }`}
             />
             <span className="text-[11px] font-semibold text-[#F4F7FA] whitespace-nowrap">
-              {tour.isPlaying ? 'Playing' : 'Paused'}
+              {tour.isPlaying ? (tour.phase === 'traveling' ? 'Gliding' : 'Playing') : 'Paused'}
             </span>
             {tour.currentStopLabel && (
               <span className="hidden md:inline max-w-[160px] truncate text-[11px] font-medium text-[#C4D2DF]">

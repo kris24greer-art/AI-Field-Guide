@@ -188,13 +188,16 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
   const upperCloudRef = useRef<HTMLDivElement | null>(null);
   const lowerCloudRef = useRef<HTMLDivElement | null>(null);
 
-  const [activeBend, setActiveBend] = useState<number | null>(null);
-  const [sectionZone, setSectionZone] = useState<number>(0);
+  const initialBend = revealWindows.length > 0 ? 0 : null;
+  const initialZone = revealWindows.length > 0 ? 1 : 0;
+
+  const [activeBend, setActiveBend] = useState<number | null>(initialBend);
+  const [sectionZone, setSectionZone] = useState<number>(initialZone);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [shouldPreload, setShouldPreload] = useState(false);
 
-  const activeBendRef = useRef<number | null>(null);
-  const sectionZoneRef = useRef<number>(0);
+  const activeBendRef = useRef<number | null>(initialBend);
+  const sectionZoneRef = useRef<number>(initialZone);
   const targetProgressRef = useRef(0);
   const currentProgressRef = useRef(0);
   const velocityRef = useRef(0);
@@ -424,13 +427,25 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
       const progress = computeScrollProgress(rect.top, track.offsetHeight, window.innerHeight);
       targetProgressRef.current = progress;
 
-      const nextBend = computeActiveBend(progress, revealWindows);
+      let nextBend = computeActiveBend(progress, revealWindows);
+      let nextZone = computeSectionZone(progress, revealWindows);
+
+      if (revealWindows.length > 0) {
+        const lastIdx = revealWindows.length - 1;
+        if (progress < revealWindows[0].start) {
+          nextBend = 0;
+          nextZone = 1;
+        } else if (progress > revealWindows[lastIdx].end) {
+          nextBend = lastIdx;
+          nextZone = lastIdx * 2 + 1;
+        }
+      }
+
       if (nextBend !== activeBendRef.current) {
         activeBendRef.current = nextBend;
         setActiveBend(nextBend);
       }
 
-      const nextZone = computeSectionZone(progress, revealWindows);
       if (nextZone !== sectionZoneRef.current) {
         sectionZoneRef.current = nextZone;
         setSectionZone(nextZone);
