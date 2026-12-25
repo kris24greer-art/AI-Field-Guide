@@ -12,14 +12,14 @@ import { ConsultationInterest } from './utils/diagnostic';
 import { getOrderedRivers, RiverChoice } from './utils/riverRouting';
 import { useMagneticScroll } from './utils/magneticScroll';
 import { useGuidedTour } from './utils/guidedTour';
-import { GuidedTourHUD, GuidedTourProvider } from './components/GuidedTourUI';
+import { GuidedTourProvider } from './components/GuidedTourUI';
 
 export default function App() {
   const [selectedInterest, setSelectedInterest] = useState<ConsultationInterest>('not-sure');
   const [selectedNextRiver, setSelectedNextRiver] = useState<RiverChoice>('red');
 
   useMagneticScroll(selectedNextRiver);
-  const guidedTour = useGuidedTour(selectedNextRiver);
+  const guidedTour = useGuidedTour();
 
   const orderedRivers = getOrderedRivers(selectedNextRiver);
 
@@ -34,7 +34,6 @@ export default function App() {
         </a>
 
         <Navbar />
-        <GuidedTourHUD />
 
         <main id="main-content" tabIndex={-1} className="focus:outline-none">
           {/* Section 01: Interactive Living Hero */}

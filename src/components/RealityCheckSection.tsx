@@ -6,7 +6,6 @@ import { REALITY_BEAT_WINDOWS } from '../utils/scrollMath';
 import { springScrollToHash } from '../utils/magneticScroll';
 import { ScrollScrubVideoSection } from './ScrollScrubVideoSection';
 import { SectionPhaseReveal, SectionSeam } from './SectionPhaseReveal';
-import { TourCardPauseButton } from './GuidedTourUI';
 
 const REALITY_BEATS = [
   { id: 'hook', label: '01 · The Reality Hook' },
@@ -158,7 +157,6 @@ export const RealityCheckSection: React.FC = () => {
                   <p className="text-xs font-semibold tracking-wide text-[#64C8F0]">
                     01 · Why You&apos;re Seeing Competitors Move Faster
                   </p>
-                  <TourCardPauseButton tabIndex={activeBend === 0 ? 0 : -1} />
                 </div>
                 <h3 className="mt-2 text-xl sm:text-[28px] font-semibold leading-[1.12] tracking-[-0.02em] text-[#F4F7FA]">
                   They didn&apos;t hire 3 more office staff.
@@ -206,7 +204,6 @@ export const RealityCheckSection: React.FC = () => {
                   <p className="text-xs font-semibold tracking-wide text-[#F2845C]">
                     02 · Plain English, Zero Hype
                   </p>
-                  <TourCardPauseButton tabIndex={activeBend === 1 ? 0 : -1} />
                 </div>
                 <h3 className="mt-2 text-xl sm:text-[28px] font-semibold leading-[1.12] tracking-[-0.02em] text-[#F4F7FA]">
                   No robots. No IT department. No gimmicks.
@@ -417,7 +414,6 @@ export const RealityCheckSection: React.FC = () => {
                   Oregon shop—or estimate your own weekly hours below.
                 </p>
               </div>
-              <TourCardPauseButton className="shrink-0" />
             </div>
           </SectionPhaseReveal>
 

@@ -15,7 +15,6 @@ import {
 import { DIAGNOSTIC_STOP_WINDOWS } from '../utils/scrollMath';
 import { springScrollToHash } from '../utils/magneticScroll';
 import { ScrollScrubVideoSection } from './ScrollScrubVideoSection';
-import { TourCardPauseButton } from './GuidedTourUI';
 
 interface DiagnosticSectionProps {
   onSelectRecommendation: (interest: ConsultationInterest) => void;
@@ -149,7 +148,6 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                   <p className="text-xs sm:text-[13px] font-semibold tracking-wide text-[#64C8F0]">
                     Where Both Currents Meet · Website + AI Bundles
                   </p>
-                  <TourCardPauseButton tabIndex={activeBend === 0 ? 0 : -1} />
                 </div>
                 <h3 className="mt-1.5 text-xl sm:text-[28px] font-semibold leading-[1.14] tracking-[-0.022em] text-[#F4F7FA]">
                   One Partner. Website + AI Built to Work Together.
@@ -207,7 +205,6 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                 className="glass-panel max-h-full w-full overflow-y-auto overflow-x-hidden rounded-2xl p-3.5 sm:p-4 lg:px-5 lg:py-4"
               >
                 <div className="mb-2 flex items-center justify-end empty:hidden">
-                  <TourCardPauseButton tabIndex={activeBend === 1 ? 0 : -1} />
                 </div>
                 {/* Mobile 2-Tab Switch so Stop 02 fits 375px-390px cleanly */}
                 <div className="apple-glass-track mb-2.5 grid grid-cols-2 gap-1 rounded-full p-1 lg:hidden">
@@ -554,7 +551,6 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
-                    <TourCardPauseButton tabIndex={activeBend === 2 ? 0 : -1} />
                     {/* Founding Partner vs Standard Rate Switch */}
                     <div
                       role="group"
@@ -665,7 +661,6 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                   >
                     04 / 05 · {activeExample.pathLabel}
                   </p>
-                  <TourCardPauseButton tabIndex={activeBend === 3 ? 0 : -1} />
                 </div>
 
                 {/* Dual-Tab Business Switcher */}
@@ -777,7 +772,6 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                       Before you spend a dollar on AI
                     </h3>
                   </div>
-                  <TourCardPauseButton tabIndex={activeBend === 4 ? 0 : -1} />
                 </div>
 
                 <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
