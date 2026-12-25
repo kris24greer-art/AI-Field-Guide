@@ -39,7 +39,7 @@ const PATH_2_INTEGRATION_TIERS = [
   },
   {
     id: 'tier-2-autopilot',
-    badge: 'Full AI Pipeline & CRM Sync',
+    badge: 'CRM + Pipeline Sync',
     title: 'Tier 2 + Operations Autopilot',
     founding: '$1,495 Founding',
     standard: '$2,495 Standard',
@@ -48,7 +48,7 @@ const PATH_2_INTEGRATION_TIERS = [
   },
   {
     id: 'tier-3-authority',
-    badge: 'Autopilot Included',
+    badge: 'Multi-Location + Autopilot',
     title: 'Tier 3 · Full Local Authority (Multi-Location)',
     founding: 'From $2,995 Founding',
     standard: 'From $3,995 Standard',
@@ -102,10 +102,10 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
       trackHeightClass="h-[440vh] md:h-[640vh]"
     >
       {({ activeBend, getCardPhase, jumpToBend, progressBarRef }) => (
-        <div className="relative h-full w-full">
+        <div className="relative flex h-full w-full flex-col justify-between pt-[62px] pb-3 sm:pt-[76px] sm:pb-4">
           {/* Compact Top-Left Path Title */}
-          <div className="pointer-events-none absolute top-[64px] left-4 right-4 z-20 sm:top-[76px] sm:left-8 lg:left-12">
-            <div className="flex flex-wrap items-center gap-2">
+          <div className="pointer-events-none shrink-0 px-4 sm:px-8 lg:px-12">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
               <p className={`eyebrow-glass-pill text-xs sm:text-[13px] font-semibold tracking-wide ${accentText}`}>
                 {sectionKicker}
               </p>
@@ -120,7 +120,8 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
             </h2>
           </div>
 
-          {/* Alternating Scannable Bend Cards (Bend 01 & 03 lower-left; Bend 02 & 04 lower-right) */}
+          {/* Middle Stage: Alternating Bend Cards strictly bounded between header and waypoint bar */}
+          <div className="relative min-h-0 flex-1 my-2 sm:my-3">
           {bends.map((bend, idx) => {
             const isVisible = activeBend === idx;
             const phase = getCardPhase(idx);
@@ -145,9 +146,9 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                 data-testid={`${id}-bend-card-${bend.number}`}
                 data-visible={isVisible ? 'true' : 'false'}
                 data-phase={phase}
-                className={`glass-panel absolute bottom-[76px] sm:bottom-22 z-20 max-h-[calc(100dvh-12.5rem)] overflow-y-auto w-auto ${
+                className={`glass-panel absolute bottom-0 z-20 max-h-full overflow-y-auto w-auto ${
                   isPath2ScopeBend ? 'max-w-xl' : 'max-w-lg'
-                } rounded-2xl p-4 sm:p-6 will-change-transform ${positionClass} ${phaseMotionClass}`}
+                } rounded-2xl p-3.5 sm:p-6 will-change-transform ${positionClass} ${phaseMotionClass}`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/14 pb-2.5">
                   <p className={`text-xs font-semibold tabular-nums ${accentText}`}>
@@ -296,29 +297,29 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
 
                 {/* Path 2 · Bend 04 Website + AI Integration Tiers */}
                 {isPath2ScopeBend && (
-                  <div className="mt-3.5 space-y-2.5 border-t border-white/14 pt-3.5" data-testid="path-2-live-scope">
-                    <div className="grid gap-2 sm:grid-cols-3">
+                  <div className="mt-3 space-y-2 border-t border-white/14 pt-3" data-testid="path-2-live-scope">
+                    <div className="grid gap-1.5 sm:grid-cols-3 sm:gap-2">
                       {PATH_2_INTEGRATION_TIERS.map((tier) => (
                         <div
                           key={tier.id}
-                          className={`flex flex-col justify-between rounded-xl border bg-[#0C1116]/66 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] p-3 ${
+                          className={`flex flex-col justify-between rounded-xl border bg-[#0C1116]/66 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] p-2.5 sm:p-3 ${
                             tier.highlighted ? 'border-[#3AA7D6]/60 ring-1 ring-[#3AA7D6]/30' : 'border-white/18'
                           }`}
                         >
                           <div>
-                            <p className="text-[10.5px] font-semibold tracking-wide text-[#64C8F0]">
+                            <p className="whitespace-nowrap text-[10px] sm:text-[10.5px] font-semibold tracking-wide text-[#64C8F0]">
                               {tier.badge}
                             </p>
                             <p className="mt-1 text-xs font-semibold leading-snug text-[#F4F7FA]">
                               {tier.title}
                             </p>
                           </div>
-                          <div className="mt-2.5 border-t border-white/12 pt-2 tabular-nums">
+                          <div className="mt-2 border-t border-white/12 pt-1.5 tabular-nums">
                             <p className="text-xs font-semibold text-[#F4F7FA]">
                               {tier.founding}
                             </p>
                             <p className="text-[10.5px] text-[#BCCAD8]">({tier.standard})</p>
-                            <p className="mt-1 text-sm font-semibold text-[#64C8F0]">
+                            <p className="mt-0.5 text-sm font-semibold text-[#64C8F0]">
                               {tier.monthly}
                             </p>
                           </div>
@@ -343,17 +344,17 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                         target="_blank"
                         rel="noopener noreferrer"
                         tabIndex={isVisible ? 0 : -1}
-                        className="inline-flex items-center gap-1 text-[11px] font-medium text-[#BCCAD8] hover:text-[#64C8F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] rounded"
+                        className="inline text-[11px] font-medium leading-relaxed text-[#BCCAD8] hover:text-[#64C8F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] rounded"
                       >
-                        <span>Source: {cite.label}</span>
-                        <ArrowUpRight className="h-3 w-3 shrink-0" aria-hidden="true" />
+                        Source: {cite.label}
+                        <ArrowUpRight className="ml-1 inline-block h-3 w-3 align-[-0.125em]" aria-hidden="true" />
                       </a>
                     ))}
                   </div>
                 )}
 
                 {idx === bends.length - 1 && (
-                  <div className="mt-4 flex flex-wrap items-center gap-2.5 pt-0.5">
+                  <div className="mt-3.5 sm:mt-4 flex flex-wrap items-center gap-2.5 pt-0.5">
                     <a
                       href="#book-call"
                       tabIndex={isVisible ? 0 : -1}
@@ -371,12 +372,13 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
               </article>
             );
           })}
+          </div>
 
           {/* Sleek Minimal Floating Bottom River Waypoints Pill Bar */}
-          <div className="pointer-events-auto absolute bottom-5 left-1/2 z-30 -translate-x-1/2 max-w-[calc(100%-1rem)]">
-            <div className="apple-glass-track rounded-full px-2.5 pt-1.5 pb-1.5">
+          <div className="pointer-events-auto shrink-0 flex justify-center px-2">
+            <div className="apple-glass-track max-w-full rounded-full px-2.5 pt-1.5 pb-1.5">
               <div
-                className="flex items-center gap-1 sm:gap-1.5"
+                className="flex items-center gap-1 sm:gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
                 role="tablist"
                 aria-label={`${pathTitle} river waypoints`}
               >

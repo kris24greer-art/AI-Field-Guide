@@ -798,11 +798,26 @@ export function useMagneticScroll(selectedNextRiver: RiverChoice): void {
       refreshStops();
     };
 
+    const onHashChange = () => {
+      if (window.location.hash) {
+        springScrollToHash(window.location.hash);
+      }
+    };
+
+    // If loaded directly with an in-page hash, land cleanly on the resolved stop (e.g. Step 01)
+    let hashRaf: number | null = null;
+    if (window.location.hash && window.location.hash !== '#top') {
+      hashRaf = window.requestAnimationFrame(() => {
+        springScrollToHash(window.location.hash);
+      });
+    }
+
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('touchstart', onTouchStart, { passive: true });
     window.addEventListener('touchend', onTouchEnd, { passive: true });
     window.addEventListener('touchcancel', onTouchEnd, { passive: true });
     window.addEventListener('resize', onResize, { passive: true });
+    window.addEventListener('hashchange', onHashChange);
 
     let resizeObserver: ResizeObserver | null = null;
     if (typeof ResizeObserver !== 'undefined' && document.body) {
@@ -814,6 +829,7 @@ export function useMagneticScroll(selectedNextRiver: RiverChoice): void {
 
     return () => {
       window.cancelAnimationFrame(initRaf);
+      if (hashRaf !== null) window.cancelAnimationFrame(hashRaf);
       clearIdleTimer();
       cancelActiveSpringScroll(true);
       window.removeEventListener('scroll', onScroll);
@@ -821,6 +837,7 @@ export function useMagneticScroll(selectedNextRiver: RiverChoice): void {
       window.removeEventListener('touchend', onTouchEnd);
       window.removeEventListener('touchcancel', onTouchEnd);
       window.removeEventListener('resize', onResize);
+      window.removeEventListener('hashchange', onHashChange);
       resizeObserver?.disconnect();
     };
   }, [selectedNextRiver]);

@@ -13,7 +13,6 @@ import { useBlobVideoUrl } from '../utils/useBlobVideoUrl';
 import { springScrollToHash } from '../utils/magneticScroll';
 import { LegalModal, LegalPolicyKey } from './LegalModal';
 import { SectionPhaseReveal, SectionSeam } from './SectionPhaseReveal';
-import { TourCardPauseButton } from './GuidedTourUI';
 
 interface ConsultationFooterProps {
   selectedInterest: ConsultationInterest;
@@ -198,6 +197,12 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
           </div>
         </div>
 
+        {/* Subtle directional dark scrim behind consultation header & copy over twilight clouds */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-[2] bg-gradient-to-b from-[#0A0E12]/68 via-[#0A0E12]/38 to-[#0A0E12]/58"
+        />
+
         {/* Soft top & bottom obsidian feathers ONLY — seamless melt from bottom lake & into footer */}
         <SectionSeam className="pointer-events-none absolute inset-x-0 top-0 z-[6]" />
         <div
@@ -212,28 +217,25 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
 
         <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-8 lg:px-10">
           <SectionPhaseReveal>
-            <div className="flex flex-wrap items-start justify-between gap-4">
-              <div className="max-w-2xl">
-                <p className="eyebrow-glass-pill text-[12.5px] sm:text-[13px] font-medium tracking-wide text-[#F4F7FA]">
-                  <span>06. Start a Conversation</span>
-                  <span className="text-[#BCCAD8]" aria-hidden="true">
-                    ·
-                  </span>
-                  <span className="text-[#DCE5EE]">Central Point, Oregon</span>
-                </p>
-                <h2
-                  id="consultation-heading"
-                  className="hero-text-shadow mt-3 text-[clamp(1.85rem,3.6vw,2.75rem)] font-semibold leading-[1.12] tracking-[-0.02em] text-[#F4F7FA]"
-                >
-                  Book a free 15-minute call
-                </h2>
-                <p className="hero-text-shadow mt-3 text-[15px] sm:text-base leading-relaxed text-[#F4F7FA]">
-                  Tell me a little about your business and what is eating up your week. We will walk
-                  through your options in plain English—and if AI is not the right move yet, I will tell
-                  you straight.
-                </p>
-              </div>
-              <TourCardPauseButton className="shrink-0" />
+            <div className="max-w-2xl">
+              <p className="eyebrow-glass-pill rounded-2xl sm:rounded-full flex-col items-start gap-0.5 sm:flex-row sm:items-center sm:gap-1.5 text-[12.5px] sm:text-[13px] font-medium tracking-wide text-[#F4F7FA]">
+                <span>06. Start a Conversation</span>
+                <span className="hidden sm:inline text-[#BCCAD8]" aria-hidden="true">
+                  ·
+                </span>
+                <span className="text-[#DCE5EE]">Central Point, Oregon</span>
+              </p>
+              <h2
+                id="consultation-heading"
+                className="hero-text-shadow mt-3 text-[clamp(1.85rem,3.6vw,2.75rem)] font-semibold leading-[1.12] tracking-[-0.02em] text-[#F4F7FA]"
+              >
+                Book a free 15-minute call
+              </h2>
+              <p className="hero-text-shadow mt-3 text-[15px] sm:text-base leading-relaxed text-[#F4F7FA]">
+                Tell me a little about your business and what is eating up your week. We will walk
+                through your options in plain English—and if AI is not the right move yet, I will tell
+                you straight.
+              </p>
             </div>
           </SectionPhaseReveal>
 
@@ -414,7 +416,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
                       Interested In
                     </legend>
                     <div
-                      className="mt-2.5 flex flex-wrap gap-2"
+                      className="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2"
                       role="group"
                       aria-label="Interested in"
                       data-testid="interest-pills"
@@ -618,7 +620,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
                 ·{' '}
                 <a
                   href={CONTACT_INFO.phoneHref}
-                  className="tabular-nums hover:text-[#64C8F0] transition-colors"
+                  className="tabular-nums whitespace-nowrap hover:text-[#64C8F0] transition-colors"
                 >
                   {CONTACT_INFO.phoneDisplay}
                 </a>
@@ -630,19 +632,27 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
                 Cited Primary Research Sources (2023–2026)
               </p>
               <ul className="mt-2.5 grid gap-2 sm:grid-cols-2">
-                {ALL_RESEARCH_CITATIONS.map((cite) => (
-                  <li key={cite.url}>
-                    <a
-                      href={cite.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs text-[#BCCAD8] hover:text-[#64C8F0] transition-colors"
-                    >
-                      <span>{cite.label}</span>
-                      <ArrowUpRight className="h-3 w-3 shrink-0" aria-hidden="true" />
-                    </a>
-                  </li>
-                ))}
+                {ALL_RESEARCH_CITATIONS.map((cite) => {
+                  const lastSpace = cite.label.lastIndexOf(' ');
+                  const prefix = lastSpace >= 0 ? cite.label.slice(0, lastSpace + 1) : '';
+                  const trailing = lastSpace >= 0 ? cite.label.slice(lastSpace + 1) : cite.label;
+                  return (
+                    <li key={cite.url}>
+                      <a
+                        href={cite.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline text-xs leading-relaxed text-[#BCCAD8] hover:text-[#64C8F0] transition-colors"
+                      >
+                        {prefix}
+                        <span className="whitespace-nowrap">
+                          {trailing}
+                          <ArrowUpRight className="ml-1 inline-block h-3 w-3 align-[-0.125em]" aria-hidden="true" />
+                        </span>
+                      </a>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           </div>

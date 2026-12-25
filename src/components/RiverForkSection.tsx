@@ -4,6 +4,7 @@ import { resolveNextRiverUpdate, RiverChoice } from '../utils/riverRouting';
 import { springScrollToHash } from '../utils/magneticScroll';
 import { SectionSeam } from './SectionPhaseReveal';
 import { TourCardPauseButton } from './GuidedTourUI';
+import { HD, HdPicture } from './HdPicture';
 
 interface RiverForkSectionProps {
   selectedNextRiver: RiverChoice;
@@ -160,60 +161,75 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
           onFocus={() => handleDesktopSelect('red')}
           className={`relative flex min-h-[100dvh] min-w-0 flex-col justify-end overflow-hidden p-7 lg:p-10 transition-[flex] duration-700 ease-out ${redFlexClass}`}
         >
-          <img
-            src="/media/river-red-still.jpeg?v=5"
+          <HdPicture
+            base={HD.forkRed}
             alt="Oregon High Desert canyon river illuminated with a copper light stream"
+            sizes="(min-width: 768px) 70vw, 100vw"
             loading="eager"
-            decoding="async"
-            referrerPolicy="no-referrer"
             className={`absolute inset-0 h-full w-full object-cover object-center opacity-100 transition-transform duration-700 ease-out will-change-transform ${
               hoveredSide === 'red' ? 'scale-[1.03]' : 'scale-100'
             }`}
           />
+          {/* Subtle seam feather + bottom card-edge vignette */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-0 z-10 w-14 bg-gradient-to-l from-[#0A0E12]/65 to-transparent"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-64 bg-gradient-to-t from-[#0A0E12]/60 via-[#0A0E12]/20 to-transparent"
+          />
 
-          <div className={`glass-panel relative z-20 mt-auto max-w-md rounded-2xl p-6 will-change-transform ${forkCardMotionClass}`}>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center rounded-full border border-[#F2845C]/50 bg-[#E0633C]/22 backdrop-blur-md px-2.5 py-0.5 text-[11px] font-semibold text-[#F2845C] shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]">
-                Best Starting Point · 99% of Local Businesses
-              </span>
-              {selectedNextRiver === 'red' && (
-                <span className="text-[11px] font-semibold text-[#F2845C]">Next ↓</span>
-              )}
-            </div>
-            <p className="mt-2.5 text-xs font-semibold tracking-wide text-[#F2845C]">
-              Red River · Staff Enablement
-            </p>
-            <h3 className="mt-1.5 text-xl lg:text-2xl font-semibold leading-tight tracking-[-0.018em] text-[#F4F7FA]">
-              Path 1: AI Team Training &amp; Monthly Advisory
-            </h3>
-            <p className="mt-2.5 text-[15px] sm:text-base leading-relaxed text-[#DCE5EE]">
-              The fast-payback entry into AI workflows—train your existing staff while keeping your
-              current website.
-            </p>
-            <div className="mt-4 border-t border-white/14 pt-3.5">
-              <div className="flex items-baseline justify-between gap-2 text-sm">
-                <span className="text-xs text-[#BCCAD8]">Starting Rate</span>
-                <span className="font-semibold tabular-nums text-[#F4F7FA]">
-                  From $750 setup + $199/mo
+          <div className={`glass-panel relative z-20 mt-auto flex max-w-md flex-col justify-between md:min-h-[390px] rounded-2xl p-6 will-change-transform ${forkCardMotionClass}`}>
+            <div>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="inline-flex items-center rounded-full border border-[#F2845C]/50 bg-[#E0633C]/22 backdrop-blur-md px-2.5 py-0.5 text-[11px] font-semibold text-[#F2845C] shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]">
+                  Best Starting Point · 99% of Local Businesses
                 </span>
+                {selectedNextRiver === 'red' && (
+                  <span className="text-[11px] font-semibold text-[#F2845C]">Next ↓</span>
+                )}
               </div>
-              <p className="mt-1 text-[11px] leading-snug text-[#C4D2DF]">
-                1-Week Launch Sprint + Monthly Advisory · Keep your current website
+              <p className="mt-2.5 text-xs font-semibold tracking-wide text-[#F2845C]">
+                Red River · Staff Enablement
+              </p>
+              <h3 className="mt-1.5 text-xl lg:text-2xl font-semibold leading-tight tracking-[-0.018em] text-[#F4F7FA]">
+                Path 1: AI Team Training &amp; Monthly Advisory
+              </h3>
+              <p className="mt-2.5 text-[15px] sm:text-base leading-relaxed text-[#DCE5EE]">
+                The fast-payback entry into AI workflows—train your existing staff while keeping your
+                current website.
               </p>
             </div>
-            <a
-              href="#path-1"
-              onClick={(e) => handleEnterRiverClick(e, 'red', '#path-1')}
-              className="apple-bubble-btn mt-4 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#E0633C] px-5 py-2.5 text-sm font-semibold text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_8px_22px_rgba(224,99,60,0.28)] hover:bg-[#F2845C] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2845C]"
-            >
-              <span>Enter the Red River</span>
-              <ArrowDown className="h-4 w-4" aria-hidden="true" />
-            </a>
+            <div>
+              <div className="mt-4 border-t border-white/14 pt-3.5">
+                <div className="flex items-baseline justify-between gap-2 text-sm">
+                  <span className="text-xs text-[#BCCAD8]">Starting Rate</span>
+                  <span className="font-semibold tabular-nums text-[#F4F7FA]">
+                    From $750 setup + $199/mo
+                  </span>
+                </div>
+                <p className="mt-1 text-[11px] leading-snug text-[#C4D2DF]">
+                  1-Week Launch Sprint + Monthly Advisory · Keep your current website
+                </p>
+              </div>
+              <a
+                href="#path-1"
+                onClick={(e) => handleEnterRiverClick(e, 'red', '#path-1')}
+                className="apple-bubble-btn mt-4 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#E0633C] px-5 py-2.5 text-sm font-semibold text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_8px_22px_rgba(224,99,60,0.28)] hover:bg-[#F2845C] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2845C]"
+              >
+                <span>Enter the Red River</span>
+                <ArrowDown className="h-4 w-4" aria-hidden="true" />
+              </a>
+            </div>
           </div>
         </article>
 
-        {/* Crisp 1px Vertical Divider Between Rivers */}
-        <div aria-hidden="true" className="relative z-20 w-px shrink-0 bg-white/25" />
+        {/* Soft Blended Vertical Divider Between Rivers */}
+        <div
+          aria-hidden="true"
+          className="relative z-20 w-px shrink-0 bg-gradient-to-b from-transparent via-white/20 to-transparent"
+        />
 
         {/* Right Panel — Blue River (Path 2: Full AI Automation) */}
         <article
@@ -222,73 +238,88 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
           onFocus={() => handleDesktopSelect('blue')}
           className={`relative flex min-h-[100dvh] min-w-0 flex-col justify-end overflow-hidden p-7 lg:p-10 transition-[flex] duration-700 ease-out ${blueFlexClass}`}
         >
-          <img
-            src="/media/river-blue-still.jpeg?v=5"
+          <HdPicture
+            base={HD.forkBlue}
             alt="Pacific Northwest evergreen forest river illuminated with an alpine-blue light stream"
+            sizes="(min-width: 768px) 70vw, 100vw"
             loading="eager"
-            decoding="async"
-            referrerPolicy="no-referrer"
             className={`absolute inset-0 h-full w-full object-cover object-center opacity-100 transition-transform duration-700 ease-out will-change-transform ${
               hoveredSide === 'blue' ? 'scale-[1.03]' : 'scale-100'
             }`}
           />
+          {/* Subtle seam feather + bottom card-edge vignette */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-0 z-10 w-14 bg-gradient-to-r from-[#0A0E12]/65 to-transparent"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-64 bg-gradient-to-t from-[#0A0E12]/60 via-[#0A0E12]/20 to-transparent"
+          />
 
-          <div className={`glass-panel relative z-20 mt-auto ml-auto max-w-md rounded-2xl p-6 will-change-transform ${forkCardMotionClass}`}>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-xs font-semibold tracking-wide text-[#64C8F0]">
+          <div className={`glass-panel relative z-20 mt-auto ml-auto flex max-w-md flex-col justify-between md:min-h-[390px] rounded-2xl p-6 will-change-transform ${forkCardMotionClass}`}>
+            <div>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="inline-flex items-center rounded-full border border-[#64C8F0]/45 bg-[#3AA7D6]/18 backdrop-blur-md px-2.5 py-0.5 text-[11px] font-semibold text-[#64C8F0] shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]">
+                  Done-For-You Build · Website + AI Automation
+                </span>
+                {selectedNextRiver === 'blue' && (
+                  <span className="text-[11px] font-semibold text-[#64C8F0]">Next ↓</span>
+                )}
+              </div>
+              <p className="mt-2.5 text-xs font-semibold tracking-wide text-[#64C8F0]">
                 Blue River · Website + Connected AI
               </p>
-              {selectedNextRiver === 'blue' && (
-                <span className="text-[11px] font-semibold text-[#64C8F0]">Next ↓</span>
-              )}
-            </div>
-            <h3 className="mt-2 text-xl lg:text-2xl font-semibold leading-tight tracking-[-0.018em] text-[#F4F7FA]">
-              Path 2: Done-For-You Website + AI Automation
-            </h3>
-            <p className="mt-2.5 text-[15px] sm:text-base leading-relaxed text-[#DCE5EE]">
-              High-converting local website paired with instant lead replies, CRM pipeline sync, and
-              automated follow-up.
-            </p>
-            <div className="mt-4 border-t border-white/14 pt-3.5">
-              <div className="flex items-baseline justify-between gap-2 text-sm">
-                <span className="text-xs text-[#BCCAD8]">Starting Rate</span>
-                <span className="font-semibold tabular-nums text-[#F4F7FA]">
-                  From $995 Founding + $349/mo
-                </span>
-              </div>
-              <p className="mt-1 text-[11px] leading-snug text-[#C4D2DF]">
-                Website + Instant Lead Reply · +$500 / +$149/mo with Operations Autopilot
+              <h3 className="mt-1.5 text-xl lg:text-2xl font-semibold leading-tight tracking-[-0.018em] text-[#F4F7FA]">
+                Path 2: Done-For-You Website + AI Automation
+              </h3>
+              <p className="mt-2.5 text-[15px] sm:text-base leading-relaxed text-[#DCE5EE]">
+                High-converting local website paired with instant lead replies, CRM pipeline sync, and
+                automated follow-up.
               </p>
             </div>
-            <a
-              href="#path-2"
-              onClick={(e) => handleEnterRiverClick(e, 'blue', '#path-2')}
-              className="apple-bubble-btn mt-4 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#3AA7D6] px-5 py-2.5 text-sm font-semibold text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_8px_22px_rgba(58,167,214,0.28)] hover:bg-[#64C8F0] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
-            >
-              <span>Enter the Blue River</span>
-              <ArrowDown className="h-4 w-4" aria-hidden="true" />
-            </a>
+            <div>
+              <div className="mt-4 border-t border-white/14 pt-3.5">
+                <div className="flex items-baseline justify-between gap-2 text-sm">
+                  <span className="text-xs text-[#BCCAD8]">Starting Rate</span>
+                  <span className="font-semibold tabular-nums text-[#F4F7FA]">
+                    From $995 Founding + $349/mo
+                  </span>
+                </div>
+                <p className="mt-1 text-[11px] leading-snug text-[#C4D2DF]">
+                  Website + Instant Lead Reply · +$500 / +$149/mo with Operations Autopilot
+                </p>
+              </div>
+              <a
+                href="#path-2"
+                onClick={(e) => handleEnterRiverClick(e, 'blue', '#path-2')}
+                className="apple-bubble-btn mt-4 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#3AA7D6] px-5 py-2.5 text-sm font-semibold text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_8px_22px_rgba(58,167,214,0.28)] hover:bg-[#64C8F0] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
+              >
+                <span>Enter the Blue River</span>
+                <ArrowDown className="h-4 w-4" aria-hidden="true" />
+              </a>
+            </div>
           </div>
         </article>
       </div>
 
       {/* MOBILE: Clean Interactive Segmented Toggle Over Full-Bleed Untinted Artwork */}
       <div className="relative flex min-h-[100dvh] flex-col justify-end px-4 pb-6 pt-24 md:hidden">
-        <img
-          src={
-            selectedNextRiver === 'red'
-              ? '/media/river-red-still.jpeg?v=5'
-              : '/media/river-blue-still.jpeg?v=5'
-          }
+        <HdPicture
+          key={selectedNextRiver}
+          base={selectedNextRiver === 'red' ? HD.forkRed : HD.forkBlue}
           alt={
             selectedNextRiver === 'red'
               ? 'Oregon High Desert canyon river illuminated with a copper light stream'
               : 'Pacific Northwest evergreen forest river illuminated with an alpine-blue light stream'
           }
+          sizes="100vw"
           loading="eager"
-          decoding="async"
-          referrerPolicy="no-referrer"
           className="absolute inset-0 h-full w-full object-cover object-center opacity-100 transition-transform duration-700 ease-out"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-64 bg-gradient-to-t from-[#0A0E12]/65 via-[#0A0E12]/25 to-transparent"
         />
 
         {/* Segmented Frosted-Glass Capsule Switcher Over Full-Bleed Artwork */}

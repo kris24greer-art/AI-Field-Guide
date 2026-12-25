@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --color-obsidian: #0A0E12;
   --color-obsidian-elevated: #11171D;
   --color-ink-primary: #F4F7FA;
@@ -16,7 +16,8 @@
 
 @layer base {
   html {
-    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-family: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size-adjust: from-font;
     background-color: #0A0E12;
     color: #F4F7FA;
     color-scheme: dark;
@@ -155,8 +156,8 @@
 
 /* Apple-style translucent frosted glass top navigation bar */
 .apple-glass-nav {
-  backdrop-filter: blur(22px) saturate(180%);
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(140%);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
 }
 
 /* Shared bubbly frosted hover/active glass pill inside desktop navbar */
@@ -173,20 +174,22 @@
 }
 
 /* Dark frosted capsule for floating section eyebrow/kicker badges over bright sky or water */
-.eyebrow-glass-pill {
-  display: inline-flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.375rem;
-  border-radius: 9999px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background: rgba(12, 17, 22, 0.62);
-  backdrop-filter: blur(18px) saturate(175%);
-  -webkit-backdrop-filter: blur(18px) saturate(175%);
-  padding: 0.25rem 0.75rem;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    0 8px 22px rgba(0, 0, 0, 0.3);
+@layer components {
+  .eyebrow-glass-pill {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(12, 17, 22, 0.62);
+    backdrop-filter: blur(18px) saturate(175%);
+    -webkit-backdrop-filter: blur(18px) saturate(175%);
+    padding: 0.25rem 0.75rem;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.22),
+      0 8px 22px rgba(0, 0, 0, 0.3);
+  }
 }
 
 .section-seam {

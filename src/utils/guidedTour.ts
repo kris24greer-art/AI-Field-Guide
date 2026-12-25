@@ -94,6 +94,23 @@ export function findNextTourStopIndex(
 }
 
 /**
+ * Picks the start stop when the user clicks "Guided Tour": if already near or at the
+ * final stop, restart cleanly from Stop 0 ("1/N") instead of immediately pausing at N/N.
+ */
+export function resolveTourStartIndex(
+  currentY: number,
+  stops: readonly GuidedTourStop[]
+): number {
+  if (stops.length === 0) return 0;
+  const safeY = Number.isFinite(currentY) ? currentY : 0;
+  const lastStopY = stops[stops.length - 1].y;
+  if (safeY >= lastStopY - 64) {
+    return 0;
+  }
+  return findNextTourStopIndex(safeY, stops);
+}
+
+/**
  * Finds the stop closest to `currentY` for accurate HUD labeling.
  */
 export function findClosestTourStopIndex(
@@ -446,7 +463,7 @@ export function useGuidedTour(selectedNextRiver: RiverChoice): GuidedTourControl
     if (stops.length === 0) return;
 
     const currentY = window.scrollY || 0;
-    const startIdx = findNextTourStopIndex(currentY, stops);
+    const startIdx = resolveTourStartIndex(currentY, stops);
 
     statusRef.current = 'playing';
     setStatus('playing');
