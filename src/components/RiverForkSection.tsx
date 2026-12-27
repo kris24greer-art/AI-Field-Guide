@@ -103,7 +103,7 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
       className="relative scroll-mt-0 w-full overflow-hidden bg-[#0A0E12]"
     >
       <h2 id="river-fork-heading" className="sr-only">
-        02. Choose Your River — AI Team Training vs. Full AI Automation
+        02. Choose Your River — Core AI Engine vs. Path 2 Growth Multipliers
       </h2>
 
       {/* Subtle h-14 edge feathers ONLY — keeps red canyon & evergreen rivers bright and unmuddied */}
@@ -189,14 +189,13 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
                 )}
               </div>
               <p className="mt-2.5 text-xs font-semibold tracking-wide text-[#F2845C]">
-                Red River · Staff Enablement
+                Red River · Start Here
               </p>
               <h3 className="mt-1.5 text-xl lg:text-2xl font-semibold leading-tight tracking-[-0.018em] text-[#F4F7FA]">
-                Path 1: AI Team Training &amp; Monthly Advisory
+                Core Engine: AI Workflows &amp; Team Training
               </h3>
               <p className="mt-2.5 text-[15px] sm:text-base leading-relaxed text-[#DCE5EE]">
-                The fast-payback entry into AI workflows—train your existing staff while keeping your
-                current website.
+                Close the Dabbling-to-Workflow Gap. Build your #1 workflow first with up to 3 active seats while keeping your current website.
               </p>
             </div>
             <div>
@@ -204,11 +203,11 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
                 <div className="flex items-baseline justify-between gap-2 text-sm">
                   <span className="text-xs text-[#BCCAD8]">Starting Rate</span>
                   <span className="font-semibold tabular-nums text-[#F4F7FA]">
-                    From $750 setup + $199/mo
+                    $295 Pilot · $150/seat + $50/seat/mo
                   </span>
                 </div>
                 <p className="mt-1 text-[11px] leading-snug text-[#C4D2DF]">
-                  1-Week Launch Sprint + Monthly Advisory · Keep your current website
+                  100% credited within 30 days · 30-Day Time-Saved Guarantee
                 </p>
               </div>
               <a
@@ -266,14 +265,13 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
                 )}
               </div>
               <p className="mt-2.5 text-xs font-semibold tracking-wide text-[#64C8F0]">
-                Blue River · Website + Connected AI
+                Blue River · Optional Add-Ons
               </p>
               <h3 className="mt-1.5 text-xl lg:text-2xl font-semibold leading-tight tracking-[-0.018em] text-[#F4F7FA]">
-                Path 2: Done-For-You Website + AI Automation
+                Path 2: Website &amp; Social Growth Multipliers
               </h3>
               <p className="mt-2.5 text-[15px] sm:text-base leading-relaxed text-[#DCE5EE]">
-                High-converting local website paired with instant lead replies, CRM pipeline sync, and
-                automated follow-up.
+                Add a conversion-ready site and steady weekly social, GBP updates, and automated Google reviews once Core AI proves ROI.
               </p>
             </div>
             <div>
@@ -281,11 +279,11 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
                 <div className="flex items-baseline justify-between gap-2 text-sm">
                   <span className="text-xs text-[#BCCAD8]">Starting Rate</span>
                   <span className="font-semibold tabular-nums text-[#F4F7FA]">
-                    From $995 Founding + $349/mo
+                    $750 + $149/mo · $250 + $299/mo
                   </span>
                 </div>
                 <p className="mt-1 text-[11px] leading-snug text-[#C4D2DF]">
-                  Website + Instant Lead Reply · +$500 / +$149/mo with Operations Autopilot
+                  Flat stackable add-ons · $1,000 setup waived in Founding All-In
                 </p>
               </div>
               <a
@@ -339,7 +337,7 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
                   : 'border-transparent text-[#DCE5EE] hover:border-white/28 hover:bg-white/16 hover:text-white'
               }`}
             >
-              Red River · Training
+              Red River · Core AI
             </button>
             <button
               type="button"
@@ -353,7 +351,7 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
                   : 'border-transparent text-[#DCE5EE] hover:border-white/28 hover:bg-white/16 hover:text-white'
               }`}
             >
-              Blue River · Automation
+              Blue River · Multipliers
             </button>
           </div>
         </div>
@@ -364,23 +362,22 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
             <span className="inline-flex items-center rounded-full border border-[#F2845C]/50 bg-[#E0633C]/22 backdrop-blur-md px-2.5 py-0.5 text-[11px] font-semibold text-[#F2845C] shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]">
               Best Starting Point · 99% of Local Businesses
             </span>
-            <p className="mt-2 text-xs font-semibold text-[#F2845C]">Red River · Staff Enablement</p>
+            <p className="mt-2 text-xs font-semibold text-[#F2845C]">Red River · Start Here</p>
             <h3 className="mt-1 text-xl font-semibold leading-tight text-[#F4F7FA]">
-              Path 1: AI Team Training &amp; Monthly Advisory
+              Core Engine: AI Workflows &amp; Team Training
             </h3>
             <p className="mt-2 text-[15px] leading-relaxed text-[#DCE5EE]">
-              The fast-payback entry into AI workflows—train your existing staff while keeping your
-              current website.
+              Close the Dabbling-to-Workflow Gap. Build your #1 workflow first with up to 3 active seats while keeping your current website.
             </p>
             <div className="mt-3.5 border-t border-white/14 pt-3">
               <div className="flex items-baseline justify-between gap-2 text-sm">
                 <span className="text-xs text-[#BCCAD8]">Starting Rate</span>
                 <span className="font-semibold tabular-nums text-[#F4F7FA]">
-                  From $750 setup + $199/mo
+                  $295 Pilot · $150/seat + $50/seat/mo
                 </span>
               </div>
               <p className="mt-1 text-[11px] leading-snug text-[#C4D2DF]">
-                1-Week Launch Sprint + Monthly Advisory · Keep your current website
+                100% credited within 30 days · 30-Day Time-Saved Guarantee
               </p>
             </div>
             <a
@@ -394,23 +391,22 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
           </article>
         ) : (
           <article className={`glass-panel relative z-20 mx-auto w-full max-w-sm rounded-2xl p-5 will-change-transform ${forkCardMotionClass}`}>
-            <p className="text-xs font-semibold text-[#64C8F0]">Blue River · Website + Connected AI</p>
+            <p className="text-xs font-semibold text-[#64C8F0]">Blue River · Optional Add-Ons</p>
             <h3 className="mt-1.5 text-xl font-semibold leading-tight text-[#F4F7FA]">
-              Path 2: Done-For-You Website + AI Automation
+              Path 2: Website &amp; Social Growth Multipliers
             </h3>
             <p className="mt-2 text-[15px] leading-relaxed text-[#DCE5EE]">
-              High-converting local website paired with instant lead replies, CRM pipeline sync, and
-              automated follow-up.
+              Add a conversion-ready site and steady weekly social, GBP updates, and automated Google reviews once Core AI proves ROI.
             </p>
             <div className="mt-3.5 border-t border-white/14 pt-3">
               <div className="flex items-baseline justify-between gap-2 text-sm">
                 <span className="text-xs text-[#BCCAD8]">Starting Rate</span>
                 <span className="font-semibold tabular-nums text-[#F4F7FA]">
-                  From $995 Founding + $349/mo
+                  $750 + $149/mo · $250 + $299/mo
                 </span>
               </div>
               <p className="mt-1 text-[11px] leading-snug text-[#C4D2DF]">
-                Website + Instant Lead Reply · +$500 / +$149/mo with Operations Autopilot
+                Flat stackable add-ons · $1,000 setup waived in Founding All-In
               </p>
             </div>
             <a

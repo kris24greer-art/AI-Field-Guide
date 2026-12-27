@@ -54,30 +54,30 @@ export default function App() {
             <RiverJourneySection
               key="path-1"
               id="path-1"
-              sectionKicker="Path 1 · Oregon High Desert Red River"
-              pathTitle="AI Team Training & Monthly Advisory"
+              sectionKicker="Core Engine · Oregon High Desert Red River"
+              pathTitle="AI Workflows & Team Training First"
               frameFolder="/media/frames/river-red"
               frameCount={240}
               posterSrc="/media/river-red-still.jpeg?v=5"
               videoAlt="Oregon High Desert canyon river with glowing copper light current moving upstream"
               accent="copper"
               bends={PATH_1_BENDS}
-              ctaLabel="Ask About Path 1 Training"
+              ctaLabel="Start With the $295 Pilot"
               onSelectInterest={() => setSelectedInterest('path-1')}
             />
           ) : (
             <RiverJourneySection
               key="path-2"
               id="path-2"
-              sectionKicker="Path 2 · PNW Evergreen Alpine-Blue River"
-              pathTitle="Done-For-You Website + AI Automation"
+              sectionKicker="Path 2 · Growth Multipliers"
+              pathTitle="Website & Social Growth Multipliers"
               frameFolder="/media/frames/river-blue"
               frameCount={240}
               posterSrc="/media/river-blue-still.jpeg?v=5"
               videoAlt="Pacific Northwest evergreen forest river with glowing alpine-blue light current moving upstream"
               accent="alpine"
               bends={PATH_2_BENDS}
-              ctaLabel="Ask About Path 2 Website + AI"
+              ctaLabel="Ask About Growth Multipliers"
               onSelectInterest={() => setSelectedInterest('path-2')}
             />
           )

@@ -21,21 +21,20 @@ interface DiagnosticSectionProps {
 }
 
 const TEAM_OPTIONS: Array<{ value: TeamSize; label: string }> = [
-  { value: '1-5', label: '1–5' },
-  { value: '6-15', label: '6–15' },
-  { value: '16+', label: '16+' },
+  { value: '1-5', label: '3 Seats' },
+  { value: '6-15', label: '5 Seats' },
+  { value: '16+', label: '10 Seats' },
 ];
 
-const WEBSITE_TIER_OPTIONS: Array<{ value: WebsiteTier; label: string }> = [
-  { value: 'tier-1', label: 'Tier 1' },
-  { value: 'tier-2', label: 'Tier 2' },
-  { value: 'tier-3', label: 'Tier 3' },
+const SOCIAL_CADENCE_OPTIONS: Array<{ value: WebsiteTier; mobileLabel: string; desktopLabel: string }> = [
+  { value: 'tier-2', mobileLabel: 'Standard · $299', desktopLabel: 'Standard ($299/mo)' },
+  { value: 'tier-3', mobileLabel: 'High · $499/mo', desktopLabel: 'Higher Cadence ($499/mo)' },
 ];
 
 const BUNDLE_INTRO_HIGHLIGHTS = [
-  { value: '5 Spots', label: 'Founding Local Partner Spots', accent: 'alpine' as const },
-  { value: '$250 Off', label: 'Launch Sprint Bundle Discount', accent: 'copper' as const },
-  { value: '$149/mo', label: 'Bundled Small Team Advisory', accent: 'alpine' as const },
+  { value: '5 Spots', label: 'Founding All-In Bundle Spots', accent: 'alpine' as const },
+  { value: '$1,000 Off', label: 'Web + Social Setup Waived', accent: 'copper' as const },
+  { value: '15% Off', label: 'KCG Monthly Fees While Active', accent: 'alpine' as const },
 ] as const;
 
 const DIAGNOSTIC_STOPS = [
@@ -123,13 +122,13 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                 <span className="hidden sm:inline text-[#BCCAD8]" aria-hidden="true">
                   ·
                 </span>
-                <span className="text-[#DCE5EE]">Bundles, Website Tiers &amp; Decision Guide</span>
+                <span className="text-[#DCE5EE]">Core AI, Growth Multipliers &amp; Founding Bundle</span>
               </p>
               <h2
                 id="diagnostic-heading"
                 className="hero-text-shadow mt-1 sm:mt-1.5 text-base sm:text-2xl font-semibold leading-[1.12] tracking-[-0.02em] text-[#F4F7FA]"
               >
-                Build your exact AI &amp; website plan.
+                Build your Core AI + multiplier plan.
               </h2>
             </div>
 
@@ -146,16 +145,14 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
               <article className="glass-panel max-h-full overflow-y-auto w-full max-w-2xl rounded-2xl p-4 sm:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="text-xs sm:text-[13px] font-semibold tracking-wide text-[#64C8F0]">
-                    Where Both Currents Meet · Website + AI Bundles
+                    Core Engine + Flat Growth Multipliers
                   </p>
                 </div>
                 <h3 className="mt-1.5 text-xl sm:text-[28px] font-semibold leading-[1.14] tracking-[-0.022em] text-[#F4F7FA]">
-                  One Partner. Website + AI Built to Work Together.
+                  Start With Core AI. Stack Multipliers Only When Ready.
                 </h3>
                 <p className="mt-2.5 text-sm sm:text-[15px] leading-relaxed text-[#DCE5EE]">
-                  Already love your website? Run either AI path standalone. Ready to upgrade your
-                  site too? Bundle it with Path 1 or Path 2 to unlock Founding Partner rates and
-                  $250 off Team Training.
+                  Every client starts with a free 30-min discovery coffee and $295 Core-Team Pilot. Add Website Hub or Social & Reviews flat once Core AI proves ROI—or lock in the Founding All-In Bundle (5 spots).
                 </p>
 
                 {/* 3 Crisp Highlight Chips */}
@@ -265,7 +262,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                                   : 'border-transparent text-[#DCE5EE] hover:border-white/28 hover:bg-white/16 hover:text-white'
                               }`}
                             >
-                              {opt.label} people
+                              {opt.label}
                             </button>
                           );
                         })}
@@ -290,7 +287,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                               : 'border-white/18 bg-[#0C1116]/66 text-[#DCE5EE] hover:border-white/28 hover:bg-white/16 hover:text-white'
                           }`}
                         >
-                          <span className="min-w-0">Path 1: AI Team Training &amp; Advisory</span>
+                          <span className="min-w-0">Core Engine: AI Workflows &amp; Training ($150 + $50/mo/seat)</span>
                           <span
                             className={`inline-flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
                               includePath1
@@ -303,66 +300,41 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                           </span>
                         </button>
 
-                        <button
-                          type="button"
-                          tabIndex={activeBend === 1 ? 0 : -1}
-                          aria-pressed={includePath2}
-                          data-testid="builder-toggle-path2"
-                          onClick={() => setIncludePath2((v) => !v)}
-                          className={`apple-bubble-btn flex min-h-[36px] w-full min-w-0 items-center justify-between gap-2 rounded-xl border px-3 py-1.5 text-left text-xs font-semibold backdrop-blur-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] ${
-                            includePath2
-                              ? 'border-[#64C8F0]/80 bg-[#3AA7D6]/26 text-[#F4F7FA] shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]'
-                              : 'border-white/18 bg-[#0C1116]/66 text-[#DCE5EE] hover:border-white/28 hover:bg-white/16 hover:text-white'
-                          }`}
-                        >
-                          <span className="min-w-0">Path 2: Operations Autopilot &amp; Automation</span>
-                          <span
-                            className={`inline-flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
-                              includePath2
-                                ? 'border-[#64C8F0] bg-[#3AA7D6] text-[#0A0E12]'
-                                : 'border-white/28'
-                            }`}
-                            aria-hidden="true"
-                          >
-                            {includePath2 && <Check className="h-3 w-3" />}
-                          </span>
-                        </button>
-
                         <div
                           className={`rounded-xl border p-1.5 backdrop-blur-md transition-colors ${
-                            includeWebsite
-                              ? 'border-white/28 bg-[#0C1116]/66 shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]'
+                            includePath2
+                              ? 'border-[#64C8F0]/80 bg-[#3AA7D6]/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]'
                               : 'border-white/18 bg-[#0C1116]/66'
                           }`}
                         >
                           <button
                             type="button"
                             tabIndex={activeBend === 1 ? 0 : -1}
-                            aria-pressed={includeWebsite}
-                            data-testid="builder-toggle-website"
-                            onClick={() => setIncludeWebsite((v) => !v)}
+                            aria-pressed={includePath2}
+                            data-testid="builder-toggle-path2"
+                            onClick={() => setIncludePath2((v) => !v)}
                             className="apple-bubble-btn flex min-h-[30px] w-full min-w-0 items-center justify-between gap-2 rounded-lg px-2 text-left text-xs font-semibold text-[#F4F7FA] hover:bg-white/12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
                           >
-                            <span className="min-w-0">New Local Website (Tier 1 / 2 / 3)</span>
+                            <span className="min-w-0">Social &amp; Google Reviews Engine ($250 + $299/mo flat)</span>
                             <span
                               className={`inline-flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
-                                includeWebsite
-                                  ? 'border-[#F4F7FA] bg-[#F4F7FA] text-[#0A0E12]'
+                                includePath2
+                                  ? 'border-[#64C8F0] bg-[#3AA7D6] text-[#0A0E12]'
                                   : 'border-white/28'
                               }`}
                               aria-hidden="true"
                             >
-                              {includeWebsite && <Check className="h-3 w-3" />}
+                              {includePath2 && <Check className="h-3 w-3" />}
                             </span>
                           </button>
 
-                          {includeWebsite && (
+                          {includePath2 && (
                             <div
-                              className="apple-glass-track mt-1.5 grid grid-cols-3 gap-1 rounded-full p-1"
+                              className="apple-glass-track mt-1.5 grid grid-cols-2 gap-1 rounded-full p-1"
                               role="group"
-                              aria-label="Select website tier"
+                              aria-label="Select social cadence option"
                             >
-                              {WEBSITE_TIER_OPTIONS.map((t) => {
+                              {SOCIAL_CADENCE_OPTIONS.map((t) => {
                                 const active = websiteTier === t.value;
                                 return (
                                   <button
@@ -372,19 +344,45 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                                     aria-pressed={active}
                                     data-testid={`builder-website-${t.value}`}
                                     onClick={() => setWebsiteTier(t.value)}
-                                    className={`apple-bubble-btn min-h-[28px] rounded-full border px-2 py-0.5 text-[11px] font-semibold ${
+                                    className={`apple-bubble-btn min-h-[28px] min-w-0 rounded-full border px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ${
                                       active
                                         ? 'border-[#64C8F0]/80 bg-[#3AA7D6] text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]'
                                         : 'border-transparent text-[#DCE5EE] hover:border-white/28 hover:bg-white/16 hover:text-white'
                                     }`}
                                   >
-                                    {t.label}
+                                    <span className="sm:hidden">{t.mobileLabel}</span>
+                                    <span className="hidden sm:inline">{t.desktopLabel}</span>
                                   </button>
                                 );
                               })}
                             </div>
                           )}
                         </div>
+
+                        <button
+                          type="button"
+                          tabIndex={activeBend === 1 ? 0 : -1}
+                          aria-pressed={includeWebsite}
+                          data-testid="builder-toggle-website"
+                          onClick={() => setIncludeWebsite((v) => !v)}
+                          className={`apple-bubble-btn flex min-h-[36px] w-full min-w-0 items-center justify-between gap-2 rounded-xl border px-3 py-1.5 text-left text-xs font-semibold backdrop-blur-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] ${
+                            includeWebsite
+                              ? 'border-white/35 bg-white/12 text-[#F4F7FA] shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]'
+                              : 'border-white/18 bg-[#0C1116]/66 text-[#DCE5EE] hover:border-white/28 hover:bg-white/16 hover:text-white'
+                          }`}
+                        >
+                          <span className="min-w-0">Website &amp; Conversion Hub ($750 + $149/mo flat)</span>
+                          <span
+                            className={`inline-flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
+                              includeWebsite
+                                ? 'border-[#F4F7FA] bg-[#F4F7FA] text-[#0A0E12]'
+                                : 'border-white/28'
+                            }`}
+                            aria-hidden="true"
+                          >
+                            {includeWebsite && <Check className="h-3 w-3" />}
+                          </span>
+                        </button>
                       </div>
                     </fieldset>
 
@@ -406,8 +404,8 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                               : 'border-transparent text-[#DCE5EE] hover:border-white/28 hover:bg-white/16 hover:text-white'
                           }`}
                         >
-                          <span className="sm:hidden">Founding (5 Spots)</span>
-                          <span className="hidden sm:inline">Founding Partner · 5 Spots</span>
+                          <span className="sm:hidden">Pilot / Founding</span>
+                          <span className="hidden sm:inline">Founding All-In · 5 Spots</span>
                         </button>
                         <button
                           type="button"
@@ -461,7 +459,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                     {/* Live Setup + Monthly Readout */}
                     <dl className="mt-2.5 grid grid-cols-2 gap-3 rounded-xl border border-white/18 bg-[#0C1116]/66 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] px-3.5 py-2.5">
                       <div>
-                        <dt className="text-[11px] font-medium text-[#C4D2DF]">One-Time Setup</dt>
+                        <dt className="text-[11px] font-medium text-[#C4D2DF]">One-Time Build</dt>
                         <dd
                           data-testid="builder-setup-total"
                           className="mt-0.5 text-lg font-semibold tabular-nums text-[#F4F7FA]"
@@ -480,10 +478,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                       </div>
                     </dl>
                     <p className="mt-2 text-[11px] leading-relaxed text-[#C4D2DF]">
-                      KCG service fees only (system setup, workflow programming, training &amp;
-                      monthly advisory). Your business AI software license ($20–$200/mo) is billed
-                      separately and directly by your AI provider (Google, OpenAI, Anthropic, or
-                      Microsoft).
+                      Client pays business AI licenses directly (~$20–$30/user/mo). Referral Credit: $100 off your next KCG monthly invoice per paid $295 Pilot referred within 30 days.
                     </p>
 
                     {recommendation.perkNote && (
@@ -524,7 +519,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                         <span>Discuss This Plan With Kris</span>
                         <ArrowRight className="h-4 w-4" aria-hidden="true" />
                       </a>
-                      <span className="text-xs text-[#C4D2DF]">Free 15-min call · Zero pressure</span>
+                      <span className="text-xs text-[#C4D2DF]">Free 30-min discovery coffee · Zero pressure</span>
                     </div>
                   </div>
                 </div>
@@ -543,10 +538,10 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                 <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 border-b border-white/14 pb-2.5 sm:pb-3">
                   <div>
                     <p className="text-xs font-semibold text-[#64C8F0]">
-                      03 / 05 · Website + AI Bundle Tiers
+                      03 / 05 · Core Engine &amp; Growth Multipliers
                     </p>
                     <h3 className="mt-0.5 text-base sm:text-xl font-semibold text-[#F4F7FA]">
-                      Pair a fast Southern Oregon site with Path 1 or Path 2
+                      Core AI first, flat stackable add-ons when ready
                     </h3>
                   </div>
 
@@ -619,7 +614,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                           </p>
                           <h4 className="mt-1 text-base font-semibold text-[#F4F7FA]">{tier.title}</h4>
                           <div className="mt-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 tabular-nums">
-                            {matrixRateMode === 'founding' && (
+                            {matrixRateMode === 'founding' && tier.foundingSetup === '$0 Setup' && (
                               <span className="whitespace-nowrap text-xs text-[#BCCAD8] line-through">
                                 {tier.standardSetup}
                               </span>
@@ -813,7 +808,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                     }}
                     className="apple-bubble-btn inline-flex min-h-[40px] items-center justify-center gap-2 rounded-full bg-[#F4F7FA] px-5 py-2 text-xs sm:text-sm font-semibold text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.6),0_8px_22px_rgba(0,0,0,0.3)] hover:bg-white whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
                   >
-                    <span>Book Your Free 15-Min Call</span>
+                    <span>Book Free 30-Min Discovery Coffee</span>
                     <ArrowDown className="h-4 w-4" aria-hidden="true" />
                   </a>
                 </div>

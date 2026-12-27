@@ -13,15 +13,15 @@ const REALITY_BEATS = [
 ] as const;
 
 const BEAT_1_PILLS = [
-  { value: '58%', label: 'U.S. SMBs already using\u00A0AI' },
-  { value: '4+ hrs/wk', label: 'Saved by daily users' },
-  { value: '24/7', label: 'Instant lead response' },
+  { value: '66%–74%', label: 'U.S. SMBs now using\u00A0AI' },
+  { value: '6%', label: 'Workers automating workflows' },
+  { value: '78%', label: 'Report higher productivity' },
 ] as const;
 
 const BEAT_2_CHIPS = [
-  { title: 'Private business tools', sub: 'Your data stays yours' },
-  { title: 'Human-in-the-loop', sub: 'You stay in control' },
-  { title: 'Built for local trades & offices', sub: 'Zero IT overhead' },
+  { title: 'Core AI workflows first', sub: 'Website & social added later' },
+  { title: 'You own every account', sub: '~$20–$30/user/mo direct' },
+  { title: 'Human-in-the-loop', sub: 'Approve before sending' },
 ] as const;
 
 const RING_RADIUS = 20;
@@ -209,8 +209,7 @@ export const RealityCheckSection: React.FC = () => {
                   No robots. No IT department. No gimmicks.
                 </h3>
                 <p className="mt-2 sm:mt-2.5 text-sm sm:text-base leading-relaxed text-[#DCE5EE]">
-                  Keep your crew, keep your voice, and start with 1–2 real bottlenecks in a single
-                  week.
+                  Start with a free 30-min discovery coffee, then a $295 Core-Team Pilot built around your #1 workflow.
                 </p>
 
                 {/* 3 Compact Visual Contrast Chips */}
@@ -401,7 +400,7 @@ export const RealityCheckSection: React.FC = () => {
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="max-w-2xl">
                 <p className="text-[13px] font-medium tracking-wide text-[#BCCAD8]">
-                  Verified 2025–2026 Data · Independent Research
+                  Verified 2026 Data · Independent Research
                 </p>
                 <h3
                   id="research-heading"

@@ -9,35 +9,39 @@ import {
   buildConsultationMailto,
 } from './diagnostic';
 
-test('computePath1BendPricing returns exact flat rates by team size', () => {
-  const small = computePath1BendPricing('1-5');
-  assert.equal(small.sprintPrice, '$750');
-  assert.equal(small.monthlyPrice, '$199/mo');
+test('computePath1BendPricing returns exact Core Engine active-seat rates', () => {
+  const three = computePath1BendPricing('1-5');
+  assert.equal(three.teamLabel, '3 Active Seats');
+  assert.equal(three.sprintPrice, '$450');
+  assert.equal(three.monthlyPrice, '$150/mo');
 
-  const growing = computePath1BendPricing('6-15');
-  assert.equal(growing.sprintPrice, '$1,495');
-  assert.equal(growing.monthlyPrice, '$349/mo');
+  const five = computePath1BendPricing('6-15');
+  assert.equal(five.teamLabel, '5 Active Seats');
+  assert.equal(five.sprintPrice, '$750');
+  assert.equal(five.monthlyPrice, '$250/mo');
 
-  const large = computePath1BendPricing('16+');
-  assert.equal(large.sprintPrice, 'From $2,495');
-  assert.equal(large.monthlyPrice, 'From $595/mo');
+  const ten = computePath1BendPricing('16+');
+  assert.equal(ten.teamLabel, '10 Active Seats');
+  assert.equal(ten.sprintPrice, '$1,500');
+  assert.equal(ten.monthlyPrice, '$500/mo');
 });
 
-test('evaluateBundleSelection calculates standalone Path 1 and Path 2 accurately', () => {
-  const p1Only = evaluateBundleSelection({
+test('evaluateBundleSelection calculates standalone Core Engine and Growth Multipliers accurately', () => {
+  const coreOnly = evaluateBundleSelection({
     teamSize: '1-5',
     includePath1: true,
     includePath2: false,
     includeWebsite: false,
     websiteTier: 'tier-2',
-    rateMode: 'founding',
+    rateMode: 'standard',
   });
-  assert.equal(p1Only.setupLabel, '$750 setup');
-  assert.equal(p1Only.monthlyLabel, '$199/mo');
-  assert.equal(p1Only.perkApplied, false);
-  assert.equal(p1Only.actionInterest, 'path-1');
+  assert.equal(coreOnly.setupLabel, '$450 build');
+  assert.equal(coreOnly.monthlyLabel, '$150/mo');
+  assert.equal(coreOnly.perkApplied, false);
+  assert.equal(coreOnly.actionInterest, 'path-1');
+  assert.match(coreOnly.perkNote ?? '', /\$155 build remaining/);
 
-  const p2Only = evaluateBundleSelection({
+  const socialStandard = evaluateBundleSelection({
     teamSize: '6-15',
     includePath1: false,
     includePath2: true,
@@ -45,29 +49,54 @@ test('evaluateBundleSelection calculates standalone Path 1 and Path 2 accurately
     websiteTier: 'tier-2',
     rateMode: 'standard',
   });
-  assert.equal(p2Only.setupLabel, '$500 setup');
-  assert.equal(p2Only.monthlyLabel, '$149/mo');
-  assert.equal(p2Only.actionInterest, 'path-2');
+  assert.equal(socialStandard.setupLabel, '$250 build');
+  assert.equal(socialStandard.monthlyLabel, '$299/mo');
+  assert.equal(socialStandard.actionInterest, 'path-2');
+
+  const socialHigh = evaluateBundleSelection({
+    teamSize: '6-15',
+    includePath1: false,
+    includePath2: true,
+    includeWebsite: false,
+    websiteTier: 'tier-3',
+    rateMode: 'standard',
+  });
+  assert.equal(socialHigh.setupLabel, '$250 build');
+  assert.equal(socialHigh.monthlyLabel, '$499/mo');
+  assert.equal(socialHigh.actionInterest, 'path-2');
+
+  const webOnly = evaluateBundleSelection({
+    teamSize: '6-15',
+    includePath1: false,
+    includePath2: false,
+    includeWebsite: true,
+    websiteTier: 'tier-2',
+    rateMode: 'standard',
+  });
+  assert.equal(webOnly.setupLabel, '$750 build');
+  assert.equal(webOnly.monthlyLabel, '$149/mo');
+  assert.equal(webOnly.actionInterest, 'path-2');
 });
 
-test('evaluateBundleSelection automatically applies Tier 2/3 Active-Client Bundle Perk', () => {
-  // Tier 2 Founding ($995 + $349/mo) + Small Team Path 1 ($750-$250=$500 + $149/mo) = $1,495 setup + $498/mo
-  const foundingSmallBundle = evaluateBundleSelection({
-    teamSize: '1-5',
+test('evaluateBundleSelection applies Founding Local Partner All-In Bundle accurately', () => {
+  // 5 seats Founding All-In: $750 build ($455 after $295 pilot credit) + $593/mo (15% off $698/mo)
+  const foundingFiveAllIn = evaluateBundleSelection({
+    teamSize: '6-15',
     includePath1: true,
-    includePath2: false,
+    includePath2: true,
     includeWebsite: true,
     websiteTier: 'tier-2',
     rateMode: 'founding',
   });
-  assert.equal(foundingSmallBundle.perkApplied, true);
-  assert.equal(foundingSmallBundle.setupLabel, '$1,495 setup');
-  assert.equal(foundingSmallBundle.monthlyLabel, '$498/mo');
-  assert.match(foundingSmallBundle.perkNote ?? '', /\$250 off/);
-  assert.match(foundingSmallBundle.perkNote ?? '', /\$149\/mo/);
+  assert.equal(foundingFiveAllIn.perkApplied, true);
+  assert.equal(foundingFiveAllIn.setupLabel, '$750 build');
+  assert.equal(foundingFiveAllIn.monthlyLabel, '$593/mo');
+  assert.match(foundingFiveAllIn.perkNote ?? '', /\$1,000 setup waived/);
+  assert.match(foundingFiveAllIn.perkNote ?? '', /saves \$105\/mo/);
+  assert.match(foundingFiveAllIn.perkNote ?? '', /\$455 due/);
 
-  // Tier 2 Standard ($1,995 + $349/mo) + Growing Path 1 ($1,495-$250=$1,245 + $349/mo) + Path 2 ($500 + $149/mo)
-  const fullStackStandard = evaluateBundleSelection({
+  // 5 seats Standard All-In: $750 + $750 + $250 = $1,750 build + $698/mo
+  const standardFiveAllIn = evaluateBundleSelection({
     teamSize: '6-15',
     includePath1: true,
     includePath2: true,
@@ -75,59 +104,39 @@ test('evaluateBundleSelection automatically applies Tier 2/3 Active-Client Bundl
     websiteTier: 'tier-2',
     rateMode: 'standard',
   });
-  assert.equal(fullStackStandard.perkApplied, true);
-  assert.equal(fullStackStandard.setupLabel, '$3,740 setup');
-  assert.equal(fullStackStandard.monthlyLabel, '$847/mo');
+  assert.equal(standardFiveAllIn.perkApplied, false);
+  assert.equal(standardFiveAllIn.setupLabel, '$1,750 build');
+  assert.equal(standardFiveAllIn.monthlyLabel, '$698/mo');
 
-  // Tier 1 does NOT unlock the Tier 2/3 Bundle Perk
-  const tier1Pair = evaluateBundleSelection({
+  // Partial stack under founding mode does NOT apply All-In waiver
+  const partialStack = evaluateBundleSelection({
     teamSize: '1-5',
     includePath1: true,
     includePath2: false,
     includeWebsite: true,
-    websiteTier: 'tier-1',
+    websiteTier: 'tier-2',
     rateMode: 'founding',
   });
-  assert.equal(tier1Pair.perkApplied, false);
-  assert.equal(tier1Pair.setupLabel, '$1,245 setup');
-  assert.equal(tier1Pair.monthlyLabel, '$348/mo');
+  assert.equal(partialStack.perkApplied, false);
+  assert.equal(partialStack.setupLabel, '$1,200 build');
+  assert.equal(partialStack.monthlyLabel, '$299/mo');
 });
 
-test('evaluateBundleSelection does not double-charge Operations Autopilot when Tier 3 is selected', () => {
-  // Tier 3 Founding (From $2,995 + From $895/mo) + Path 2 ($0 extra)
-  const tier3WithAutopilot = evaluateBundleSelection({
-    teamSize: '1-5',
-    includePath1: false,
-    includePath2: true,
-    includeWebsite: true,
-    websiteTier: 'tier-3',
-    rateMode: 'founding',
-  });
-  assert.equal(tier3WithAutopilot.setupLabel, 'From $2,995 setup');
-  assert.equal(tier3WithAutopilot.monthlyLabel, 'From $895/mo');
-  assert.ok(
-    tier3WithAutopilot.includedItems.includes(
-      'Path 2 · Operations Autopilot (Included with Tier 3 — $0 extra)'
-    )
-  );
-
-  // Tier 3 Standard (From $3,995 + From $895/mo) + Small Team Path 1 ($500 + $149/mo w/ perk) + Path 2 ($0 extra)
-  const tier3FullStack = evaluateBundleSelection({
+test('evaluateBundleSelection supports higher cadence Social & Reviews in All-In stack', () => {
+  // 3 seats ($450 + $150/mo) + Web ($750 waived + $149/mo) + Social High ($250 waived + $499/mo)
+  // Standard monthly = $798/mo; 15% off = Math.round(798 * 0.85) = $678/mo
+  const allInHigh = evaluateBundleSelection({
     teamSize: '1-5',
     includePath1: true,
     includePath2: true,
     includeWebsite: true,
     websiteTier: 'tier-3',
-    rateMode: 'standard',
+    rateMode: 'founding',
   });
-  assert.equal(tier3FullStack.perkApplied, true);
-  assert.equal(tier3FullStack.setupLabel, 'From $4,495 setup');
-  assert.equal(tier3FullStack.monthlyLabel, 'From $1,044/mo');
-  assert.ok(
-    tier3FullStack.includedItems.includes(
-      'Path 2 · Operations Autopilot (Included with Tier 3 — $0 extra)'
-    )
-  );
+  assert.equal(allInHigh.perkApplied, true);
+  assert.equal(allInHigh.setupLabel, '$450 build');
+  assert.equal(allInHigh.monthlyLabel, '$678/mo');
+  assert.match(allInHigh.perkNote ?? '', /saves \$120\/mo/);
 });
 
 test('evaluateBundleSelection handles empty selection cleanly', () => {
@@ -140,7 +149,8 @@ test('evaluateBundleSelection handles empty selection cleanly', () => {
     rateMode: 'founding',
   });
   assert.equal(empty.actionInterest, 'not-sure');
-  assert.equal(empty.setupLabel, '$0 selected');
+  assert.equal(empty.setupLabel, '$295 Pilot');
+  assert.equal(empty.monthlyLabel, '$0/mo');
 });
 
 test('computeCostOfWaiting calculates annual admin hours, reclaimable range, and missed leads', () => {
@@ -214,5 +224,5 @@ test('buildConsultationMailto encodes recipient, subject, and body cleanly', () 
   });
   assert.ok(href.startsWith('mailto:Kris@kcgconsultingor.com?subject='));
   assert.ok(href.includes('Rogue%20Valley%20Hearth'));
-  assert.ok(href.includes('Path%201'));
+  assert.ok(href.includes('Core-Team%20Pilot'));
 });

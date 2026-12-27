@@ -7,8 +7,8 @@ type NavPillKey = 'why-ai' | 'path-1' | 'path-2' | 'find-your-fit' | 'main-site'
 
 const NAV_LINKS: Array<{ key: Exclude<NavPillKey, 'main-site'>; label: string; href: string }> = [
   { key: 'why-ai', label: 'Why AI', href: '#why-ai' },
-  { key: 'path-1', label: 'Path 1: Training', href: '#path-1' },
-  { key: 'path-2', label: 'Path 2: Automation', href: '#path-2' },
+  { key: 'path-1', label: 'Core AI', href: '#path-1' },
+  { key: 'path-2', label: 'Path 2: Multipliers', href: '#path-2' },
   { key: 'find-your-fit', label: 'Find Your Fit', href: '#find-your-fit' },
 ];
 
@@ -266,7 +266,7 @@ export const Navbar: React.FC = () => {
               onClick={(e) => handleAnchorJump(e, '#book-call')}
               className="apple-bubble-btn hidden sm:inline-flex items-center justify-center rounded-full bg-[#F4F7FA] px-4 py-1.5 text-xs font-semibold text-[#0A0E12] shadow-[0_4px_14px_rgba(0,0,0,0.3)] hover:bg-white whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0E12]"
             >
-              Book 15-Min Call
+              Discovery Coffee
             </a>
 
             <button
@@ -318,7 +318,7 @@ export const Navbar: React.FC = () => {
                 onClick={(e) => handleAnchorJump(e, '#book-call')}
                 className="flex min-h-[44px] w-full items-center justify-center rounded-full bg-[#F4F7FA] px-4 py-2.5 text-sm font-semibold text-[#0A0E12] hover:bg-white transition-colors"
               >
-                Book 15-Min Call
+                Discovery Coffee
               </a>
             </div>
           </div>

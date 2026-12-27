@@ -67,343 +67,354 @@ export interface ChecklistTile {
 
 export const RESEARCH_STATS: ResearchStat[] = [
   {
-    id: 'st-louis-fed',
-    figure: '39.2%',
-    percentValue: 39.2,
+    id: 'us-chamber-2026',
+    figure: '66%',
+    percentValue: 66,
+    accent: 'alpine',
+    headline: 'of U.S. small businesses now use AI (66%–74% across 2026 studies)',
+    detail:
+      'AI adopters report 89% vs. 82% sales growth (+7 pts) and 23% vs. 9% hiring growth compared with non-adopters.',
+    localTakeaway:
+      'Most Rogue Valley owners have already tested an AI tool—the real advantage now goes to shops that wire it into daily work.',
+    sourceLabel: 'U.S. Chamber of Commerce (2026)',
+    sourceUrl: 'https://www.uschamber.com/technology/2026-empowering-small-business-report',
+  },
+  {
+    id: 'ipsos-workflow-gap',
+    figure: '6%',
+    percentValue: 6,
+    accent: 'copper',
+    headline: 'of small-business workers automate full workflows',
+    detail:
+      'About half of workers try AI tools occasionally, yet only 6% automate complete workflows—the Dabbling-to-Workflow Gap.',
+    localTakeaway:
+      'Typing one-off prompts saves minutes. Turning quotes, follow-ups, and file routing into repeatable workflows saves hours every week.',
+    sourceLabel: 'Ipsos / U.S. Chamber Foundation (May 2026)',
+    sourceUrl:
+      'https://www.forbes.com/sites/rahuldogra/2026/11/09/why-small-business-ai-adoption-runs-wide-but-stays-shallow/',
+  },
+  {
+    id: 'intuit-quickbooks-2026',
+    figure: '78%',
+    percentValue: 78,
+    accent: 'copper',
+    headline: 'of AI-using U.S. businesses report higher productivity',
+    detail:
+      '43% report higher revenue while only 2% report a decrease—a more than 20-to-1 upside gap in real SMB survey data.',
+    localTakeaway:
+      'For Central Point, Medford, and Grants Pass crews, higher productivity means faster estimates and fewer Sunday admin catch-ups.',
+    sourceLabel: 'Intuit QuickBooks AI Impact Report (May 2026)',
+    sourceUrl: 'https://www.intuit.com/blog/global-stories/ai-impact-report/',
+  },
+  {
+    id: 'census-btos-2026',
+    figure: '24.6%',
+    percentValue: 24.6,
     decimals: 1,
     accent: 'alpine',
-    headline: 'of U.S. workers used generative AI by Q2 2026',
+    headline: 'of U.S. employer firms use AI in core functions',
     detail:
-      'Workers report a 33% productivity boost per AI-assisted hour, and 33.5% of daily users save 4+ hours every week.',
+      'Core-function adoption still trails casual dabbling across small employer firms nationwide.',
     localTakeaway:
-      'In the Rogue Valley, reclaiming 4+ hours a week means sending estimates the same day instead of catching up Sunday night.',
-    sourceLabel: 'Federal Reserve Bank of St. Louis (FRED)',
-    sourceUrl: 'https://fred.stlouisfed.org/blog/2026/08/does-generative-ai-save-time-at-work',
-  },
-  {
-    id: 'us-chamber',
-    figure: '58%',
-    percentValue: 58,
-    accent: 'copper',
-    headline: 'of U.S. small businesses already use generative AI',
-    detail:
-      'Rather than shrinking headcount, 82% of AI-adopting small businesses grew their workforce as capacity expanded.',
-    localTakeaway:
-      'Local crews are not replacing good tradespeople—they are clearing office bottlenecks so the same shop takes on more profitable jobs.',
-    sourceLabel: 'U.S. Chamber of Commerce',
-    sourceUrl:
-      'https://www.uschamber.com/technology/empowering-small-business-the-impact-of-technology-on-u-s-small-business',
-  },
-  {
-    id: 'salesforce-smb',
-    figure: '85%',
-    percentValue: 85,
-    accent: 'copper',
-    headline: 'of SMB leaders say AI is critical to staying competitive',
-    detail:
-      'Yet 54% lack in-house expertise to roll it out cleanly and juggle an average of 10 disconnected apps.',
-    localTakeaway:
-      'You do not need ten shiny apps—just a calm, private setup wired into how your Southern Oregon team already quotes and schedules.',
-    sourceLabel: 'Salesforce SMB Trends (2025–2026)',
-    sourceUrl: 'https://www.salesforce.com/blog/small-business/tech-trends-for-startups/',
-  },
-  {
-    id: 'lead-response',
-    figure: '56%',
-    percentValue: 56,
-    accent: 'alpine',
-    headline: 'of local business phone calls are answered live',
-    detail:
-      '78% of callers move on after an unanswered call, and the average web lead waits 42 hours for a reply.',
-    localTakeaway:
-      'When a Medford or Grants Pass homeowner requests a quote while you are on a job site, replying in seconds instead of 42 hours wins the job.',
-    sourceLabel: 'HBR / MIT / Vendasta Lead Response',
-    sourceUrl: 'https://www.vendasta.com/blog/lead-response-time/',
+      'There is still a wide window for local trades, salons, clinics, and offices to build reliable workflows before competitors standardize.',
+    sourceLabel: 'U.S. Census Bureau BTOS (Nov 2026)',
+    sourceUrl: 'https://www.census.gov/programs-surveys/btos.html',
   },
 ];
 
 export const ALL_RESEARCH_CITATIONS: CitationLink[] = [
   {
-    label: 'Stanford / MIT · Quarterly Journal of Economics (NBER WP 31161)',
-    url: 'https://www.nber.org/papers/w31161',
+    label: 'U.S. Chamber of Commerce · Empowering Small Business (2026)',
+    url: 'https://www.uschamber.com/technology/2026-empowering-small-business-report',
   },
   {
-    label: 'MIT · Science (2023) Writing & Productivity Study',
-    url: 'https://news.mit.edu/2023/study-finds-chatgpt-boosts-worker-productivity-writing-0714',
+    label: 'Ipsos / U.S. Chamber Foundation (May 2026) via Forbes',
+    url: 'https://www.forbes.com/sites/rahuldogra/2026/11/09/why-small-business-ai-adoption-runs-wide-but-stays-shallow/',
   },
   {
-    label: 'Harvard Business School / BCG · Organization Science (2026)',
-    url: 'https://pubsonline.informs.org/doi/10.1287/orsc.2025.21838',
+    label: 'Intuit QuickBooks · 2026 AI Impact Report (May 2026)',
+    url: 'https://www.intuit.com/blog/global-stories/ai-impact-report/',
   },
   {
-    label: 'Federal Reserve Bank of St. Louis (FRED, 2026)',
-    url: 'https://fred.stlouisfed.org/blog/2026/08/does-generative-ai-save-time-at-work',
+    label: 'U.S. Census Bureau · Business Trends & Outlook Survey (Nov 2026)',
+    url: 'https://www.census.gov/programs-surveys/btos.html',
   },
   {
-    label: 'Salesforce SMB Trends (2025–2026)',
-    url: 'https://www.salesforce.com/blog/small-business/tech-trends-for-startups/',
+    label: 'BrightLocal · Local Consumer Review Survey (2026)',
+    url: 'https://www.brightlocal.com/research/local-consumer-review-survey/',
   },
   {
-    label: 'U.S. Chamber of Commerce · Small Business Technology',
-    url: 'https://www.uschamber.com/technology/empowering-small-business-the-impact-of-technology-on-u-s-small-business',
+    label: 'BrightLocal · Small Business Marketing Report (2026)',
+    url: 'https://www.brightlocal.com/research/smb-report-confident-visibility/',
   },
   {
-    label: 'Harvard Business Review / MIT Lead Response Research',
-    url: 'https://www.vendasta.com/blog/lead-response-time/',
+    label: 'Metricool · Social Media Study 2026 (39M+ Posts)',
+    url: 'https://metricool.com/social-media-study-2026/',
   },
 ];
 
 export const PATH_1_BENDS: RiverBend[] = [
   {
     number: '01',
-    shortLabel: 'Faster New-Hire Onboarding',
+    shortLabel: 'Dabbling-to-Workflow Gap',
     statCallouts: [
-      { value: '+34%', label: 'Newer-staff productivity gain' },
-      { value: '+14%', label: 'Overall team lift' },
+      { value: '66%–74%', label: 'SMBs trying AI tools' },
+      { value: '6%', label: 'Workers automating workflows' },
     ],
-    title: '2-month hires matching 6-month veterans.',
+    title: 'Close the Dabbling-to-Workflow Gap.',
     summary:
-      'A Stanford/MIT study of 5,179 real workers proved AI transfers top-performer know-how directly to everyday staff.',
+      'Most teams dabble with chatbots on the side. We start by turning your #1 recurring office or quoting bottleneck into one reliable workflow your crew actually uses.',
     pills: [
-      'Capture veteran playbooks into guided daily prompts',
-      'Turn field notes into clean SOPs',
-      'Instant internal handbook Q&A',
+      'AI workflow implementation & team training FIRST',
+      'Built inside tools your staff already open daily',
+      'Zero website overhaul required to start',
     ],
     citations: [
       {
-        label: 'Stanford / MIT · Quarterly Journal of Economics (NBER WP 31161)',
-        url: 'https://www.nber.org/papers/w31161',
+        label: 'U.S. Chamber of Commerce (2026)',
+        url: 'https://www.uschamber.com/technology/2026-empowering-small-business-report',
+      },
+      {
+        label: 'Ipsos / U.S. Chamber Foundation (May 2026)',
+        url: 'https://www.forbes.com/sites/rahuldogra/2026/11/09/why-small-business-ai-adoption-runs-wide-but-stays-shallow/',
       },
     ],
   },
   {
     number: '02',
-    shortLabel: '1-Week Launch Sprint',
+    shortLabel: 'Core Workflow Payback',
     statCallouts: [
-      { value: '40% faster', label: 'Drafting (+18% quality)' },
-      { value: '4+ hrs/wk', label: 'Saved by daily AI users' },
+      { value: '78%', label: 'Report higher productivity' },
+      { value: '43% vs 2%', label: 'Higher vs. lower revenue' },
     ],
-    title: 'Repeatable SOP, proposal & email drafting workflows.',
+    title: 'Real workflows, owned by your team—not ten shiny apps.',
     summary:
-      "MIT's Science experiment and St. Louis Fed FRED data confirm everyday writing and estimating are the fastest payback wins.",
+      'Intuit QuickBooks 2026 data shows SMBs using AI report broad productivity and revenue gains when AI handles practical day-to-day work with human approval.',
     pills: [
-      'Draft proposals, follow-ups & job summaries 40% faster',
-      'Voice memo → client estimate in 4 min (saves 4–6 hrs/wk)',
+      'Lead follow-up, quote drafting & intake sorting',
+      'Client file/folder auditing & naming standards',
+      'Invoice nudges, job notes & review replies',
     ],
     citations: [
       {
-        label: 'MIT · Science (2023)',
-        url: 'https://news.mit.edu/2023/study-finds-chatgpt-boosts-worker-productivity-writing-0714',
+        label: 'Intuit QuickBooks AI Impact Report (May 2026)',
+        url: 'https://www.intuit.com/blog/global-stories/ai-impact-report/',
       },
       {
-        label: 'St. Louis Fed (FRED, 2026)',
-        url: 'https://fred.stlouisfed.org/blog/2026/08/does-generative-ai-save-time-at-work',
+        label: 'U.S. Census Bureau BTOS (Nov 2026)',
+        url: 'https://www.census.gov/programs-surveys/btos.html',
       },
     ],
   },
   {
     number: '03',
-    shortLabel: 'Monthly Workshops & Guardrails',
-    statCallouts: [{ value: 'The Jagged Frontier', label: 'Harvard Business School & BCG finding' }],
-    title: 'Hands-on monthly workshops & clear AI safety guardrails.',
-    summary:
-      'Harvard/BCG proved AI boosts accuracy inside defined workflows—but degrades output when teams guess without guardrails.',
-    pills: [
-      'Hands-on 1-hr monthly team workshops & Q&A',
-      'Clear AI safety guardrails ("use here / don\'t use here")',
+    shortLabel: '$295 Core-Team Pilot',
+    statCallouts: [
+      { value: '$295', label: 'Flat Core-Team Pilot (up to 3 seats)' },
+      { value: '100%', label: 'Credited within 30 days' },
     ],
-    citations: [
-      {
-        label: 'Harvard Business School / BCG · Organization Science (2026)',
-        url: 'https://pubsonline.informs.org/doi/10.1287/orsc.2025.21838',
-      },
+    title: 'Free discovery coffee → $295 Pilot → conditional 30-day guarantee.',
+    summary:
+      'Start with a free 30-min discovery coffee. If it fits, our $295 Core-Team Pilot includes a 2–3 hr office visit, your #1 workflow built, and a 90-min walkthrough.',
+    pills: [
+      'Up to 3 active seats included in the Pilot',
+      '30-Day Time-Saved Guarantee (14-day team use + 7-day fix-first window)',
+      '100% credited toward Core build within 30 days',
     ],
   },
   {
     number: '04',
-    shortLabel: 'Path 1 Pricing',
-    title: 'Low-Cost, Fast-Payback Pricing for 99% of Local Shops',
+    shortLabel: 'Core Engine Pricing',
+    title: 'Simple Per-Seat Scaling (Active AI Users Only)',
     summary:
-      'Keep your existing website. Flat rates by team size—zero software markups or long-term lock-ins.',
+      'Pay only for active seats using AI (office, sales, front desk). Client pays business AI licenses directly (~$20–$30/user/mo) for full data ownership.',
   },
 ];
 
 export const PATH_2_BENDS: RiverBend[] = [
   {
     number: '01',
-    shortLabel: 'Instant Auto Follow-Up',
+    shortLabel: 'GBP Consistency Gap',
     statCallouts: [
-      { value: '42 hrs', label: 'Average web lead reply' },
-      { value: '7x', label: 'Qualify odds under 1 hr' },
+      { value: '85% vs 35%', label: 'Have GBP vs. actively maintain it' },
+      { value: '2.7×', label: 'More likely seen as reputable' },
     ],
-    title: 'Reply to missed calls & web leads in under 5 minutes.',
+    title: 'Add local visibility once Core AI proves ROI.',
     summary:
-      'HBR and MIT lead-response research shows 23% of web inquiries never get a reply—and replying first wins the job.',
+      'BrightLocal 2026 shows 85% of SMBs have a Google Business Profile, yet only 35% actively maintain it. Complete profiles are 2.7× more likely to look reputable, 70% more likely to get a visit, and 50% more likely to be considered.',
     pills: [
-      'Instant auto follow-up on missed calls & web leads (<5 min)',
-      'Auto-collects job photos & address 24/7',
-      'Saves 3–5 hrs/wk of phone tag',
+      'Mobile-fast SEO & AI-search-ready Website Hub',
+      'Plugged directly into Core workflows (zero overlap)',
+      'Ongoing GBP sync, updates & uptime care',
     ],
     citations: [
       {
-        label: 'Harvard Business Review / MIT Lead Response Research',
-        url: 'https://www.vendasta.com/blog/lead-response-time/',
+        label: 'BrightLocal Small Business Marketing Report (2026)',
+        url: 'https://www.brightlocal.com/research/smb-report-confident-visibility/',
       },
     ],
   },
   {
     number: '02',
-    shortLabel: 'CRM & Quote Automations',
+    shortLabel: 'Reviews & Active Replies',
     statCallouts: [
-      { value: '10 apps', label: 'Disconnected SMB average' },
-      { value: '91%', label: 'AI users report revenue lift' },
+      { value: '47%', label: "Won't use <20 Google reviews" },
+      { value: '80%', label: 'Likely to use businesses that reply' },
     ],
-    title: 'CRM-to-scheduling & automated quote follow-ups.',
+    title: 'Fresh reviews and real replies build local trust.',
     summary:
-      'Salesforce SMB data shows growing shops stop duct-taping texts, forms, and calendars and run one connected follow-up engine.',
+      '47% of SMBs sit under 20 reviews—the exact threshold 47% of consumers skip. 74% look for reviews from the last 3 months (32% within 2 weeks, up from 20% in 2025), and 54% visit the website after positive reviews.',
     pills: [
-      'CRM-to-scheduling & Day 1 / 3 / 7 quote follow-up automations',
-      'Eliminates manual copy-paste across texts & calendars',
+      'Consistent post-job review requests',
+      'Human-approved drafted replies to every review',
+      'Built to support local trust, not fake spikes',
     ],
     citations: [
       {
-        label: 'Salesforce SMB Trends (2025–2026)',
-        url: 'https://www.salesforce.com/blog/small-business/tech-trends-for-startups/',
+        label: 'BrightLocal Local Consumer Review Survey (2026)',
+        url: 'https://www.brightlocal.com/research/local-consumer-review-survey/',
       },
     ],
   },
   {
     number: '03',
-    shortLabel: 'Triggers & Custom Workflows',
+    shortLabel: 'Weekly Social Cadence',
     statCallouts: [
-      { value: '70%', label: 'See value within 60 days' },
-      { value: '82%', label: 'Adopters grew their staff' },
+      { value: '2–5 /wk', label: 'Consistent posts per active platform' },
+      { value: '71% / 45%', label: 'Use Google / AI for local search' },
     ],
-    title: 'Automatic invoice/review triggers & multi-step workflows.',
+    title: 'From dormant accounts to steady Southern Oregon familiarity.',
     summary:
-      'Salesforce and U.S. Chamber data show workflow automation pays back fast while keeping real people in charge of customers.',
+      'Metricool 2026 (39M+ posts) benchmarks 2–5 posts/wk on Facebook, 3–5/wk on Instagram, and 2–3/wk on LinkedIn. For a Central Point, Medford, or Grants Pass contractor, salon, or clinic, turning 1–2 real job photos/notes per week into consistent posts + GBP updates + review replies builds steady discovery—never overnight viral promises.',
     pills: [
-      'Automatic invoice & post-job Google review triggers',
-      'Custom multi-step workflows that eliminate manual copy-paste',
-      'Clean human handoffs',
+      'Facebook 2–5/wk · Instagram 3–5/wk · LinkedIn 2–3/wk',
+      '1–2 real job photos/notes → weekly posts + GBP updates',
+      'Pairs with Google (71%) & AI local search (45%)',
     ],
     citations: [
       {
-        label: 'Salesforce SMB Trends (2025–2026)',
-        url: 'https://www.salesforce.com/blog/small-business/tech-trends-for-startups/',
+        label: 'Metricool Social Media Study 2026 (39M+ posts)',
+        url: 'https://metricool.com/social-media-study-2026/',
       },
       {
-        label: 'U.S. Chamber of Commerce',
-        url: 'https://www.uschamber.com/technology/empowering-small-business-the-impact-of-technology-on-u-s-small-business',
+        label: 'BrightLocal (2026)',
+        url: 'https://www.brightlocal.com/research/local-consumer-review-survey/',
       },
     ],
   },
   {
     number: '04',
-    shortLabel: 'Website + AI Pricing',
-    title: 'Done-For-You Website + AI Integration Tiers',
+    shortLabel: 'Growth Multipliers Pricing',
+    title: 'Optional Flat Stackable Add-Ons (Zero Overlap)',
     summary:
-      'Conversion-ready local website paired with Instant Lead Reply, CRM pipeline sync, and Operations Autopilot.',
+      'Add Website & Conversion Hub or Social Content & Google Reviews Engine flat—no per-seat math and no double-charged lead messaging.',
   },
 ];
 
 export const WEBSITE_BUNDLE_TIERS: WebsiteBundleTier[] = [
   {
     id: 'tier-1',
-    badge: 'Tier 1',
-    title: 'Essential Website',
-    standardSetup: '$1,295',
-    foundingSetup: '$495',
-    monthly: '$149/mo',
-    summary: 'Fast mobile local site built for calls and quotes—ready to pair with Path 1 training.',
-    accent: 'neutral',
+    badge: 'Core Engine · Start Here',
+    title: 'AI Workflows & Team Training',
+    standardSetup: '$150/seat',
+    foundingSetup: '$295 Pilot',
+    monthly: '$50/seat/mo',
+    summary:
+      'Active seats only (office, sales, front desk). 3 seats = $450 build + $150/mo · 5 seats = $750 build + $250/mo · 10 seats = $1,500 build + $500/mo.',
+    perkHighlight: '$295 Core-Team Pilot (up to 3 seats) is 100% credited within 30 days',
+    accent: 'copper',
   },
   {
     id: 'tier-2',
-    badge: 'Tier 2 · Most Popular',
-    title: 'Growth + Instant Lead Reply',
-    standardSetup: '$1,995',
-    foundingSetup: '$995',
-    monthly: '$349/mo',
-    summary: 'Mobile site plus instant SMS/email replies. Optional Operations Autopilot (+$500 / +$149/mo).',
-    perkHighlight: 'Unlocks $250 off Path 1 Launch Sprint + $149/mo Small Team Advisory',
+    badge: 'Path 2 · Growth Multiplier',
+    title: 'Website & Conversion Hub',
+    standardSetup: '$750',
+    foundingSetup: '$0 Setup',
+    monthly: '$149/mo flat',
+    summary:
+      'Modern mobile-fast SEO/AI-search-ready site plugged into Core workflows, hosting/SSL/uptime, minor edits, and Google Business Profile sync.',
+    perkHighlight: '$750 build waived inside Founding Local Partner All-In Bundle (5 spots)',
     accent: 'alpine',
   },
   {
     id: 'tier-3',
-    badge: 'Tier 3',
-    title: 'Full Local Authority',
-    standardSetup: 'From $3,995',
-    foundingSetup: 'From $2,995',
-    monthly: 'From $895/mo',
-    summary: 'Full local SEO architecture + Operations Autopilot included + automatic Path 1 bundle perk.',
-    perkHighlight: 'Unlocks $250 off Path 1 Launch Sprint + $149/mo Small Team Advisory',
-    accent: 'copper',
+    badge: 'Path 2 · Growth Multiplier',
+    title: 'Social & Google Reviews Engine',
+    standardSetup: '$250',
+    foundingSetup: '$0 Setup',
+    monthly: '$299/mo flat',
+    summary:
+      '2–3 posts/wk from 1–2 real job photos/notes + GBP updates + automated Google reviews & drafted replies. Higher cadence option: $499/mo flat.',
+    perkHighlight: '$250 setup waived + 15% off KCG monthly fees in Founding All-In Bundle',
+    accent: 'neutral',
   },
 ];
 
 export const FICTIONAL_EXAMPLES: FictionalExample[] = [
   {
     id: 'rogue-valley-hearth',
-    tabLabel: 'Rogue Valley Hearth & Patio · Path 1',
+    tabLabel: 'Rogue Valley Hearth & Patio · Core AI',
     businessName: 'Rogue Valley Hearth & Patio',
-    town: 'Grants Pass & Ashland · 8-person team',
-    pathLabel: 'Fictional Scenario · Path 1 AI Team Training',
+    town: 'Grants Pass & Ashland · 5 active seats',
+    pathLabel: 'Fictional Scenario · Core Engine AI Workflows',
     accent: 'copper',
     beforeLabel: 'Before · Sunday Admin',
-    afterLabel: 'After · 5-Min Proposals',
+    afterLabel: 'After · Repeatable Workflow',
     before:
-      'Estimators spent Sunday afternoons turning scribbled measurements into formal proposals and answering repetitive install emails.',
+      'Staff dabbled with free AI chats for one-off emails, while estimators still spent Sunday afternoons turning scribbled notes into formal quotes.',
     after:
-      'Staff turn job-site voice notes into clean proposals in 5 minutes inside a private workspace, kept sharp in a 1-hr monthly session.',
-    outcome: '~12 hours reclaimed every week across estimating and office replies.',
+      'Starting with the $295 Pilot, the team moved onto private business AI seats (~$20–$30/user/mo) with one repeatable voice-note-to-quote workflow—every draft reviewed before send.',
+    outcome: 'Consistent quoting and follow-up across all 5 active seats without hiring extra office staff.',
   },
   {
     id: 'applegate-plumbing',
-    tabLabel: 'Applegate Ridge Plumbing · Bundle',
+    tabLabel: 'Applegate Ridge Plumbing · Path 2',
     businessName: 'Applegate Ridge Plumbing',
-    town: 'Medford & Central Point · 4-person crew',
-    pathLabel: 'Fictional Scenario · Website + Path 2 Bundle',
+    town: 'Central Point & Medford · Contractor example',
+    pathLabel: 'Fictional Scenario · Core AI + Social & GBP',
     accent: 'alpine',
-    beforeLabel: 'Before · 42-Hr Wait',
-    afterLabel: 'After · Instant Reply',
+    beforeLabel: 'Before · Dormant Profile',
+    afterLabel: 'After · Weekly Consistency',
     before:
-      'Evening web quote forms sat unread until the next day while daytime calls went straight to voicemail on job sites.',
+      'Their Google Business Profile sat untouched for months, fewer than 20 reviews were posted, and their Facebook page went quiet during busy field weeks.',
     after:
-      'Instant Lead Reply texts back in under 30 seconds while Operations Autopilot handles reminders, messages, and review requests.',
-    outcome: 'Booked jobs captured after hours without adding front-desk payroll.',
+      'Crew texts 1–2 real job photos/notes per week. Those become 2–3 steady local posts, fresh GBP updates, and automated review requests with drafted replies ready to approve.',
+    outcome: 'Steady local trust and discovery across Central Point & Medford—without chasing overnight viral spikes.',
   },
 ];
 
 export const OWNER_CHECKLIST_ITEMS: ChecklistTile[] = [
   {
-    id: 'private-data',
+    id: 'pilot-first',
     number: '01',
-    title: 'Private Data First',
+    title: 'Start With the $295 Pilot',
     detail:
-      'Paid business AI software licenses ($20–$200/mo) are paid directly to the AI provider (Google, OpenAI, Anthropic, or Microsoft) for private company data protection—separate from KCG Consulting’s setup, custom system programming, training, and monthly advisory fees.',
-    accent: 'alpine',
+      'Up to 3 active seats, 2–3 hr office visit, #1 workflow built, and a 90-min walkthrough. 100% credited within 30 days, backed by a conditional 30-Day Time-Saved Guarantee (14-day team use + 7-day fix-first window).',
+    accent: 'copper',
   },
   {
-    id: 'pick-bottlenecks',
+    id: 'own-your-accounts',
     number: '02',
-    title: 'Pick 1–2 Bottlenecks',
-    detail: 'Solve quotes or lead speed first before trying to automate everything.',
-    accent: 'copper',
+    title: 'Own Your Business AI Licenses',
+    detail:
+      'You pay business AI licenses directly (~$20–$30/user/mo) to Google, OpenAI, Anthropic, or Microsoft so company data stays private and inside accounts you own 100%.',
+    accent: 'alpine',
   },
   {
     id: 'human-guardrails',
     number: '03',
-    title: 'Human Guardrails',
-    detail: 'AI drafts, sorts, and routes; your team always owns final customer decisions.',
-    accent: 'alpine',
+    title: 'Keep Humans in the Loop',
+    detail:
+      'AI drafts quotes, replies, and social posts; your team approves what goes out to customers and keeps final judgment on every job.',
+    accent: 'copper',
   },
   {
-    id: 'fast-payback',
+    id: 'stack-after-roi',
     number: '04',
-    title: '30–60 Day Payback',
-    detail: 'Measure hours saved and lead response speed every single month.',
-    accent: 'copper',
+    title: 'Add Multipliers After ROI',
+    detail:
+      'Stack Website & Conversion Hub ($750 + $149/mo) or Social & Reviews Engine ($250 + $299/mo) flat only once Core AI earns its keep. Refer a paid $295 Pilot within 30 days for $100 off your next KCG monthly invoice.',
+    accent: 'alpine',
   },
 ];
 
@@ -411,7 +422,7 @@ export const CONTACT_INFO = {
   founder: 'Kris Greer',
   role: 'Founder, KCG Consulting',
   location: 'Central Point, OR',
-  serviceArea: 'Serving Medford, Grants Pass, Ashland & the Rogue Valley',
+  serviceArea: 'Serving Medford, Grants Pass, Ashland & Southern Oregon',
   email: 'Kris@kcgconsultingor.com',
   phoneDisplay: '(541) 414-5546',
   phoneHref: 'tel:+15414145546',

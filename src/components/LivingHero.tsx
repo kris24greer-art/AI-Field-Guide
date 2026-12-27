@@ -166,12 +166,11 @@ export const LivingHero: React.FC = () => {
             </p>
 
             <h1 className="hero-text-shadow mt-3.5 sm:mt-4 text-[32px] leading-[1.08] sm:text-5xl lg:text-[clamp(3rem,4.4vw,3.75rem)] font-semibold tracking-[-0.025em] text-[#F4F7FA]">
-              Practical AI for Southern Oregon Businesses — Without the Hype.
+              Close the Dabbling-to-Workflow Gap — Practical AI First.
             </h1>
 
             <p className="hero-text-shadow mt-3.5 sm:mt-5 max-w-xl text-[15px] sm:text-lg leading-relaxed text-[#F4F7FA]">
-              A plain-English field guide to what AI actually does for a local business, what it
-              costs, and two straightforward ways to put it to work.
+              AI workflow implementation and team training first, with optional Website and Social Growth Multipliers added once Core AI proves ROI.
             </p>
 
             <div
@@ -196,7 +195,7 @@ export const LivingHero: React.FC = () => {
                 }}
                 className="apple-glass-pill nav-link-shadow inline-flex min-h-[44px] sm:min-h-[48px] items-center justify-center rounded-full px-5 sm:px-6 py-2.5 sm:py-3 text-sm font-semibold text-[#F4F7FA] hover:text-white whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0]"
               >
-                Book a Free 15-Min Call
+                Book a Free 30-Min Discovery Coffee
               </a>
 
               <button

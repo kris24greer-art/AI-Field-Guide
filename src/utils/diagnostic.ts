@@ -1,6 +1,7 @@
 /**
- * Pure business logic for Path 1 team pricing, the multi-select Bottom Lake
- * Bundle & Fit Builder, Cost-of-Waiting calculator, and consultation form validation.
+ * Pure business logic for KCG Consulting's Core-plus-Multipliers pricing model,
+ * Founding Local Partner All-In Bundle (5 spots total), Cost-of-Waiting calculator,
+ * and consultation form validation.
  */
 
 export type TeamSize = '1-5' | '6-15' | '16+';
@@ -30,187 +31,174 @@ export interface BundleRecommendation {
   includedItems: string[];
 }
 
-const PATH_1_RATES: Record<TeamSize, { sprint: number; monthly: number; isFrom: boolean; label: string }> = {
-  '1-5': { sprint: 750, monthly: 199, isFrom: false, label: 'Small Team (1–5)' },
-  '6-15': { sprint: 1495, monthly: 349, isFrom: false, label: 'Growing Team (6–15)' },
-  '16+': { sprint: 2495, monthly: 595, isFrom: true, label: 'Larger Team (16+)' },
-};
-
-const WEBSITE_RATES: Record<
-  WebsiteTier,
-  { standardSetup: number; foundingSetup: number; monthly: number; isFrom: boolean; label: string }
-> = {
-  'tier-1': {
-    standardSetup: 1295,
-    foundingSetup: 495,
-    monthly: 149,
-    isFrom: false,
-    label: 'Tier 1 · Essential Website',
+const CORE_SEAT_TIERS: Record<TeamSize, { seats: number; label: string; advisoryFormat: string }> = {
+  '1-5': {
+    seats: 3,
+    label: '3 Active Seats',
+    advisoryFormat: '3 active seats ($150/seat build + $50/seat/mo) — Pilot credit leaves $155 build.',
   },
-  'tier-2': {
-    standardSetup: 1995,
-    foundingSetup: 995,
-    monthly: 349,
-    isFrom: false,
-    label: 'Tier 2 · Growth + Instant Lead Reply',
+  '6-15': {
+    seats: 5,
+    label: '5 Active Seats',
+    advisoryFormat: '5 active seats ($150/seat build + $50/seat/mo) — Pilot credit leaves $455 build.',
   },
-  'tier-3': {
-    standardSetup: 3995,
-    foundingSetup: 2995,
-    monthly: 895,
-    isFrom: true,
-    label: 'Tier 3 · Full Local Authority',
+  '16+': {
+    seats: 10,
+    label: '10 Active Seats',
+    advisoryFormat: '10 active seats ($150/seat build + $50/seat/mo) — Pilot credit leaves $1,205 build.',
   },
 };
 
-const PATH_2_AUTOPILOT = { setup: 500, monthly: 149 };
+const CORE_BUILD_PER_SEAT = 150;
+const CORE_MONTHLY_PER_SEAT = 50;
+const PILOT_CREDIT = 295;
+const WEBSITE_HUB = { setup: 750, monthly: 149, label: 'Website & Conversion Hub' };
+const SOCIAL_STANDARD = { setup: 250, monthly: 299, label: 'Social & Google Reviews (Standard)' };
+const SOCIAL_HIGH = { setup: 250, monthly: 499, label: 'Social & Google Reviews (Higher Cadence)' };
 
-function formatDollars(amount: number, isFrom: boolean, suffix = ''): string {
+function formatDollars(amount: number, isFrom = false, suffix = ''): string {
   const formatted = `$${amount.toLocaleString('en-US')}${suffix}`;
   return isFrom ? `From ${formatted}` : formatted;
 }
 
 /**
- * Evaluates any combination of Path 1 (Training), Path 2 (Operations Autopilot),
- * and Local Website Tiers (1/2/3) under Founding Partner or Standard pricing,
- * automatically applying the Active Tier 2/3 Client Bundle Perk when unlocked.
+ * Evaluates any combination of Core Engine (active seats), Website & Conversion Hub,
+ * and Social Content & Google Reviews Engine under Founding Local Partner All-In Bundle
+ * (5 spots total: $1,000 setup waived + 15% off KCG monthly fees while active) or Standard rates.
  */
 export function evaluateBundleSelection(input: BundleBuilderInput): BundleRecommendation {
   const { teamSize, includePath1, includePath2, includeWebsite, websiteTier, rateMode } = input;
 
   if (!includePath1 && !includePath2 && !includeWebsite) {
     return {
-      badgeLabel: 'Pick 1 or more options on the left',
-      headline: 'Build Your Exact AI & Website Plan',
-      summary: 'Toggle any combination of Team Training, AI Automation, or a Local Website to see transparent flat pricing.',
-      setupLabel: '$0 selected',
+      badgeLabel: 'Start with a Free 30-Min Discovery Coffee',
+      headline: 'Build Your Core AI + Multiplier Plan',
+      summary:
+        'Start with the $295 Core-Team Pilot (up to 3 active seats, 100% credited within 30 days), then toggle active seats or flat Growth Multipliers.',
+      setupLabel: '$295 Pilot',
       monthlyLabel: '$0/mo',
       perkApplied: false,
       actionInterest: 'not-sure',
       accent: 'dual',
-      includedItems: ['Free 15-minute call to map your highest-payback starting point'],
+      includedItems: ['Free 30-min discovery coffee to spot your #1 workflow bottleneck'],
     };
   }
 
-  const p1 = PATH_1_RATES[teamSize];
-  const web = WEBSITE_RATES[websiteTier];
+  const core = CORE_SEAT_TIERS[teamSize];
+  const coreBuild = core.seats * CORE_BUILD_PER_SEAT;
+  const coreMonthly = core.seats * CORE_MONTHLY_PER_SEAT;
+  const socialPlan = websiteTier === 'tier-3' ? SOCIAL_HIGH : SOCIAL_STANDARD;
 
-  const qualifiesForBundlePerk =
-    includePath1 && includeWebsite && (websiteTier === 'tier-2' || websiteTier === 'tier-3');
+  const qualifiesForFoundingAllIn =
+    rateMode === 'founding' && includePath1 && includePath2 && includeWebsite;
 
   let setupTotal = 0;
   let monthlyTotal = 0;
-  let isFromSetup = false;
-  let isFromMonthly = false;
   const includedItems: string[] = [];
 
-  if (includeWebsite) {
-    const webSetup = rateMode === 'founding' ? web.foundingSetup : web.standardSetup;
-    setupTotal += webSetup;
-    monthlyTotal += web.monthly;
-    if (web.isFrom) {
-      isFromSetup = true;
-      isFromMonthly = true;
-    }
+  if (includePath1) {
+    setupTotal += coreBuild;
+    monthlyTotal += coreMonthly;
     includedItems.push(
-      `${web.label} (${formatDollars(webSetup, web.isFrom)} + ${formatDollars(web.monthly, web.isFrom, '/mo')})`
+      `Core Engine · ${core.label} (${formatDollars(coreBuild)} build + ${formatDollars(coreMonthly, false, '/mo')})`
+    );
+  }
+
+  if (includeWebsite) {
+    const webSetup = qualifiesForFoundingAllIn ? 0 : WEBSITE_HUB.setup;
+    setupTotal += webSetup;
+    monthlyTotal += WEBSITE_HUB.monthly;
+    includedItems.push(
+      qualifiesForFoundingAllIn
+        ? `${WEBSITE_HUB.label} ($0 setup — $750 waived + ${formatDollars(WEBSITE_HUB.monthly, false, '/mo')} flat)`
+        : `${WEBSITE_HUB.label} (${formatDollars(WEBSITE_HUB.setup)} build + ${formatDollars(WEBSITE_HUB.monthly, false, '/mo')} flat)`
     );
   }
 
   if (includePath2) {
-    if (includeWebsite && websiteTier === 'tier-3') {
-      includedItems.push('Path 2 · Operations Autopilot (Included with Tier 3 — $0 extra)');
-    } else {
-      setupTotal += PATH_2_AUTOPILOT.setup;
-      monthlyTotal += PATH_2_AUTOPILOT.monthly;
-      includedItems.push('Path 2 · Operations Autopilot ($500 setup + $149/mo)');
-    }
+    const socialSetup = qualifiesForFoundingAllIn ? 0 : socialPlan.setup;
+    setupTotal += socialSetup;
+    monthlyTotal += socialPlan.monthly;
+    includedItems.push(
+      qualifiesForFoundingAllIn
+        ? `${socialPlan.label} ($0 setup — $250 waived + ${formatDollars(socialPlan.monthly, false, '/mo')} flat)`
+        : `${socialPlan.label} (${formatDollars(socialPlan.setup)} setup + ${formatDollars(socialPlan.monthly, false, '/mo')} flat)`
+    );
   }
 
-  if (includePath1) {
-    const sprintCost = qualifiesForBundlePerk ? p1.sprint - 250 : p1.sprint;
-    const advisoryCost = qualifiesForBundlePerk && teamSize === '1-5' ? 149 : p1.monthly;
-    setupTotal += sprintCost;
-    monthlyTotal += advisoryCost;
-    if (p1.isFrom) {
-      isFromSetup = true;
-      isFromMonthly = true;
-    }
-    includedItems.push(
-      `Path 1 · ${p1.label} (${formatDollars(sprintCost, p1.isFrom)} sprint + ${formatDollars(advisoryCost, p1.isFrom, '/mo')})`
-    );
+  const standardMonthly = monthlyTotal;
+  if (qualifiesForFoundingAllIn) {
+    monthlyTotal = Math.round(standardMonthly * 0.85);
   }
 
   const selectedCount = Number(includePath1) + Number(includePath2) + Number(includeWebsite);
 
-  let badgeLabel = 'Custom Bundle';
-  let headline = 'Combined AI & Website Plan';
-  let summary = 'Your exact selected modules combined with transparent flat-rate pricing.';
+  let badgeLabel = 'Custom Core + Multipliers Plan';
+  let headline = 'Combined Core AI + Growth Multipliers';
+  let summary = 'Clean line items with zero per-seat math on multipliers and zero overlap.';
   let accent: 'copper' | 'alpine' | 'dual' = 'dual';
   let actionInterest: ConsultationInterest = 'both';
 
   if (selectedCount === 1) {
     if (includePath1) {
-      badgeLabel = `Path 1 · ${p1.label}`;
-      headline = 'AI Team Training & Monthly Advisory';
-      summary = 'Keep your existing setup. Train your crew in 1 week and stay sharp with a 1-hr monthly session.';
+      badgeLabel = `Core Engine · ${core.label}`;
+      headline = 'AI Workflows & Team Training';
+      summary =
+        'Start with the $295 Core-Team Pilot (up to 3 seats), 100% credited within 30 days. Active AI seats only.';
       accent = 'copper';
       actionInterest = 'path-1';
     } else if (includePath2) {
-      badgeLabel = 'Path 2 · Operations Autopilot';
-      headline = 'AI Automation & Operations Autopilot';
-      summary = 'Connect instant lead follow-up (<5 min), CRM-to-scheduling sync, and invoice/review triggers into your current setup.';
+      badgeLabel = 'Path 2 · Growth Multiplier';
+      headline = socialPlan.label;
+      summary =
+        'Turn 1–2 real job photos/notes per week into consistent local posts, GBP updates, and automated Google reviews with drafted replies.';
       accent = 'alpine';
       actionInterest = 'path-2';
     } else {
-      badgeLabel = web.label;
-      headline =
-        websiteTier === 'tier-1'
-          ? 'Essential Local Website'
-          : websiteTier === 'tier-2'
-          ? 'Growth Website + Instant Lead Reply'
-          : 'Full Local Authority Website';
+      badgeLabel = 'Path 2 · Growth Multiplier';
+      headline = WEBSITE_HUB.label;
       summary =
-        rateMode === 'founding'
-          ? 'Founding Local Partner pricing (5 Southern Oregon spots) for a fast, high-converting local site.'
-          : 'Standard setup pricing for a fast, mobile-first Southern Oregon website.';
+        'Modern mobile-fast SEO/AI-search-ready site plugged into Core workflows, hosting/SSL/uptime, minor edits, and GBP sync.';
       accent = 'alpine';
-      actionInterest = 'both';
+      actionInterest = 'path-2';
     }
+  } else if (qualifiesForFoundingAllIn) {
+    badgeLabel = 'Founding Local Partner · All-In Bundle (5 Spots)';
+    headline = 'All-In: Core Engine + Website Hub + Social & Reviews';
+    summary = `$1,000 setup waived ($750 web + $250 social) + 15% off KCG monthly fees while active (vs. ${formatDollars(standardMonthly, false, '/mo')} standard).`;
+  } else if (includePath1 && includeWebsite && includePath2) {
+    badgeLabel = 'Standard All-In Stack';
+    headline = 'Core Engine + Website Hub + Social & Reviews';
+    summary = 'Switch to Founding All-In (5 spots) to waive $1,000 in multiplier setup and save 15% monthly.';
+  } else if (includePath1 && includeWebsite) {
+    headline = 'Core Engine + Website & Conversion Hub';
+    summary = 'Pair active-seat AI workflows with a modern SEO/AI-search-ready site plugged straight in.';
+  } else if (includePath1 && includePath2) {
+    headline = 'Core Engine + Social & Google Reviews Engine';
+    summary = 'Keep your current site while pairing active-seat AI workflows with weekly local visibility.';
   } else {
-    badgeLabel = qualifiesForBundlePerk ? 'Active-Client Bundle · Perk Unlocked' : 'Custom Multi-Path Bundle';
-    if (includeWebsite && includePath1 && includePath2) {
-      headline = 'Complete Website + Automation + Team Training';
-      summary = 'Every lever working together: modern site, automated lead follow-up, and a trained crew.';
-    } else if (includeWebsite && includePath1) {
-      headline = `${web.label.split('·')[0].trim()} Website + AI Team Training`;
-      summary = 'Capture more local leads online while saving your team hours every week on quotes and admin.';
-    } else if (includeWebsite && includePath2) {
-      headline = `${web.label.split('·')[0].trim()} Website + Operations Autopilot`;
-      summary = 'Pair a fast local site with instant missed-call & web-lead follow-up, scheduling sync, and review triggers.';
-    } else {
-      headline = 'AI Team Training + Operations Autopilot';
-      summary = 'Keep your current website—train your crew and automate lead replies & follow-up together.';
-    }
+    headline = 'Website Hub + Social & Google Reviews Engine';
+    summary = 'Flat stackable Path 2 Growth Multipliers—pair cleanly with Core AI once ready.';
   }
 
   let perkNote: string | undefined;
-  if (qualifiesForBundlePerk) {
-    perkNote =
-      teamSize === '1-5'
-        ? 'Bundle Perk Applied: $250 off Launch Sprint + Small Team Advisory reduced from $199/mo to $149/mo.'
-        : 'Bundle Perk Applied: $250 off your Path 1 Launch Sprint as an active Tier 2/3 client.';
-  } else if (includeWebsite && rateMode === 'founding') {
-    perkNote = 'Founding Local Partner rate applied (shared pool of 5 Southern Oregon spots).';
+  const afterPilot = Math.max(0, setupTotal - PILOT_CREDIT);
+  if (qualifiesForFoundingAllIn) {
+    const monthlySaved = standardMonthly - monthlyTotal;
+    perkNote = `Founding All-In Applied: $1,000 setup waived + 15% off monthly (saves ${formatDollars(monthlySaved, false, '/mo')}). After $295 Pilot credit: ${formatDollars(afterPilot)} due.`;
+  } else if (includePath1) {
+    perkNote = `After $295 Core-Team Pilot credit (within 30 days): ${formatDollars(afterPilot)} build remaining. Refer a paid $295 Pilot for $100 off next monthly invoice.`;
+  } else if (rateMode === 'founding') {
+    perkNote = 'Toggle Core Engine + Website Hub + Social & Reviews together to unlock the Founding All-In Bundle ($1,000 setup waived + 15% off monthly).';
   }
 
   return {
     badgeLabel,
     headline,
     summary,
-    setupLabel: `${formatDollars(setupTotal, isFromSetup)} setup`,
-    monthlyLabel: formatDollars(monthlyTotal, isFromMonthly, '/mo'),
-    perkApplied: qualifiesForBundlePerk,
+    setupLabel: `${formatDollars(setupTotal)} build`,
+    monthlyLabel: formatDollars(monthlyTotal, false, '/mo'),
+    perkApplied: qualifiesForFoundingAllIn,
     perkNote,
     actionInterest,
     accent,
@@ -226,29 +214,12 @@ export interface Path1PricingView {
 }
 
 export function computePath1BendPricing(teamSize: TeamSize): Path1PricingView {
-  if (teamSize === '1-5') {
-    return {
-      teamLabel: 'Small Team (1–5 people)',
-      sprintPrice: '$750',
-      monthlyPrice: '$199/mo',
-      advisoryFormat: 'Whole team joins the 1-hr monthly Zoom session.',
-    };
-  }
-
-  if (teamSize === '6-15') {
-    return {
-      teamLabel: 'Growing Team (6–15 people)',
-      sprintPrice: '$1,495',
-      monthlyPrice: '$349/mo',
-      advisoryFormat: 'Managers & AI champions live + recording/recap for wider staff.',
-    };
-  }
-
+  const tier = CORE_SEAT_TIERS[teamSize];
   return {
-    teamLabel: 'Larger Team (16+ people)',
-    sprintPrice: 'From $2,495',
-    monthlyPrice: 'From $595/mo',
-    advisoryFormat: 'Department leads & champions live + full internal recap.',
+    teamLabel: tier.label,
+    sprintPrice: formatDollars(tier.seats * CORE_BUILD_PER_SEAT),
+    monthlyPrice: formatDollars(tier.seats * CORE_MONTHLY_PER_SEAT, false, '/mo'),
+    advisoryFormat: tier.advisoryFormat,
   };
 }
 
@@ -340,18 +311,18 @@ export function validateConsultationForm(values: ConsultationFormValues): Consul
 export function formatInterestLabel(interest: ConsultationInterest): string {
   switch (interest) {
     case 'path-1':
-      return 'Path 1: AI Team Training';
+      return 'Core-Team Pilot ($295) / Core AI';
     case 'path-2':
-      return 'Path 2: AI Automation & Workflows';
+      return 'Growth Multipliers (Web / Social)';
     case 'both':
-      return 'Bundle (AI + Website)';
+      return 'Founding All-In Bundle (5 Spots)';
     case 'not-sure':
-      return 'Not Sure Yet';
+      return 'Free 30-Min Discovery Coffee';
   }
 }
 
 export function buildConsultationMailto(values: ConsultationFormValues): string {
-  const subject = `15-Min AI Field Guide Call — ${values.businessName.trim() || 'Local Business'}`;
+  const subject = `Free 30-Min Discovery Coffee — ${values.businessName.trim() || 'Local Business'}`;
   const lines = [
     `Name: ${values.fullName.trim()}`,
     `Business: ${values.businessName.trim()}`,

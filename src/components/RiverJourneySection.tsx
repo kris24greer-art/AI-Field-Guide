@@ -21,37 +21,37 @@ interface RiverJourneySectionProps {
 }
 
 const PATH_1_TEAM_PILLS: Array<{ value: TeamSize; label: string }> = [
-  { value: '1-5', label: '1–5 People' },
-  { value: '6-15', label: '6–15 People' },
-  { value: '16+', label: '16+ People' },
+  { value: '1-5', label: '3 Seats' },
+  { value: '6-15', label: '5 Seats' },
+  { value: '16+', label: '10 Seats' },
 ];
 
 const PATH_2_INTEGRATION_TIERS = [
   {
     id: 'tier-2-growth',
-    badge: 'Most Popular',
-    title: 'Tier 2 · Growth Website + Instant Lead Reply',
-    founding: '$995 Founding',
-    standard: '$1,995 Standard',
-    monthly: '+ $349/mo',
+    badge: 'Multiplier 1 · Flat',
+    title: 'Website & Conversion Hub',
+    founding: '$750 Build',
+    standard: 'Waived in All-In',
+    monthly: '$149/mo flat',
     highlighted: true,
   },
   {
     id: 'tier-2-autopilot',
-    badge: 'CRM + Pipeline Sync',
-    title: 'Tier 2 + Operations Autopilot',
-    founding: '$1,495 Founding',
-    standard: '$2,495 Standard',
-    monthly: '+ $498/mo',
+    badge: 'Multiplier 2 · Flat',
+    title: 'Social Content & Google Reviews',
+    founding: '$250 Setup',
+    standard: 'Waived in All-In',
+    monthly: '$299/mo flat',
     highlighted: false,
   },
   {
     id: 'tier-3-authority',
-    badge: 'Multi-Location + Autopilot',
-    title: 'Tier 3 · Full Local Authority (Multi-Location)',
-    founding: 'From $2,995 Founding',
-    standard: 'From $3,995 Standard',
-    monthly: '+ From $895/mo',
+    badge: '5 Spots Total',
+    title: 'Founding All-In Bundle (5-Seat Ex.)',
+    founding: '$750 Build',
+    standard: '$455 after $295 Pilot',
+    monthly: '$593/mo (vs $698)',
     highlighted: false,
   },
 ] as const;
@@ -110,7 +110,7 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
               </p>
               {isCopper && (
                 <span className="inline-flex items-center rounded-full border border-[#F2845C]/55 bg-[#0C1116]/72 backdrop-blur-md px-3 py-1 text-[11px] font-semibold text-[#F2845C] shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_6px_18px_rgba(0,0,0,0.3)]">
-                  Best Starting Point · 99% of Local Businesses
+                  Start Here · $295 Core-Team Pilot
                 </span>
               )}
             </div>
@@ -160,7 +160,7 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                   <div className="flex flex-wrap items-center gap-1.5">
                     {isPath1PricingBend && (
                       <span className="inline-flex items-center rounded-full border border-[#F2845C]/50 bg-[#E0633C]/22 px-2.5 py-0.5 text-[10.5px] font-semibold text-[#F2845C]">
-                        Recommended for 99% of Owners
+                        Active AI Seats Only
                       </span>
                     )}
                   </div>
@@ -268,13 +268,13 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                     >
                       <div className="grid grid-cols-2 gap-3">
                         <div>
-                          <p className="text-[11px] font-medium text-[#C4D2DF]">1-Week Launch Sprint</p>
+                          <p className="text-[11px] font-medium text-[#C4D2DF]">One-Time Build ($150/seat)</p>
                           <p className="mt-0.5 text-xl font-semibold tabular-nums text-[#F4F7FA]">
                             {path1Pricing.sprintPrice}
                           </p>
                         </div>
                         <div className="border-l border-white/14 pl-3">
-                          <p className="text-[11px] font-medium text-[#C4D2DF]">Monthly Advisory</p>
+                          <p className="text-[11px] font-medium text-[#C4D2DF]">Ongoing ($50/seat/mo)</p>
                           <p className="mt-0.5 text-xl font-semibold tabular-nums text-[#F2845C]">
                             {path1Pricing.monthlyPrice}
                           </p>
@@ -285,10 +285,7 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                       </p>
                     </div>
                     <p className="text-[11px] leading-relaxed text-[#C4D2DF]">
-                      KCG service fees only (system setup, workflow programming, training &amp;
-                      monthly advisory). Your business AI software license ($20–$200/mo) is billed
-                      separately and directly by your AI provider (Google, OpenAI, Anthropic, or
-                      Microsoft).
+                      Active AI seats only (office, sales, front desk). Client pays business AI licenses directly (~$20–$30/user/mo). $295 Core-Team Pilot is 100% credited within 30 days.
                     </p>
                   </div>
                 )}
@@ -326,8 +323,7 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                     </div>
 
                     <p className="text-[11px] leading-relaxed text-[#C4D2DF]">
-                      Already love your current website? Standalone Operations Autopilot can be
-                      added for <span className="font-semibold text-[#F4F7FA]">$500 setup + $149/mo</span>.
+                      Higher cadence Social &amp; Reviews option: <span className="font-semibold text-[#F4F7FA]">$499/mo flat</span>. Refer a paid $295 Pilot within 30 days for <span className="font-semibold text-[#F4F7FA]">$100 off</span> your next KCG monthly invoice.
                     </p>
                   </div>
                 )}

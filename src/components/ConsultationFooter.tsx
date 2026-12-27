@@ -20,10 +20,10 @@ interface ConsultationFooterProps {
 }
 
 const INTEREST_PILLS: Array<{ value: ConsultationInterest; label: string }> = [
-  { value: 'path-1', label: 'Path 1: Team Training' },
-  { value: 'path-2', label: 'Path 2: AI Automation' },
-  { value: 'both', label: 'Bundle (AI + Website)' },
-  { value: 'not-sure', label: 'Not Sure Yet' },
+  { value: 'path-1', label: 'Core-Team Pilot ($295)' },
+  { value: 'path-2', label: 'Growth Multipliers' },
+  { value: 'both', label: 'Founding All-In Bundle' },
+  { value: 'not-sure', label: 'Discovery Coffee' },
 ];
 
 export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
@@ -229,7 +229,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
                 id="consultation-heading"
                 className="hero-text-shadow mt-3 text-[clamp(1.85rem,3.6vw,2.75rem)] font-semibold leading-[1.12] tracking-[-0.02em] text-[#F4F7FA]"
               >
-                Book a free 15-minute call
+                Book a free 30-min discovery coffee
               </h2>
               <p className="hero-text-shadow mt-3 text-[15px] sm:text-base leading-relaxed text-[#F4F7FA]">
                 Tell me a little about your business and what is eating up your week. We will walk
@@ -530,7 +530,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
                       data-testid="consult-submit-btn"
                       className="apple-bubble-btn inline-flex min-h-[48px] items-center justify-center rounded-full bg-[#F4F7FA] px-6 py-3 text-sm font-semibold text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.34)] hover:bg-white whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0E12]"
                     >
-                      Request 15-Min Call
+                      Request Discovery Coffee
                     </button>
                     <p className="text-xs text-[#DCE5EE]">
                       Direct response from Kris · Never sold or shared.
@@ -629,7 +629,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
 
             <div className="md:col-span-7">
               <p className="text-xs font-semibold text-[#F4F7FA]">
-                Cited Primary Research Sources (2023–2026)
+                Cited Primary Research Sources (2026)
               </p>
               <ul className="mt-2.5 grid gap-2 sm:grid-cols-2">
                 {ALL_RESEARCH_CITATIONS.map((cite) => {
@@ -716,7 +716,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
                   }}
                   className="hover:text-[#F4F7FA] transition-colors"
                 >
-                  Path 1
+                  Core AI
                 </a>
                 <a
                   href="#path-2"
@@ -725,7 +725,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
                   }}
                   className="hover:text-[#F4F7FA] transition-colors"
                 >
-                  Path 2
+                  Multipliers
                 </a>
                 <a
                   href="#find-your-fit"

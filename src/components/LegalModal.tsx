@@ -30,7 +30,7 @@ const LEGAL_DOCUMENTS: Record<LegalPolicyKey, PolicyDocument> = {
       },
       {
         heading: '3. How We Use Your Consultation Request',
-        body: 'When you request a 15-minute call and check the consent box, Kris Greer at KCG Consulting uses your information solely to follow up on your inquiry by email, phone, or SMS. You can reply STOP at any time to opt out of SMS.',
+        body: 'When you request a free 30-minute discovery coffee and check the consent box, Kris Greer at KCG Consulting uses your information solely to follow up on your inquiry by email, phone, or SMS. You can reply STOP at any time to opt out of SMS.',
       },
       {
         heading: '4. Data Access & Deletion Requests',
@@ -47,8 +47,8 @@ const LEGAL_DOCUMENTS: Record<LegalPolicyKey, PolicyDocument> = {
         body: 'The content published at ai.kcgconsultingor.com is an educational overview of KCG Consulting services, workflows, and published third-party research. Reading this site or submitting an inquiry does not establish a client-consultant agreement until a written scope is approved.',
       },
       {
-        heading: '2. Transparent Pricing & Month-to-Month Flexibility',
-        body: 'Published flat-rate pricing and Founding Local Partner availability are subject to written confirmation at scoping. Monthly advisory, website care, and automation plans operate month-to-month without long-term lock-in contracts.',
+        heading: '2. Transparent Pricing & Pilot Guarantee',
+        body: 'Published pricing, Core-Team Pilot ($295, up to 3 active seats, 100% credited within 30 days, conditional 30-Day Time-Saved Guarantee requiring 14-day team use and a 7-day fix-first window), and Founding Local Partner All-In Bundle availability (5 spots total) are confirmed in writing at scoping.',
       },
       {
         heading: '3. Acceptable Use & Intellectual Property',
@@ -66,7 +66,7 @@ const LEGAL_DOCUMENTS: Record<LegalPolicyKey, PolicyDocument> = {
     sections: [
       {
         heading: '1. Third-Party Research Benchmarks Only',
-        body: 'All cited statistics and productivity findings (Stanford/MIT, MIT Science, Harvard Business School/BCG, St. Louis Fed, Salesforce, U.S. Chamber, and HBR/MIT) are published third-party research benchmarks provided strictly for informational context. They are not guaranteed financial, revenue, or time-savings outcomes for any individual business.',
+        body: 'All cited statistics and benchmarks (U.S. Chamber of Commerce 2026, Ipsos / U.S. Chamber Foundation May 2026, Intuit QuickBooks May 2026, U.S. Census Bureau BTOS Nov 2026, BrightLocal 2026, and Metricool 2026) are published third-party research figures provided strictly for informational context. They are not guaranteed financial, revenue, or social-growth outcomes for any individual business.',
       },
       {
         heading: '2. Fictional Scenario Disclosure',
