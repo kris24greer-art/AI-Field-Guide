@@ -1,0 +1,87 @@
+/* ==========================================================================
+ * ARCHETYPE A: Visual Craft & Precision Studio (Obsidian & Honed Stone)
+ * Import after @import "tailwindcss"; in src/index.css
+ * Swap --accent / --accent-hover / --accent-on-dark to match the domain.
+ * ========================================================================== */
+
+:root {
+  --bg-obsidian: #0a0b0d;
+  --bg-obsidian-surface: #13151a;
+  --border-obsidian: rgba(255, 255, 255, 0.12);
+  --border-obsidian-strong: rgba(255, 255, 255, 0.24);
+  --ink-light: #f4f5f3;
+  --ink-light-muted: #a6acb8;
+
+  --bg-stone: #f2f3f0;
+  --bg-stone-surface: #ffffff;
+  --border-stone: rgba(17, 19, 23, 0.12);
+  --border-stone-strong: rgba(17, 19, 23, 0.24);
+  --ink-dark: #111317;
+  --ink-dark-muted: #4e5461;
+
+  --accent: #c81e2b;
+  --accent-hover: #a81722;
+  --accent-on-dark: #e63946;
+
+  --font-display: "Space Grotesk", system-ui, -apple-system, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, sans-serif;
+
+  --text-heading: clamp(1.875rem, 3.2vw, 2.75rem);
+  --text-body: 1rem;
+  --text-sm: 0.875rem;
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ==========================================================================
+ * ARCHETYPE B: Calm Advisory & Trust-First Practice (Alabaster, Linen & Evergreen)
+ * ========================================================================== */
+
+:root[data-theme="advisory"] {
+  --color-paper: #faf9f6;
+  --color-linen: #f2f0ea;
+  --color-evergreen: #142923;
+  --color-evergreen-surface: #1b362e;
+  --color-pine: #1e5645;
+  --color-pine-hover: #164234;
+  --color-sage-ink: #9ad1bd;
+  --color-ink: #19201d;
+  --color-ink-muted: #505b56;
+  --color-ink-light: #f6f5f0;
+  --color-ink-light-muted: #c2cdc8;
+
+  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.t-surface {
+  transition:
+    background-color 180ms var(--ease-out-expo),
+    border-color 180ms var(--ease-out-expo),
+    color 180ms var(--ease-out-expo),
+    opacity 180ms var(--ease-out-expo);
+}
+
+.t-transform {
+  transition:
+    transform 220ms var(--ease-out-expo),
+    opacity 220ms var(--ease-out-expo);
+}
+
+.t-width {
+  transition: width 320ms var(--ease-out-expo);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .t-surface,
+  .t-transform,
+  .t-width {
+    transition: none;
+  }
+}

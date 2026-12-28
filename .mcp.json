@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "orbital": {
+      "type": "http",
+      "url": "https://kcg-orbital-hub.cloud.run/mcp",
+      "headers": {
+        "Authorization": "Bearer ${ORBITAL_MCP_TOKEN}"
+      }
+    },
+    "cloudflare": {
+      "type": "http",
+      "url": "https://mcp.cloudflare.com/mcp"
+    }
+  }
+}
