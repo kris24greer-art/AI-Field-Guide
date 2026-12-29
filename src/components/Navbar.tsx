@@ -30,6 +30,7 @@ export const Navbar: React.FC = () => {
   });
 
   const navLinkRefs = useRef<Partial<Record<NavPillKey, HTMLAnchorElement | null>>>({});
+  const progressRef = useRef<HTMLDivElement | null>(null);
   const headerRef = useRef<HTMLElement | null>(null);
   const menuButtonRef = useRef<HTMLButtonElement | null>(null);
 
@@ -87,6 +88,10 @@ export const Navbar: React.FC = () => {
     const syncScrollState = () => {
       const y = window.scrollY || 0;
       setScrolled(y > 24);
+      if (progressRef.current) {
+        const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+        progressRef.current.style.transform = `scaleX(${scrollable > 0 ? Math.min(1, y / scrollable) : 0})`;
+      }
 
       // Determine active section in viewport for resting navbar glass pill
       const anchorLine = y + window.innerHeight * 0.34;
@@ -283,6 +288,13 @@ export const Navbar: React.FC = () => {
           </div>
         </div>
       </div>
+
+      <div
+        ref={progressRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 -bottom-px h-[2px] origin-left bg-gradient-to-r from-[#E0633C] via-[#F2845C] to-[#64C8F0]"
+        style={{ transform: 'scaleX(0)' }}
+      />
 
       {/* Mobile Drawer */}
       {mobileOpen && (

@@ -1,7 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  buildFrameUrl,
-  buildProgressiveLoadPlan,
   CANVAS_SPRING_DAMPING,
   CANVAS_SPRING_STIFFNESS,
   CardPhase,
@@ -10,16 +8,17 @@ import {
   computeBendCenterProgress,
   computeBoundaryDissolveOpacity,
   computeCardPhaseFromZone,
-  computeFrameIndex,
   computeObjectCoverRect,
   computeScrollProgress,
   computeSectionZone,
-  findNearestLoadedFrameIndex,
   RevealWindow,
   RIVER_BEND_WINDOWS,
   stepCanvasSpringProgress,
 } from '../utils/scrollMath';
 import { springScrollTo } from '../utils/magneticScroll';
+import { getFrameStore, pickFrameProfile } from '../utils/frameStore';
+import { FULL_BLEED_SIZES, HdPicture } from './HdPicture';
+import { LightMotes } from './LightMotes';
 import { SectionSeam } from './SectionPhaseReveal';
 
 export interface ScrollScrubRenderProps {
@@ -34,7 +33,10 @@ interface ScrollScrubVideoSectionProps {
   id?: string;
   frameFolder: string;
   frameCount?: number;
-  posterSrc: string;
+  posterBase: string;
+  posterHas4k?: boolean;
+  /** Colour of the drifting light motes over the water. */
+  accent: 'copper' | 'alpine' | 'both';
   videoAlt: string;
   revealWindows?: readonly RevealWindow[];
   trackHeightClass?: string;
@@ -42,139 +44,28 @@ interface ScrollScrubVideoSectionProps {
   children: (props: ScrollScrubRenderProps) => React.ReactNode;
 }
 
-interface FolderCacheEntry {
-  frames: Array<HTMLImageElement | null>;
-  listeners: Set<() => void>;
-  loadedStep: number; // Infinity = not started, 2 = mobile 120-frame pass, 1 = full 240-frame pass
-  loadingStep: number;
-  unavailable: boolean;
-}
-
 const DEFAULT_FRAME_COUNT = 240;
-const PRELOAD_CONCURRENCY = 10;
-const PASS_2_STRIDE = 4;
+/** How long the page must rest before the full-quality frame is fetched. */
+const SHARP_DELAY_MS = 140;
+const SHARP_FADE_MS = 260;
 
 /**
- * Module-level decoded frame cache keyed by `frameFolder` so top and bottom
- * `lake-lines` sections share the exact same decoded HTMLImageElement array
- * without downloading or decoding 240 WebP frames twice.
+ * Sticky scroll-scrubbed canvas scene.
+ * Light frames play while the page moves; the original 2560px frame fades in once it rests.
+ * See `frameStore` for how frames are downloaded and decoded.
  */
-const FRAME_CACHE = new Map<string, FolderCacheEntry>();
-
-function getOrCreateCacheEntry(frameFolder: string, frameCount: number): FolderCacheEntry {
-  let entry = FRAME_CACHE.get(frameFolder);
-  if (!entry) {
-    entry = {
-      frames: new Array<HTMLImageElement | null>(frameCount).fill(null),
-      listeners: new Set(),
-      loadedStep: Number.POSITIVE_INFINITY,
-      loadingStep: Number.POSITIVE_INFINITY,
-      unavailable: false,
-    };
-    FRAME_CACHE.set(frameFolder, entry);
-  } else if (entry.frames.length < frameCount) {
-    const prevLen = entry.frames.length;
-    entry.frames.length = frameCount;
-    entry.frames.fill(null, prevLen);
-  }
-  return entry;
+function prefersLessData(): boolean {
+  const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  return Boolean(connection?.saveData);
 }
 
-function loadFrameImage(url: string): Promise<HTMLImageElement | null> {
-  return new Promise((resolve) => {
-    const img = new Image();
-    img.decoding = 'async';
-
-    img.onload = () => {
-      if (img.naturalWidth <= 0 || img.naturalHeight <= 0) {
-        resolve(null);
-        return;
-      }
-      if (typeof img.decode === 'function') {
-        img
-          .decode()
-          .then(() => resolve(img))
-          .catch(() => resolve(img));
-      } else {
-        resolve(img);
-      }
-    };
-
-    img.onerror = () => {
-      resolve(null);
-    };
-
-    img.src = url;
-  });
-}
-
-async function ensureFolderPreloaded(
-  frameFolder: string,
-  frameCount: number,
-  step: number
-): Promise<void> {
-  const entry = getOrCreateCacheEntry(frameFolder, frameCount);
-  if (entry.unavailable) return;
-  if (entry.loadedStep <= step || entry.loadingStep <= step) return;
-
-  entry.loadingStep = step;
-  const plan = buildProgressiveLoadPlan(frameCount, PASS_2_STRIDE, step);
-
-  const notifyAll = () => {
-    entry.listeners.forEach((fn) => fn());
-  };
-
-  const loadBatch = async (indices: number[]) => {
-    const missing = indices.filter((idx) => !entry.frames[idx]);
-    for (let i = 0; i < missing.length; i += PRELOAD_CONCURRENCY) {
-      const batch = missing.slice(i, i + PRELOAD_CONCURRENCY);
-      await Promise.all(
-        batch.map(async (frameIdx) => {
-          const url = buildFrameUrl(frameFolder, frameIdx);
-          const img = await loadFrameImage(url);
-          if (!img) return;
-          entry.frames[frameIdx] = img;
-          notifyAll();
-        })
-      );
-    }
-  };
-
-  // Pass 1: load frame 0001.webp first and draw immediately
-  const firstIndex = plan.pass1[0];
-  if (firstIndex === undefined) return;
-  if (!entry.frames[firstIndex]) {
-    const firstImg = await loadFrameImage(buildFrameUrl(frameFolder, firstIndex));
-    if (!firstImg) {
-      entry.unavailable = true;
-      entry.loadingStep = Number.POSITIVE_INFINITY;
-      return;
-    }
-    entry.frames[firstIndex] = firstImg;
-    notifyAll();
-  }
-
-  // Pass 2: every 4th frame for immediate smooth scrubbing
-  await loadBatch(plan.pass2);
-
-  // Pass 3: remaining frames (all 240 on desktop, 120 even frames on mobile)
-  await loadBatch(plan.pass3);
-  entry.loadedStep = Math.min(entry.loadedStep, step);
-}
-
-/**
- * Locked-60fps sticky scroll-scrubbed <canvas> WebP image-sequence engine.
- * - Shares decoded frame arrays across identical folders via module-level cache.
- * - Preloads all 240 frames on desktop (2000px rootMargin) and 120 frames on mobile (<768px, 1200px rootMargin).
- * - Draws one tack-sharp single frame at ctx.globalAlpha = 1.0 (zero double-exposure ghosting),
- *   falling back seamlessly to the nearest loaded frame or posterSrc while loading.
- * - Sizes canvas to clientWidth/Height * min(devicePixelRatio, 2) via ResizeObserver.
- */
 export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = ({
   id,
   frameFolder,
   frameCount = DEFAULT_FRAME_COUNT,
-  posterSrc,
+  posterBase,
+  posterHas4k = false,
+  accent,
   videoAlt,
   revealWindows = RIVER_BEND_WINDOWS,
   trackHeightClass = 'h-[520vh] md:h-[640vh]',
@@ -196,16 +87,17 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
   const [sectionZone, setSectionZone] = useState<number>(initialZone);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [shouldPreload, setShouldPreload] = useState(false);
+  const [isNear, setIsNear] = useState(false);
 
   const activeBendRef = useRef<number | null>(initialBend);
   const sectionZoneRef = useRef<number>(initialZone);
   const targetProgressRef = useRef(0);
   const currentProgressRef = useRef(0);
   const velocityRef = useRef(0);
-  const lastDrawnIndexRef = useRef(-1);
+  const lastDrawnKeyRef = useRef(-1);
   const rafIdRef = useRef<number | null>(null);
 
-  const safeFrameCount = Math.max(1, Math.floor(frameCount));
+  const store = getFrameStore(frameFolder, Math.max(1, Math.floor(frameCount)));
 
   // Observe prefers-reduced-motion
   useEffect(() => {
@@ -217,88 +109,87 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
     return () => mq.removeEventListener('change', update);
   }, []);
 
-  // Draw 60fps video-like frames: smoothly blends adjacent frames while moving and locks
-  // to a 100% tack-sharp single frame when settled.
+  const framePosition = useCallback(
+    () => clamp(currentProgressRef.current, 0, 1) * (store.length - 1),
+    [store]
+  );
+
+  const paint = useCallback((image: ImageBitmap, alpha = 1) => {
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext('2d');
+    // A closed bitmap reports zero size.
+    if (!canvas || !ctx || image.width === 0) return;
+    const rect = computeObjectCoverRect(image.width, image.height, canvas.width, canvas.height);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.globalAlpha = alpha;
+    ctx.drawImage(image, rect.dx, rect.dy, rect.dWidth, rect.dHeight);
+    ctx.globalAlpha = 1;
+  }, []);
+
+  // Blends neighbouring frames while moving so slow scrolling still looks like video
   const drawCurrentFrame = useCallback(
     (force = false) => {
-      const canvas = canvasRef.current;
-      if (!canvas || canvas.width <= 0 || canvas.height <= 0) return;
+      const position = framePosition();
+      store.setFocus(position);
 
-      const entry = FRAME_CACHE.get(frameFolder);
-      if (!entry) return;
-
-      const frames = entry.frames;
-      const exactFrame = clamp(currentProgressRef.current, 0, 1) * Math.max(0, safeFrameCount - 1);
-      const lowIdx = Math.floor(exactFrame);
-      const highIdx = Math.min(safeFrameCount - 1, lowIdx + 1);
-      const frac = exactFrame - lowIdx;
-
-      const lowImg = frames[lowIdx];
-      const highImg = frames[highIdx];
-      const canBlendAdjacent =
-        lowIdx !== highIdx &&
-        frac > 0.02 &&
-        frac < 0.98 &&
-        Boolean(lowImg && lowImg.naturalWidth > 0 && lowImg.naturalHeight > 0) &&
-        Boolean(highImg && highImg.naturalWidth > 0 && highImg.naturalHeight > 0);
-
-      if (canBlendAdjacent && lowImg && highImg) {
-        const quantizedKey = Math.round(exactFrame * 64);
-        if (!force && quantizedKey === lastDrawnIndexRef.current) return;
-
-        const ctx = canvas.getContext('2d', { alpha: true });
-        if (!ctx) return;
-
-        const rect = computeObjectCoverRect(
-          lowImg.naturalWidth,
-          lowImg.naturalHeight,
-          canvas.width,
-          canvas.height
-        );
-
-        ctx.imageSmoothingEnabled = true;
-        ctx.imageSmoothingQuality = 'high';
-        ctx.globalAlpha = 1.0;
-        ctx.drawImage(lowImg, rect.dx, rect.dy, rect.dWidth, rect.dHeight);
-        ctx.globalAlpha = frac;
-        ctx.drawImage(highImg, rect.dx, rect.dy, rect.dWidth, rect.dHeight);
-        ctx.globalAlpha = 1.0;
-        lastDrawnIndexRef.current = quantizedKey;
+      const { low, high, mix, key } = store.between(position);
+      if (low && high) {
+        const drawKey = Math.round((key + mix) * 64);
+        if (!force && drawKey === lastDrawnKeyRef.current) return;
+        paint(low);
+        if (mix > 0.02) paint(high, mix);
+        lastDrawnKeyRef.current = drawKey;
         return;
       }
 
-      const targetIndex = computeFrameIndex(currentProgressRef.current, safeFrameCount);
-      const nearestIdx = findNearestLoadedFrameIndex(
-        targetIndex,
-        (idx) => Boolean(frames[idx]),
-        safeFrameCount
-      );
-
-      if (nearestIdx === -1) return;
-      const exactKey = nearestIdx * 64;
-      if (!force && exactKey === lastDrawnIndexRef.current) return;
-
-      const img = frames[nearestIdx];
-      if (!img || img.naturalWidth <= 0 || img.naturalHeight <= 0) return;
-
-      const ctx = canvas.getContext('2d', { alpha: true });
-      if (!ctx) return;
-
-      const rect = computeObjectCoverRect(
-        img.naturalWidth,
-        img.naturalHeight,
-        canvas.width,
-        canvas.height
-      );
-
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = 'high';
-      ctx.globalAlpha = 1.0;
-      ctx.drawImage(img, rect.dx, rect.dy, rect.dWidth, rect.dHeight);
-      lastDrawnIndexRef.current = exactKey;
+      const nearest = store.nearest(position);
+      if (!nearest) return;
+      const drawKey = nearest.slot * 64 + 0.5;
+      if (!force && drawKey === lastDrawnKeyRef.current) return;
+      paint(nearest.bitmap);
+      lastDrawnKeyRef.current = drawKey;
     },
-    [frameFolder, safeFrameCount]
+    [framePosition, paint, store]
   );
+
+  // Once the page rests, fade in the original full-quality frame for this position
+  const sharpAbortRef = useRef<AbortController | null>(null);
+  const isSharpRef = useRef(false);
+  const isNearRef = useRef(false);
+
+  const cancelSharp = useCallback(() => {
+    sharpAbortRef.current?.abort();
+    sharpAbortRef.current = null;
+    isSharpRef.current = false;
+  }, []);
+
+  const scheduleSharp = useCallback(() => {
+    cancelSharp();
+    const canvas = canvasRef.current;
+    if (!canvas || !isNearRef.current) return;
+    const drawnWidth = computeObjectCoverRect(16, 9, canvas.width, canvas.height).dWidth;
+    if (drawnWidth <= 1680 || prefersLessData()) return;
+
+    const controller = new AbortController();
+    const { signal } = controller;
+    sharpAbortRef.current = controller;
+    window.setTimeout(async () => {
+      if (signal.aborted) return;
+      const image = await store.loadSharp(framePosition(), signal);
+      if (!image || signal.aborted) return;
+      isSharpRef.current = true;
+      const startedAt = performance.now();
+      const fade = (now: number) => {
+        if (signal.aborted) return;
+        const t = Math.min(1, Math.max(0, (now - startedAt) / SHARP_FADE_MS));
+        // Painting repeatedly over itself accumulates, so small steps still reach full strength.
+        paint(image, t < 1 ? t * 0.35 : 1);
+        if (t < 1) window.requestAnimationFrame(fade);
+      };
+      window.requestAnimationFrame(fade);
+    }, SHARP_DELAY_MS);
+  }, [cancelSharp, framePosition, paint, store]);
 
   // Start progressive frame preloading (1200px rootMargin on mobile, 2000px on desktop)
   useEffect(() => {
@@ -326,6 +217,40 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
     return () => observer.disconnect();
   }, [reducedMotion, shouldPreload]);
 
+  // Only the scene on (or about to come on) screen keeps decoded frames in memory
+  useEffect(() => {
+    const track = trackRef.current;
+    if (reducedMotion || !track) return;
+    const owner = Symbol(frameFolder);
+    if (typeof IntersectionObserver === 'undefined') {
+      isNearRef.current = true;
+      setIsNear(true);
+      store.setActive(owner, true);
+      return () => store.setActive(owner, false);
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const near = entries[entries.length - 1].isIntersecting;
+        isNearRef.current = near;
+        setIsNear(near);
+        store.setActive(owner, near);
+        if (near) {
+          lastDrawnKeyRef.current = -1;
+          drawCurrentFrame(true);
+          scheduleSharp();
+        } else {
+          cancelSharp();
+        }
+      },
+      { rootMargin: '60% 0px' }
+    );
+    observer.observe(track);
+    return () => {
+      observer.disconnect();
+      store.setActive(owner, false);
+    };
+  }, [reducedMotion, frameFolder, store, drawCurrentFrame, scheduleSharp, cancelSharp]);
+
   // Size canvas sharply to viewport * min(devicePixelRatio, 2) via ResizeObserver
   useEffect(() => {
     if (reducedMotion) return;
@@ -341,8 +266,9 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
       if (canvas.width !== nextWidth || canvas.height !== nextHeight) {
         canvas.width = nextWidth;
         canvas.height = nextHeight;
-        lastDrawnIndexRef.current = -1;
+        lastDrawnKeyRef.current = -1;
         drawCurrentFrame(true);
+        scheduleSharp();
       }
     };
 
@@ -374,28 +300,22 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
       window.removeEventListener('orientationchange', syncCanvasSize);
       vv?.removeEventListener('resize', syncCanvasSize);
     };
-  }, [reducedMotion, drawCurrentFrame]);
+  }, [reducedMotion, drawCurrentFrame, scheduleSharp]);
 
-  // Subscribe to shared cache updates and kick off desktop (240) or mobile (120) progressive preload
+  // Redraw as frames arrive, and start the download when the scene is close
   useEffect(() => {
-    if (reducedMotion || !frameFolder) return;
-
-    const entry = getOrCreateCacheEntry(frameFolder, safeFrameCount);
-    const onFrameLoaded = () => drawCurrentFrame(false);
-    entry.listeners.add(onFrameLoaded);
-
-    // Draw immediately if frames were already decoded by another section sharing this folder
+    if (reducedMotion) return;
+    const unsubscribe = store.subscribe(() => {
+      if (!isSharpRef.current) drawCurrentFrame(false);
+    });
     drawCurrentFrame(true);
-
-    if (shouldPreload) {
-      const step = typeof window !== 'undefined' && window.innerWidth < 768 ? 2 : 1;
-      void ensureFolderPreloaded(frameFolder, safeFrameCount, step);
-    }
-
+    if (shouldPreload) store.start(pickFrameProfile(window.innerWidth, prefersLessData()));
     return () => {
-      entry.listeners.delete(onFrameLoaded);
+      unsubscribe();
     };
-  }, [reducedMotion, shouldPreload, frameFolder, safeFrameCount, drawCurrentFrame]);
+  }, [reducedMotion, shouldPreload, store, drawCurrentFrame]);
+
+  useEffect(() => cancelSharp, [cancelSharp]);
 
   // Smooth rAF exponential damping mapping scroll progress 0 -> 1 to crisp single frames
   useEffect(() => {
@@ -456,6 +376,7 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
 
       if (step.settled) {
         rafIdRef.current = null;
+        scheduleSharp();
         return;
       }
 
@@ -467,7 +388,9 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
       if (!track) return;
       const rect = track.getBoundingClientRect();
       const progress = computeScrollProgress(rect.top, track.offsetHeight, window.innerHeight);
+      const moved = progress !== targetProgressRef.current;
       targetProgressRef.current = progress;
+      if (moved) cancelSharp();
 
       let nextBend = computeActiveBend(progress, revealWindows);
       let nextZone = computeSectionZone(progress, revealWindows);
@@ -493,7 +416,7 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
         setSectionZone(nextZone);
       }
 
-      if (rafIdRef.current === null) {
+      if (rafIdRef.current === null && (moved || lastDrawnKeyRef.current === -1)) {
         lastTimestamp = performance.now();
         rafIdRef.current = window.requestAnimationFrame(stepLoop);
       }
@@ -511,7 +434,7 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
         rafIdRef.current = null;
       }
     };
-  }, [revealWindows, reducedMotion, drawCurrentFrame, enableSkyClouds]);
+  }, [revealWindows, reducedMotion, drawCurrentFrame, enableSkyClouds, scheduleSharp, cancelSharp]);
 
   const jumpToBend = (bendIndex: number) => {
     const track = trackRef.current;
@@ -543,17 +466,15 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
           data-testid={id ? `scrub-media-${id}` : undefined}
           className="absolute inset-0 will-change-[opacity]"
         >
-          {/* High-res poster fallback at 100% native clarity */}
-          <img
-            src={posterSrc}
+          <HdPicture
+            base={posterBase}
+            has4k={posterHas4k}
             alt={videoAlt}
-            loading="eager"
-            decoding="async"
-            referrerPolicy="no-referrer"
-            className="absolute inset-0 h-full w-full object-cover object-center opacity-100"
+            sizes={FULL_BLEED_SIZES}
+            className="absolute inset-0 h-full w-full object-cover object-center"
           />
 
-          {/* Full-bleed WebP frame sequence canvas at 100% native clarity */}
+          {/* Full-bleed frame sequence canvas */}
           {!reducedMotion && (
             <canvas
               ref={canvasRef}
@@ -564,6 +485,8 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
             />
           )}
         </div>
+
+        {!reducedMotion && isNear && <LightMotes accent={accent} />}
 
         {/* Scroll-linked upper-sky twilight clouds — strictly confined to top 48% and masked to 0% before ridgeline */}
         {enableSkyClouds && (
@@ -603,6 +526,8 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
           className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-14 bg-gradient-to-t from-[#0A0E12]/70 to-transparent"
         />
         <SectionSeam className="pointer-events-none absolute inset-x-0 bottom-0 z-[6]" />
+
+        <div aria-hidden="true" className="scene-title-scrim pointer-events-none absolute inset-0 z-[5]" />
 
         {/* Foreground content sits strictly in compact glass cards */}
         <div className="relative z-10 h-full w-full pointer-events-none">

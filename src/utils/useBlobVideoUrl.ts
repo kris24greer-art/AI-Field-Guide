@@ -51,14 +51,14 @@ async function fetchAndCreateBlobUrl(src: string): Promise<string> {
  *
  * Falls back to the raw `src` string only if `fetch` fails.
  */
-export function useBlobVideoUrl(src: string, enabled = true): string | undefined {
+export function useBlobVideoUrl(src: string | undefined, enabled = true): string | undefined {
   const [resolvedUrl, setResolvedUrl] = useState<string | undefined>(() => {
-    if (!enabled) return undefined;
+    if (!enabled || !src) return undefined;
     return blobUrlCache.get(src);
   });
 
   useEffect(() => {
-    if (!enabled) {
+    if (!enabled || !src) {
       setResolvedUrl(undefined);
       return;
     }

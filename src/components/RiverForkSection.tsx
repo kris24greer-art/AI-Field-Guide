@@ -10,6 +10,19 @@ interface RiverForkSectionProps {
   onSelectNextRiver: (river: RiverChoice) => void;
 }
 
+/** Light bloom cut from the picture itself, so the glowing current slowly breathes. */
+const RiverGlow: React.FC<{ base: string; className?: string }> = ({ base, className = '' }) => (
+  <div aria-hidden="true" className={`pointer-events-none absolute inset-0 mix-blend-screen ${className}`}>
+    <img
+      src={`${base}-glow.webp`}
+      alt=""
+      loading="lazy"
+      decoding="async"
+      className="river-glow h-full w-full object-cover object-center"
+    />
+  </div>
+);
+
 export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
   selectedNextRiver,
   onSelectNextRiver,
@@ -168,6 +181,7 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
               hoveredSide === 'red' ? 'scale-[1.03]' : 'scale-100'
             }`}
           />
+          <RiverGlow base={HD.forkRed} className={`transition-transform duration-700 ease-out ${hoveredSide === 'red' ? 'scale-[1.03]' : 'scale-100'}`} />
           {/* Subtle seam feather + bottom card-edge vignette */}
           <div
             aria-hidden="true"
@@ -181,11 +195,11 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
           <div className={`glass-panel relative z-20 mt-auto flex max-w-md flex-col justify-between md:min-h-[390px] rounded-2xl p-6 will-change-transform ${forkCardMotionClass}`}>
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="inline-flex items-center rounded-full border border-[#F2845C]/50 bg-[#E0633C]/22 backdrop-blur-md px-2.5 py-0.5 text-[11px] font-semibold text-[#F2845C] shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]">
+                <span className="inline-flex items-center rounded-full border border-[#F2845C]/50 bg-[#E0633C]/22 backdrop-blur-md px-2.5 py-0.5 text-xs font-semibold text-[#F2845C] shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]">
                   Best Starting Point · 99% of Local Businesses
                 </span>
                 {selectedNextRiver === 'red' && (
-                  <span className="text-[11px] font-semibold text-[#F2845C]">Next ↓</span>
+                  <span className="text-xs font-semibold text-[#F2845C]">Next ↓</span>
                 )}
               </div>
               <p className="mt-2.5 text-xs font-semibold tracking-wide text-[#F2845C]">
@@ -206,7 +220,7 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
                     $295 Pilot · $150/seat + $50/seat/mo
                   </span>
                 </div>
-                <p className="mt-1 text-[11px] leading-snug text-[#C4D2DF]">
+                <p className="mt-1 text-xs leading-snug text-[#C4D2DF]">
                   100% credited within 30 days · 30-Day Time-Saved Guarantee
                 </p>
               </div>
@@ -244,6 +258,7 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
               hoveredSide === 'blue' ? 'scale-[1.03]' : 'scale-100'
             }`}
           />
+          <RiverGlow base={HD.forkBlue} className={`transition-transform duration-700 ease-out ${hoveredSide === 'blue' ? 'scale-[1.03]' : 'scale-100'}`} />
           {/* Subtle seam feather + bottom card-edge vignette */}
           <div
             aria-hidden="true"
@@ -257,11 +272,11 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
           <div className={`glass-panel relative z-20 mt-auto ml-auto flex max-w-md flex-col justify-between md:min-h-[390px] rounded-2xl p-6 will-change-transform ${forkCardMotionClass}`}>
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="inline-flex items-center rounded-full border border-[#64C8F0]/45 bg-[#3AA7D6]/18 backdrop-blur-md px-2.5 py-0.5 text-[11px] font-semibold text-[#64C8F0] shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]">
+                <span className="inline-flex items-center rounded-full border border-[#64C8F0]/45 bg-[#3AA7D6]/18 backdrop-blur-md px-2.5 py-0.5 text-xs font-semibold text-[#64C8F0] shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]">
                   Done-For-You Build · Website + AI Automation
                 </span>
                 {selectedNextRiver === 'blue' && (
-                  <span className="text-[11px] font-semibold text-[#64C8F0]">Next ↓</span>
+                  <span className="text-xs font-semibold text-[#64C8F0]">Next ↓</span>
                 )}
               </div>
               <p className="mt-2.5 text-xs font-semibold tracking-wide text-[#64C8F0]">
@@ -282,7 +297,7 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
                     $750 + $149/mo · $250 + $299/mo
                   </span>
                 </div>
-                <p className="mt-1 text-[11px] leading-snug text-[#C4D2DF]">
+                <p className="mt-1 text-xs leading-snug text-[#C4D2DF]">
                   Flat stackable add-ons · $1,000 setup waived in Founding All-In
                 </p>
               </div>
@@ -313,6 +328,7 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
           loading="eager"
           className="absolute inset-0 h-full w-full object-cover object-center opacity-100 transition-transform duration-700 ease-out"
         />
+        <RiverGlow base={selectedNextRiver === 'red' ? HD.forkRed : HD.forkBlue} />
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-64 bg-gradient-to-t from-[#0A0E12]/65 via-[#0A0E12]/25 to-transparent"
@@ -359,7 +375,7 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
         {/* Lower-Half Glass Card for Selected River on Mobile */}
         {selectedNextRiver === 'red' ? (
           <article className={`glass-panel relative z-20 mx-auto w-full max-w-sm rounded-2xl p-5 will-change-transform ${forkCardMotionClass}`}>
-            <span className="inline-flex items-center rounded-full border border-[#F2845C]/50 bg-[#E0633C]/22 backdrop-blur-md px-2.5 py-0.5 text-[11px] font-semibold text-[#F2845C] shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]">
+            <span className="inline-flex items-center rounded-full border border-[#F2845C]/50 bg-[#E0633C]/22 backdrop-blur-md px-2.5 py-0.5 text-xs font-semibold text-[#F2845C] shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]">
               Best Starting Point · 99% of Local Businesses
             </span>
             <p className="mt-2 text-xs font-semibold text-[#F2845C]">Red River · Start Here</p>
@@ -376,7 +392,7 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
                   $295 Pilot · $150/seat + $50/seat/mo
                 </span>
               </div>
-              <p className="mt-1 text-[11px] leading-snug text-[#C4D2DF]">
+              <p className="mt-1 text-xs leading-snug text-[#C4D2DF]">
                 100% credited within 30 days · 30-Day Time-Saved Guarantee
               </p>
             </div>
@@ -405,7 +421,7 @@ export const RiverForkSection: React.FC<RiverForkSectionProps> = ({
                   $750 + $149/mo · $250 + $299/mo
                 </span>
               </div>
-              <p className="mt-1 text-[11px] leading-snug text-[#C4D2DF]">
+              <p className="mt-1 text-xs leading-snug text-[#C4D2DF]">
                 Flat stackable add-ons · $1,000 setup waived in Founding All-In
               </p>
             </div>

@@ -7,6 +7,7 @@ import { RiverJourneySection } from './components/RiverJourneySection';
 import { DiagnosticSection } from './components/DiagnosticSection';
 import { PathComparisonSection } from './components/PathComparisonSection';
 import { ConsultationFooter } from './components/ConsultationFooter';
+import { HD } from './components/HdPicture';
 import { PATH_1_BENDS, PATH_2_BENDS } from './data/fieldGuideContent';
 import { ConsultationInterest } from './utils/diagnostic';
 import { getOrderedRivers, RiverChoice } from './utils/riverRouting';
@@ -58,7 +59,7 @@ export default function App() {
               pathTitle="AI Workflows & Team Training First"
               frameFolder="/media/frames/river-red"
               frameCount={240}
-              posterSrc="/media/river-red-still.jpeg?v=5"
+              posterBase={HD.riverRed}
               videoAlt="Oregon High Desert canyon river with glowing copper light current moving upstream"
               accent="copper"
               bends={PATH_1_BENDS}
@@ -73,7 +74,7 @@ export default function App() {
               pathTitle="Website & Social Growth Multipliers"
               frameFolder="/media/frames/river-blue"
               frameCount={240}
-              posterSrc="/media/river-blue-still.jpeg?v=5"
+              posterBase={HD.riverBlue}
               videoAlt="Pacific Northwest evergreen forest river with glowing alpine-blue light current moving upstream"
               accent="alpine"
               bends={PATH_2_BENDS}

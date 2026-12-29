@@ -2,6 +2,7 @@ import React from 'react';
 import { ArrowRight, Check } from 'lucide-react';
 import { ConsultationInterest } from '../utils/diagnostic';
 import { springScrollToHash } from '../utils/magneticScroll';
+import { FULL_BLEED_SIZES, HD, HdPicture } from './HdPicture';
 import { SectionPhaseReveal, SectionSeam } from './SectionPhaseReveal';
 
 interface PathComparisonSectionProps {
@@ -43,13 +44,11 @@ export const PathComparisonSection: React.FC<PathComparisonSectionProps> = ({ on
       {/* Sticky 100dvh 4K Twilight Lake Panoramic Still (never stretches on tall mobile screens) */}
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
         <div className="sticky top-0 h-[100dvh] w-full overflow-hidden">
-          <img
-            src="/media/lake-lines-still.jpeg?v=5"
+          <HdPicture
+            base={HD.lakeLines}
+            has4k
             alt=""
-            aria-hidden="true"
-            loading="lazy"
-            decoding="async"
-            referrerPolicy="no-referrer"
+            sizes={FULL_BLEED_SIZES}
             className="h-full w-full object-cover object-center opacity-100"
           />
         </div>
@@ -101,7 +100,7 @@ export const PathComparisonSection: React.FC<PathComparisonSectionProps> = ({ on
                   <span className="text-xs font-semibold tracking-wide text-[#F2845C]">
                     Red River · Start Here
                   </span>
-                  <span className="inline-flex items-center rounded-full border border-[#F2845C]/55 bg-[#E0633C]/24 backdrop-blur-md px-2.5 py-0.5 text-[11px] font-semibold text-[#F2845C] shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]">
+                  <span className="inline-flex items-center rounded-full border border-[#F2845C]/55 bg-[#E0633C]/24 backdrop-blur-md px-2.5 py-0.5 text-xs font-semibold text-[#F2845C] shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]">
                     $295 Pilot First
                   </span>
                 </div>
@@ -131,7 +130,7 @@ export const PathComparisonSection: React.FC<PathComparisonSectionProps> = ({ on
 
               <div className="mt-4 space-y-3.5">
                 <div className="rounded-xl border border-[#E0633C]/32 bg-[#0C1116]/66 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] p-3.5">
-                  <p className="text-[11px] font-semibold tracking-wide text-[#F2845C]">
+                  <p className="text-xs font-semibold tracking-wide text-[#F2845C]">
                     Active-Seat Core Pricing
                   </p>
                   <dl className="mt-2 space-y-1.5 text-xs sm:text-[13px] tabular-nums">
@@ -148,7 +147,7 @@ export const PathComparisonSection: React.FC<PathComparisonSectionProps> = ({ on
                       <dd className="font-semibold text-[#F4F7FA]">$1,500 build + $500/mo</dd>
                     </div>
                   </dl>
-                  <p className="mt-2.5 border-t border-white/12 pt-2 text-[11px] leading-snug text-[#C4D2DF]">
+                  <p className="mt-2.5 border-t border-white/12 pt-2 text-xs leading-snug text-[#C4D2DF]">
                     Client pays business AI licenses directly (~$20–$30/user/mo). Referral credit: $100 off next KCG monthly invoice per paid $295 Pilot referred within 30 days.
                   </p>
                 </div>
@@ -175,7 +174,7 @@ export const PathComparisonSection: React.FC<PathComparisonSectionProps> = ({ on
                   <span className="text-xs font-semibold tracking-wide text-[#64C8F0]">
                     Blue River · Path 2
                   </span>
-                  <span className="inline-flex items-center rounded-full border border-[#64C8F0]/55 bg-[#3AA7D6]/22 backdrop-blur-md px-2.5 py-0.5 text-[11px] font-semibold text-[#64C8F0] shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]">
+                  <span className="inline-flex items-center rounded-full border border-[#64C8F0]/55 bg-[#3AA7D6]/22 backdrop-blur-md px-2.5 py-0.5 text-xs font-semibold text-[#64C8F0] shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]">
                     Optional Add-Ons
                   </span>
                 </div>
@@ -205,7 +204,7 @@ export const PathComparisonSection: React.FC<PathComparisonSectionProps> = ({ on
 
               <div className="mt-4 space-y-3.5">
                 <div className="rounded-xl border border-[#3AA7D6]/32 bg-[#0C1116]/66 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] p-3.5">
-                  <p className="text-[11px] font-semibold tracking-wide text-[#64C8F0]">
+                  <p className="text-xs font-semibold tracking-wide text-[#64C8F0]">
                     Flat Multipliers &amp; 5-Seat All-In Example
                   </p>
                   <dl className="mt-2 space-y-1.5 text-xs sm:text-[13px] tabular-nums">
@@ -228,7 +227,7 @@ export const PathComparisonSection: React.FC<PathComparisonSectionProps> = ({ on
                       </dd>
                     </div>
                   </dl>
-                  <p className="mt-2.5 border-t border-white/12 pt-2 text-[11px] leading-snug text-[#C4D2DF]">
+                  <p className="mt-2.5 border-t border-white/12 pt-2 text-xs leading-snug text-[#C4D2DF]">
                     Founding Local Partner All-In Bundle (5 spots total):{' '}
                     <span className="font-semibold text-[#F2845C]">
                       $1,000 setup waived ($750 web + $250 social) + 15% off KCG monthly fees

@@ -107,43 +107,11 @@ export function buildFrameUrl(frameFolder: string, zeroBasedIndex: number): stri
   return `${cleanFolder}/${String(oneBased).padStart(4, '0')}.webp?v=5`;
 }
 
-export interface ProgressiveLoadPlan {
-  pass1: number[];
-  pass2: number[];
-  pass3: number[];
-}
-
-/**
- * Splits 0-based frame indices into 3 progressive preload passes:
- * - pass1: frame index 0 (0001.webp)
- * - pass2: every `stride`th frame after 0 (indices 4, 8, 12, ... -> frames 5, 9, 13, ...)
- * - pass3: all remaining frame indices stepped by `step` (1 on desktop = 240 frames, 2 on mobile = 120 frames)
- */
-export function buildProgressiveLoadPlan(
-  frameCount: number,
-  stride = 4,
-  step = 1
-): ProgressiveLoadPlan {
-  const count = Math.max(0, Math.floor(frameCount));
-  if (count === 0) {
-    return { pass1: [], pass2: [], pass3: [] };
-  }
-
-  const safeStep = Math.max(1, Math.floor(step));
-  const safeStride = Math.max(safeStep * 2, Math.floor(stride));
-  const pass1 = [0];
-  const pass2: number[] = [];
-  const pass3: number[] = [];
-
-  for (let i = safeStep; i < count; i += safeStep) {
-    if (i % safeStride === 0) {
-      pass2.push(i);
-    } else {
-      pass3.push(i);
-    }
-  }
-
-  return { pass1, pass2, pass3 };
+/** URL of the light 1600px AVIF copy of a frame, used while the page is moving. */
+export function buildScrubFrameUrl(frameFolder: string, zeroBasedIndex: number): string {
+  const cleanFolder = frameFolder.replace(/\/+$/, '');
+  const oneBased = Math.max(1, Math.floor(zeroBasedIndex) + 1);
+  return `${cleanFolder}/w1600/${String(oneBased).padStart(4, '0')}.avif?v=1`;
 }
 
 /**

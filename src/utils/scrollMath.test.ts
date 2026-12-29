@@ -6,7 +6,7 @@ import {
   computeScrollProgress,
   computeFrameIndex,
   buildFrameUrl,
-  buildProgressiveLoadPlan,
+  buildScrubFrameUrl,
   findNearestLoadedFrameIndex,
   computeObjectCoverRect,
   computeActiveBend,
@@ -54,22 +54,11 @@ test('buildFrameUrl pads 1-based WebP filenames from 0001.webp to 0240.webp with
   assert.equal(buildFrameUrl('/media/frames/river-blue', 239), '/media/frames/river-blue/0240.webp?v=5');
 });
 
-test('buildProgressiveLoadPlan covers all 240 frames on desktop and 120 even frames on mobile', () => {
-  const desktop = buildProgressiveLoadPlan(240, 4, 1);
-  assert.deepEqual(desktop.pass1, [0]);
-  assert.equal(desktop.pass2[0], 4);
-  assert.equal(desktop.pass2[1], 8);
-  const desktopCombined = [...desktop.pass1, ...desktop.pass2, ...desktop.pass3];
-  assert.equal(desktopCombined.length, 240);
-  assert.equal(new Set(desktopCombined).size, 240);
-
-  const mobile = buildProgressiveLoadPlan(240, 4, 2);
-  assert.deepEqual(mobile.pass1, [0]);
-  assert.equal(mobile.pass2[0], 4);
-  const mobileCombined = [...mobile.pass1, ...mobile.pass2, ...mobile.pass3];
-  assert.equal(mobileCombined.length, 120);
-  assert.equal(new Set(mobileCombined).size, 120);
-  assert.ok(mobileCombined.every((idx) => idx % 2 === 0));
+test('buildScrubFrameUrl points at the light AVIF copy of the same frame', () => {
+  assert.equal(
+    buildScrubFrameUrl('/media/frames/river-red/', 0),
+    '/media/frames/river-red/w1600/0001.avif?v=1'
+  );
 });
 
 test('findNearestLoadedFrameIndex returns exact match, closest loaded neighbor, or -1', () => {
