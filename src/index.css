@@ -34,25 +34,30 @@
   }
 }
 
-/* Site-wide Apple-style translucent frosted glass panels with refractive top specular rim */
-.glass-panel {
-  background: rgba(12, 17, 22, 0.76);
-  backdrop-filter: blur(22px) saturate(175%);
-  -webkit-backdrop-filter: blur(22px) saturate(175%);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.24),
-    0 18px 42px rgba(0, 0, 0, 0.36);
+/* Frosted glass card. In the components layer so accent borders and glows set on a card win. */
+@layer components {
+  .glass-panel,
+  .glass-panel-compact {
+    background:
+      linear-gradient(155deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.015) 34%, transparent 60%),
+      rgba(11, 16, 21, 0.82);
+    backdrop-filter: blur(22px) saturate(165%);
+    -webkit-backdrop-filter: blur(22px) saturate(165%);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.24),
+      0 2px 6px rgba(0, 0, 0, 0.28),
+      0 24px 60px rgba(0, 0, 0, 0.42);
+  }
 }
 
-.glass-panel-compact {
-  background: rgba(12, 17, 22, 0.76);
-  backdrop-filter: blur(22px) saturate(175%);
-  -webkit-backdrop-filter: blur(22px) saturate(175%);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.24),
-    0 18px 42px rgba(0, 0, 0, 0.36);
+/* A blur inside an already blurred card is invisible but costs the graphics chip a full pass */
+.glass-panel [class*='backdrop-blur'],
+.glass-panel .apple-glass-track,
+.glass-panel .apple-glass-pill,
+.glass-panel .apple-glass-input {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 .glass-panel h2,
@@ -202,6 +207,127 @@
     rgba(58, 167, 214, 0.42) 68%,
     transparent 100%
   );
+}
+
+/* Darkens only the text side of the hero; the lake and peaks on the right stay untouched */
+.hero-scrim {
+  background:
+    radial-gradient(ellipse 62% 74% at 20% 54%, rgba(10, 14, 18, 0.72) 0%, rgba(10, 14, 18, 0.5) 45%, transparent 100%),
+    linear-gradient(to right, rgba(10, 14, 18, 0.4) 0%, transparent 62%);
+}
+
+@media (max-width: 767px) {
+  .hero-scrim {
+    background:
+      radial-gradient(ellipse 110% 46% at 30% 50%, rgba(10, 14, 18, 0.74) 0%, rgba(10, 14, 18, 0.52) 55%, transparent 100%),
+      linear-gradient(to bottom, rgba(10, 14, 18, 0.36), transparent 45%, rgba(10, 14, 18, 0.5));
+  }
+}
+
+/* Soft shade behind the title in the corner of each river and lake scene */
+.scene-title-scrim {
+  background: radial-gradient(
+    ellipse min(680px, 118vw) 270px at 0 40px,
+    rgba(10, 14, 18, 0.84) 0%,
+    rgba(10, 14, 18, 0.56) 48%,
+    transparent 100%
+  );
+}
+
+/* Short screens (docked phones, small laptops): tighter cards so buttons stay in view */
+@media (max-height: 800px) {
+  [data-testid*='-bend-card-'] {
+    padding-block: 0.75rem;
+  }
+  [data-testid*='-bend-card-'] > * {
+    margin-top: 0.5rem;
+    padding-top: 0;
+  }
+  [data-testid*='-bend-card-'] > :first-child {
+    margin-top: 0;
+    padding-bottom: 0.4rem;
+  }
+  [data-testid*='-bend-card-'] p {
+    line-height: 1.38;
+  }
+  [data-testid*='-bend-card-'] > p {
+    font-size: 0.9rem;
+  }
+}
+
+.research-lake {
+  opacity: 0.34;
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
+}
+
+.contour-map {
+  mask: url('/media/hd/contours.webp') center top / 1600px auto repeat-y;
+  -webkit-mask: url('/media/hd/contours.webp') center top / 1600px auto repeat-y;
+}
+
+.contour-map-alpine {
+  background: radial-gradient(ellipse 70% 62% at 88% 16%, rgba(100, 200, 240, 0.85), transparent 72%);
+}
+
+.contour-map-copper {
+  background: radial-gradient(ellipse 70% 62% at 10% 78%, rgba(242, 132, 92, 0.85), transparent 72%);
+}
+
+.river-glow {
+  animation: riverGlowBreathe 5.5s ease-in-out infinite;
+}
+
+@keyframes riverGlowBreathe {
+  0%, 100% {
+    opacity: 0.12;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+.glow-range {
+  --fill: 0%;
+  --glow: #E0633C;
+  --glow-soft: rgba(224, 99, 60, 0.45);
+  display: block;
+  width: 100%;
+  height: 28px;
+  cursor: pointer;
+  appearance: none;
+  background: linear-gradient(to right, var(--glow) var(--fill), rgba(255, 255, 255, 0.16) var(--fill))
+    center / 100% 8px no-repeat;
+  border-radius: 9999px;
+}
+
+.glow-range-alpine {
+  --glow: #3AA7D6;
+  --glow-soft: rgba(58, 167, 214, 0.45);
+}
+
+.glow-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 3px solid #F4F7FA;
+  background: var(--glow);
+  box-shadow: 0 0 0 5px var(--glow-soft), 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
+.glow-range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 3px solid #F4F7FA;
+  background: var(--glow);
+  box-shadow: 0 0 0 5px var(--glow-soft), 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
+.glow-range:focus-visible {
+  outline: 2px solid #64C8F0;
+  outline-offset: 4px;
 }
 
 .hero-text-shadow {
@@ -364,6 +490,7 @@
     scroll-behavior: auto;
   }
   .animate-scroll-cue,
+  .river-glow,
   .twilight-cloud-upper,
   .twilight-cloud-lower,
   .waypoint-pill-active-light,

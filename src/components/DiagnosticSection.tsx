@@ -14,6 +14,7 @@ import {
 } from '../utils/diagnostic';
 import { DIAGNOSTIC_STOP_WINDOWS } from '../utils/scrollMath';
 import { springScrollToHash } from '../utils/magneticScroll';
+import { HD } from './HdPicture';
 import { ScrollScrubVideoSection } from './ScrollScrubVideoSection';
 
 interface DiagnosticSectionProps {
@@ -95,7 +96,8 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
       id="find-your-fit"
       frameFolder="/media/frames/lake-lines"
       frameCount={240}
-      posterSrc="/media/frames/lake-lines/0001.webp?v=5"
+      posterBase={HD.lakeFirst}
+      accent="both"
       videoAlt="Pacific Northwest twilight mountain lake illuminating with twin copper and alpine-blue light currents"
       revealWindows={DIAGNOSTIC_STOP_WINDOWS}
       trackHeightClass="h-[500vh] md:h-[700vh]"
@@ -117,7 +119,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
               data-testid="diagnostic-header"
               className="pointer-events-none shrink-0 px-4 sm:px-8 lg:px-12 max-w-xl"
             >
-              <p className="eyebrow-glass-pill rounded-2xl sm:rounded-full flex-col items-start gap-0.5 sm:flex-row sm:items-center sm:gap-1.5 text-[11.5px] sm:text-xs font-medium tracking-wide text-[#F4F7FA]">
+              <p className="eyebrow-glass-pill rounded-2xl sm:rounded-full flex-col items-start gap-0.5 sm:flex-row sm:items-center sm:gap-1.5 text-xs sm:text-xs font-medium tracking-wide text-[#F4F7FA]">
                 <span>Lake Fit-Check</span>
                 <span className="hidden sm:inline text-[#BCCAD8]" aria-hidden="true">
                   ·
@@ -344,7 +346,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                                     aria-pressed={active}
                                     data-testid={`builder-website-${t.value}`}
                                     onClick={() => setWebsiteTier(t.value)}
-                                    className={`apple-bubble-btn min-h-[28px] min-w-0 rounded-full border px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ${
+                                    className={`apple-bubble-btn min-h-[28px] min-w-0 rounded-full border px-2 py-0.5 text-xs font-semibold whitespace-nowrap ${
                                       active
                                         ? 'border-[#64C8F0]/80 bg-[#3AA7D6] text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]'
                                         : 'border-transparent text-[#DCE5EE] hover:border-white/28 hover:bg-white/16 hover:text-white'
@@ -398,7 +400,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                           aria-pressed={rateMode === 'founding'}
                           data-testid="builder-rate-founding"
                           onClick={() => setRateMode('founding')}
-                          className={`apple-bubble-btn min-h-[32px] min-w-0 rounded-full border px-2 py-1 text-center text-[11px] sm:text-xs font-semibold whitespace-nowrap ${
+                          className={`apple-bubble-btn min-h-[32px] min-w-0 rounded-full border px-2 py-1 text-center text-xs sm:text-xs font-semibold whitespace-nowrap ${
                             rateMode === 'founding'
                               ? 'border-[#64C8F0]/80 bg-[#3AA7D6] text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]'
                               : 'border-transparent text-[#DCE5EE] hover:border-white/28 hover:bg-white/16 hover:text-white'
@@ -413,7 +415,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                           aria-pressed={rateMode === 'standard'}
                           data-testid="builder-rate-standard"
                           onClick={() => setRateMode('standard')}
-                          className={`apple-bubble-btn min-h-[32px] min-w-0 rounded-full border px-2 py-1 text-center text-[11px] sm:text-xs font-semibold whitespace-nowrap ${
+                          className={`apple-bubble-btn min-h-[32px] min-w-0 rounded-full border px-2 py-1 text-center text-xs sm:text-xs font-semibold whitespace-nowrap ${
                             rateMode === 'standard'
                               ? 'border-white/40 bg-[#F4F7FA] text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.6)]'
                               : 'border-transparent text-[#DCE5EE] hover:border-white/28 hover:bg-white/16 hover:text-white'
@@ -452,14 +454,14 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                     <h3 className="mt-1 text-base sm:text-lg font-semibold leading-snug tracking-[-0.018em] text-[#F4F7FA]">
                       {recommendation.headline}
                     </h3>
-                    <p className="mt-1 text-xs sm:text-[13.5px] leading-relaxed text-[#DCE5EE]">
+                    <p className="mt-1 text-xs sm:text-[13.5px] leading-snug sm:leading-relaxed text-[#DCE5EE]">
                       {recommendation.summary}
                     </p>
 
                     {/* Live Setup + Monthly Readout */}
                     <dl className="mt-2.5 grid grid-cols-2 gap-3 rounded-xl border border-white/18 bg-[#0C1116]/66 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] px-3.5 py-2.5">
                       <div>
-                        <dt className="text-[11px] font-medium text-[#C4D2DF]">One-Time Build</dt>
+                        <dt className="text-xs font-medium text-[#C4D2DF]">One-Time Build</dt>
                         <dd
                           data-testid="builder-setup-total"
                           className="mt-0.5 text-lg font-semibold tabular-nums text-[#F4F7FA]"
@@ -468,7 +470,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                         </dd>
                       </div>
                       <div className="border-l border-white/14 pl-3">
-                        <dt className="text-[11px] font-medium text-[#C4D2DF]">Ongoing Monthly</dt>
+                        <dt className="text-xs font-medium text-[#C4D2DF]">Ongoing Monthly</dt>
                         <dd
                           data-testid="builder-monthly-total"
                           className="mt-0.5 text-lg font-semibold tabular-nums text-[#64C8F0]"
@@ -477,14 +479,14 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                         </dd>
                       </div>
                     </dl>
-                    <p className="mt-2 text-[11px] leading-relaxed text-[#C4D2DF]">
+                    <p className="mt-2 text-xs leading-relaxed text-[#C4D2DF]">
                       Client pays business AI licenses directly (~$20–$30/user/mo). Referral Credit: $100 off your next KCG monthly invoice per paid $295 Pilot referred within 30 days.
                     </p>
 
                     {recommendation.perkNote && (
                       <p
                         data-testid="builder-perk-note"
-                        className={`mt-2 rounded-xl border px-2.5 py-1.5 text-[11.5px] leading-snug backdrop-blur-md ${
+                        className={`mt-2 rounded-xl border px-2.5 py-1.5 text-xs leading-snug backdrop-blur-md ${
                           recommendation.perkApplied
                             ? 'border-[#E0633C]/45 bg-[#E0633C]/16 text-[#F2845C] font-medium'
                             : 'border-[#3AA7D6]/38 bg-[#3AA7D6]/14 text-[#64C8F0]'
@@ -558,7 +560,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                         aria-pressed={matrixRateMode === 'founding'}
                         data-testid="matrix-rate-founding"
                         onClick={() => setMatrixRateMode('founding')}
-                        className={`apple-bubble-btn min-h-[30px] rounded-full border px-3 py-1 text-[11px] font-semibold whitespace-nowrap ${
+                        className={`apple-bubble-btn min-h-[30px] rounded-full border px-3 py-1 text-xs font-semibold whitespace-nowrap ${
                           matrixRateMode === 'founding'
                             ? 'border-[#64C8F0]/80 bg-[#3AA7D6] text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]'
                             : 'border-transparent text-[#DCE5EE] hover:border-white/28 hover:bg-white/16 hover:text-white'
@@ -572,7 +574,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                         aria-pressed={matrixRateMode === 'standard'}
                         data-testid="matrix-rate-standard"
                         onClick={() => setMatrixRateMode('standard')}
-                        className={`apple-bubble-btn min-h-[30px] rounded-full border px-3 py-1 text-[11px] font-semibold whitespace-nowrap ${
+                        className={`apple-bubble-btn min-h-[30px] rounded-full border px-3 py-1 text-xs font-semibold whitespace-nowrap ${
                           matrixRateMode === 'standard'
                             ? 'border-white/40 bg-[#F4F7FA] text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.6)]'
                             : 'border-transparent text-[#DCE5EE] hover:border-white/28 hover:bg-white/16 hover:text-white'
@@ -609,7 +611,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                         className={`flex flex-col justify-between rounded-xl border p-2.5 sm:p-3.5 ${borderAccent}`}
                       >
                         <div>
-                          <p className={`text-[11px] font-semibold tracking-wide ${badgeColor}`}>
+                          <p className={`text-xs font-semibold tracking-wide ${badgeColor}`}>
                             {tier.badge}
                           </p>
                           <h4 className="mt-1 text-base font-semibold text-[#F4F7FA]">{tier.title}</h4>
@@ -628,7 +630,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                         </div>
 
                         {tier.perkHighlight && (
-                          <p className="mt-2.5 border-t border-white/12 pt-2 text-[11px] font-semibold leading-snug text-[#F2845C]">
+                          <p className="mt-2.5 border-t border-white/12 pt-2 text-xs font-semibold leading-snug text-[#F2845C]">
                             {tier.perkHighlight}
                           </p>
                         )}
@@ -675,7 +677,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                         aria-selected={selected}
                         data-testid={`scenario-tab-${idx}`}
                         onClick={() => setActiveExampleIdx(idx as 0 | 1)}
-                        className={`apple-bubble-btn min-h-[32px] rounded-full border px-2.5 py-1 text-[11px] sm:text-xs font-semibold ${
+                        className={`apple-bubble-btn min-h-[32px] rounded-full border px-2.5 py-1 text-xs sm:text-xs font-semibold ${
                           selected
                             ? 'border-white/40 bg-[#F4F7FA] text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.6)]'
                             : 'border-transparent text-[#DCE5EE] hover:border-white/28 hover:bg-white/16 hover:text-white'
@@ -769,13 +771,13 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                   </div>
                 </div>
 
-                <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
+                <div className="mt-2.5 sm:mt-3 grid gap-2 sm:gap-2.5 sm:grid-cols-2">
                   {OWNER_CHECKLIST_ITEMS.map((tile) => {
                     const isCopper = tile.accent === 'copper';
                     return (
                       <div
                         key={tile.id}
-                        className="rounded-xl border border-white/18 bg-[#0C1116]/66 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] p-3.5"
+                        className="rounded-xl border border-white/18 bg-[#0C1116]/66 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] p-2.5 sm:p-3.5"
                       >
                         <div className="flex items-center gap-2">
                           <ShieldCheck
@@ -788,7 +790,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                             {tile.title}
                           </h4>
                         </div>
-                        <p className="mt-1 text-xs sm:text-[13.5px] leading-relaxed text-[#DCE5EE]">
+                        <p className="mt-1 text-xs sm:text-[13.5px] leading-snug sm:leading-relaxed text-[#DCE5EE]">
                           {tile.detail}
                         </p>
                       </div>
@@ -848,7 +850,7 @@ export const DiagnosticSection: React.FC<DiagnosticSectionProps> = ({
                             });
                             jumpToBend(idx);
                           }}
-                          className={`apple-bubble-btn min-h-[34px] rounded-full border px-2 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] ${
+                          className={`apple-bubble-btn min-h-[40px] rounded-full border px-2 sm:px-3 py-1 text-xs sm:text-xs font-semibold whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] ${
                             isActive
                               ? 'border-white/40 bg-[#F4F7FA] text-[#0A0E12] shadow-[inset_0_1px_0_rgba(255,255,255,0.6)] waypoint-pill-active-light'
                               : 'border-transparent text-[#DCE5EE] hover:border-white/28 hover:bg-white/16 hover:text-white'

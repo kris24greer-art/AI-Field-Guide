@@ -12,7 +12,7 @@ interface RiverJourneySectionProps {
   pathTitle: string;
   frameFolder: string;
   frameCount?: number;
-  posterSrc: string;
+  posterBase: string;
   videoAlt: string;
   accent: 'copper' | 'alpine';
   bends: RiverBend[];
@@ -62,7 +62,7 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
   pathTitle,
   frameFolder,
   frameCount = 240,
-  posterSrc,
+  posterBase,
   videoAlt,
   accent,
   bends,
@@ -95,7 +95,9 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
       id={id}
       frameFolder={frameFolder}
       frameCount={frameCount}
-      posterSrc={posterSrc}
+      posterBase={posterBase}
+      posterHas4k
+      accent={accent}
       videoAlt={videoAlt}
       revealWindows={RIVER_BEND_WINDOWS}
       trackHeightClass="h-[440vh] md:h-[640vh]"
@@ -109,7 +111,7 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                 {sectionKicker}
               </p>
               {isCopper && (
-                <span className="inline-flex items-center rounded-full border border-[#F2845C]/55 bg-[#0C1116]/72 backdrop-blur-md px-3 py-1 text-[11px] font-semibold text-[#F2845C] shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_6px_18px_rgba(0,0,0,0.3)]">
+                <span className="inline-flex items-center rounded-full border border-[#F2845C]/55 bg-[#0C1116]/72 backdrop-blur-md px-3 py-1 text-xs font-semibold text-[#F2845C] shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_6px_18px_rgba(0,0,0,0.3)]">
                   Start Here · $295 Core-Team Pilot
                 </span>
               )}
@@ -159,7 +161,7 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                   </p>
                   <div className="flex flex-wrap items-center gap-1.5">
                     {isPath1PricingBend && (
-                      <span className="inline-flex items-center rounded-full border border-[#F2845C]/50 bg-[#E0633C]/22 px-2.5 py-0.5 text-[10.5px] font-semibold text-[#F2845C]">
+                      <span className="inline-flex items-center rounded-full border border-[#F2845C]/50 bg-[#E0633C]/22 px-2.5 py-0.5 text-xs font-semibold text-[#F2845C]">
                         Active AI Seats Only
                       </span>
                     )}
@@ -183,7 +185,7 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                         >
                           {stat.value}
                         </p>
-                        <p className="mt-0.5 text-[11px] font-medium text-[#C4D2DF]">
+                        <p className="mt-0.5 text-xs font-medium text-[#C4D2DF]">
                           {stat.label}
                         </p>
                       </div>
@@ -268,13 +270,13 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                     >
                       <div className="grid grid-cols-2 gap-3">
                         <div>
-                          <p className="text-[11px] font-medium text-[#C4D2DF]">One-Time Build ($150/seat)</p>
+                          <p className="text-xs font-medium text-[#C4D2DF]">One-Time Build ($150/seat)</p>
                           <p className="mt-0.5 text-xl font-semibold tabular-nums text-[#F4F7FA]">
                             {path1Pricing.sprintPrice}
                           </p>
                         </div>
                         <div className="border-l border-white/14 pl-3">
-                          <p className="text-[11px] font-medium text-[#C4D2DF]">Ongoing ($50/seat/mo)</p>
+                          <p className="text-xs font-medium text-[#C4D2DF]">Ongoing ($50/seat/mo)</p>
                           <p className="mt-0.5 text-xl font-semibold tabular-nums text-[#F2845C]">
                             {path1Pricing.monthlyPrice}
                           </p>
@@ -284,7 +286,7 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                         {path1Pricing.advisoryFormat}
                       </p>
                     </div>
-                    <p className="text-[11px] leading-relaxed text-[#C4D2DF]">
+                    <p className="text-xs leading-relaxed text-[#C4D2DF]">
                       Active AI seats only (office, sales, front desk). Client pays business AI licenses directly (~$20–$30/user/mo). $295 Core-Team Pilot is 100% credited within 30 days.
                     </p>
                   </div>
@@ -302,19 +304,19 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                           }`}
                         >
                           <div>
-                            <p className="whitespace-nowrap text-[10px] sm:text-[10.5px] font-semibold tracking-wide text-[#64C8F0]">
+                            <p className="whitespace-nowrap text-xs font-semibold tracking-wide text-[#64C8F0]">
                               {tier.badge}
                             </p>
                             <p className="mt-1 text-xs font-semibold leading-snug text-[#F4F7FA]">
                               {tier.title}
                             </p>
                           </div>
-                          <div className="mt-2 border-t border-white/12 pt-1.5 tabular-nums">
+                          <div className="mt-1.5 flex flex-wrap items-baseline gap-x-1.5 border-t border-white/12 pt-1.5 tabular-nums sm:mt-2 sm:block">
                             <p className="text-xs font-semibold text-[#F4F7FA]">
                               {tier.founding}
                             </p>
-                            <p className="text-[10.5px] text-[#BCCAD8]">({tier.standard})</p>
-                            <p className="mt-0.5 text-sm font-semibold text-[#64C8F0]">
+                            <p className="text-xs text-[#BCCAD8]">({tier.standard})</p>
+                            <p className="ml-auto text-sm font-semibold text-[#64C8F0] sm:mt-0.5">
                               {tier.monthly}
                             </p>
                           </div>
@@ -322,7 +324,7 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                       ))}
                     </div>
 
-                    <p className="text-[11px] leading-relaxed text-[#C4D2DF]">
+                    <p className="text-xs leading-relaxed text-[#C4D2DF]">
                       Higher cadence Social &amp; Reviews option: <span className="font-semibold text-[#F4F7FA]">$499/mo flat</span>. Refer a paid $295 Pilot within 30 days for <span className="font-semibold text-[#F4F7FA]">$100 off</span> your next KCG monthly invoice.
                     </p>
                   </div>
@@ -338,7 +340,7 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                         target="_blank"
                         rel="noopener noreferrer"
                         tabIndex={isVisible ? 0 : -1}
-                        className="inline text-[11px] font-medium leading-relaxed text-[#BCCAD8] hover:text-[#64C8F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] rounded"
+                        className="inline text-xs font-medium leading-relaxed text-[#BCCAD8] hover:text-[#64C8F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64C8F0] rounded"
                       >
                         Source: {cite.label}
                         <ArrowUpRight className="ml-1 inline-block h-3 w-3 align-[-0.125em]" aria-hidden="true" />
@@ -388,7 +390,7 @@ export const RiverJourneySection: React.FC<RiverJourneySectionProps> = ({
                         role="tab"
                         aria-selected={isActive}
                         onClick={() => jumpToBend(idx)}
-                        className={`apple-bubble-btn min-h-[34px] rounded-full border px-2.5 sm:px-3.5 py-1 text-xs font-semibold tabular-nums whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+                        className={`apple-bubble-btn min-h-[40px] rounded-full border px-2.5 sm:px-3.5 py-1 text-xs font-semibold tabular-nums whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
                           isActive
                             ? `${activeWaypointClass} ${activePulseClass}`
                             : 'border-transparent text-[#DCE5EE] hover:border-white/28 hover:bg-white/16 hover:text-white'

@@ -10,7 +10,9 @@ import {
   validateConsultationForm,
 } from '../utils/diagnostic';
 import { useBlobVideoUrl } from '../utils/useBlobVideoUrl';
+import { useHeroVideo } from '../utils/useHeroVideo';
 import { springScrollToHash } from '../utils/magneticScroll';
+import { FULL_BLEED_SIZES, HD, HdPicture } from './HdPicture';
 import { LegalModal, LegalPolicyKey } from './LegalModal';
 import { SectionPhaseReveal, SectionSeam } from './SectionPhaseReveal';
 
@@ -47,7 +49,7 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
   const [videoFailed, setVideoFailed] = useState(false);
 
   const bookendVideoUrl = useBlobVideoUrl(
-    '/media/hero-lake-loop-video.mp4?v=9',
+    useHeroVideo(),
     !reducedMotion && shouldLoadVideo
   );
 
@@ -168,13 +170,11 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
         <div className="pointer-events-none absolute inset-0" aria-hidden="true">
           <div className="sticky top-0 h-[100dvh] w-full overflow-hidden">
             {/* High-res calm twilight lake poster at 100% native clarity */}
-            <img
-              src="/media/hero-lake-plain.jpeg?v=9"
+            <HdPicture
+              base={HD.heroLake}
+              has4k
               alt=""
-              aria-hidden="true"
-              loading="eager"
-              decoding="async"
-              referrerPolicy="no-referrer"
+              sizes={FULL_BLEED_SIZES}
               className="h-full w-full object-cover object-center opacity-100"
             />
 
@@ -183,7 +183,6 @@ export const ConsultationFooter: React.FC<ConsultationFooterProps> = ({
               <video
                 ref={videoRef}
                 src={bookendVideoUrl}
-                poster="/media/hero-lake-plain.jpeg?v=9"
                 autoPlay
                 loop
                 muted

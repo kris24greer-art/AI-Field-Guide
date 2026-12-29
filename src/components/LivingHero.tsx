@@ -1,12 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowRight, Play } from 'lucide-react';
 import { useBlobVideoUrl } from '../utils/useBlobVideoUrl';
+import { useHeroVideo } from '../utils/useHeroVideo';
 import { springScrollToHash } from '../utils/magneticScroll';
+import { FULL_BLEED_SIZES, HD, HdPicture } from './HdPicture';
 import { SectionSeam } from './SectionPhaseReveal';
 import { useGuidedTourContext } from './GuidedTourUI';
 
-const HERO_VIDEO_SRC = '/media/hero-lake-loop-video.mp4?v=9';
-const HERO_POSTER_SRC = '/media/hero-lake-plain.jpeg?v=9';
 
 export const LivingHero: React.FC = () => {
   const sectionRef = useRef<HTMLElement | null>(null);
@@ -17,7 +17,7 @@ export const LivingHero: React.FC = () => {
   const [isHeroVisible, setIsHeroVisible] = useState(true);
 
   const tour = useGuidedTourContext();
-  const resolvedHeroUrl = useBlobVideoUrl(HERO_VIDEO_SRC, !reducedMotion);
+  const resolvedHeroUrl = useBlobVideoUrl(useHeroVideo(), !reducedMotion);
 
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return;
@@ -113,19 +113,18 @@ export const LivingHero: React.FC = () => {
     >
       {/* Full-bleed untinted 4K looping twilight lake video playing from RAM at 100% native clarity */}
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-        <img
-          src={HERO_POSTER_SRC}
+        <HdPicture
+          base={HD.heroLake}
+          has4k
+          priority
+          sizes={FULL_BLEED_SIZES}
           alt="Pacific Northwest mountain lake at twilight beneath evergreen ridgelines"
-          fetchPriority="high"
-          decoding="async"
-          referrerPolicy="no-referrer"
           className="h-full w-full object-cover object-[50%_40%] md:object-center opacity-100"
         />
         {!reducedMotion && !videoFailed && resolvedHeroUrl && (
           <video
             ref={videoRef}
             src={resolvedHeroUrl}
-            poster={HERO_POSTER_SRC}
             autoPlay
             loop
             muted
@@ -141,11 +140,7 @@ export const LivingHero: React.FC = () => {
       {/* Directional dark scrim behind left text column — keeps right-side lake & mountains crisp */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-[2] bg-gradient-to-r from-[#0A0E12]/68 via-[#0A0E12]/36 to-transparent md:via-[#0A0E12]/22"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-[2] bg-gradient-to-b from-[#0A0E12]/40 via-transparent to-[#0A0E12]/55 md:hidden"
+        className="pointer-events-none absolute inset-0 z-[2] hero-scrim"
       />
 
       {/* Balanced vertical centering inside flex-1 so CTAs always stay separated from the bottom scroll cue */}
@@ -154,7 +149,7 @@ export const LivingHero: React.FC = () => {
           ref={heroContentRef}
           className="mx-auto w-full max-w-6xl px-5 sm:px-8 lg:px-10 will-change-transform"
         >
-          <div className="max-w-2xl">
+          <div className="max-w-3xl">
             <p className="eyebrow-glass-pill rounded-2xl sm:rounded-full flex-col items-start gap-0.5 sm:flex-row sm:items-center sm:gap-1.5 text-[12px] sm:text-[13px] font-medium tracking-wide text-[#F4F7FA]">
               <span>Southern Oregon Field Guide</span>
               <span className="hidden sm:inline text-[#BCCAD8]" aria-hidden="true">
@@ -166,7 +161,8 @@ export const LivingHero: React.FC = () => {
             </p>
 
             <h1 className="hero-text-shadow mt-3.5 sm:mt-4 text-[32px] leading-[1.08] sm:text-5xl lg:text-[clamp(3rem,4.4vw,3.75rem)] font-semibold tracking-[-0.025em] text-[#F4F7FA]">
-              Close the Dabbling-to-Workflow Gap — Practical AI First.
+              Close the <span className="sm:whitespace-nowrap">Dabbling-to-Workflow</span>{' '}
+              <span className="whitespace-nowrap">Gap —</span> Practical AI First.
             </h1>
 
             <p className="hero-text-shadow mt-3.5 sm:mt-5 max-w-xl text-[15px] sm:text-lg leading-relaxed text-[#F4F7FA]">
