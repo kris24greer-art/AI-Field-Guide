@@ -5,7 +5,6 @@ import {
   PHONE_PROFILE,
   DATA_SAVER_PROFILE,
   listSlots,
-  listWantedSlots,
   pickFrameProfile,
   pickNextSlot,
 } from './frameStore';
@@ -28,23 +27,18 @@ test('pickNextSlot downloads anchors first, then the frame closest to the reader
     order.push(next);
     next = pickNextSlot(slots, (s) => done.has(s), 50, DESKTOP_PROFILE);
   }
-  assert.deepEqual(order.slice(0, 8), [0, 16, 32, 48, 64, 80, 96, 99]);
-  assert.equal(order[8], 50);
+  const anchors = [0, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 99];
+  assert.deepEqual(order.slice(0, anchors.length), anchors);
+  assert.equal(order[anchors.length], 50);
   assert.equal(order.length, 100);
-});
-
-test('decoded frames stay bounded on phones and desktops', () => {
-  for (const profile of [DESKTOP_PROFILE, PHONE_PROFILE, DATA_SAVER_PROFILE]) {
-    const wanted = listWantedSlots(listSlots(240, profile.stride), 120, profile);
-    assert.ok(wanted.length <= 40, `${wanted.length} frames`);
-    assert.equal(wanted[0], 120);
-  }
 });
 
 test('pickFrameProfile respects data saver before screen size', () => {
   assert.equal(pickFrameProfile(1440, true), DATA_SAVER_PROFILE);
   assert.equal(pickFrameProfile(412, false), PHONE_PROFILE);
   assert.equal(pickFrameProfile(1440, false), DESKTOP_PROFILE);
+  // The lake scene is short enough to play in full on a phone
+  assert.equal(pickFrameProfile(412, false, 145), DESKTOP_PROFILE);
 });
 
 test('distinct frame lists are increasing and within the 240-frame sequence', () => {

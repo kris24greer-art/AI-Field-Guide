@@ -48,12 +48,19 @@ export const LightMotes: React.FC<{ accent: keyof typeof COLORS }> = ({ accent }
     const observer = new ResizeObserver(resize);
     observer.observe(canvas);
 
+    // Leave the graphics chip to the river while the page is moving
+    let lastScroll = 0;
+    const onScroll = () => {
+      lastScroll = performance.now();
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+
     let rafId = 0;
     let last = performance.now();
     const tick = (now: number) => {
       rafId = window.requestAnimationFrame(tick);
       const elapsed = now - last;
-      if (elapsed < 32) return;
+      if (elapsed < 32 || now - lastScroll < 220) return;
       last = now;
       const dt = Math.min(0.1, elapsed / 1000);
       const { width, height } = canvas;
@@ -81,6 +88,7 @@ export const LightMotes: React.FC<{ accent: keyof typeof COLORS }> = ({ accent }
     return () => {
       window.cancelAnimationFrame(rafId);
       observer.disconnect();
+      window.removeEventListener('scroll', onScroll);
     };
   }, [accent]);
 
