@@ -16,7 +16,7 @@ import {
   stepCanvasSpringProgress,
 } from '../utils/scrollMath';
 import { springScrollTo } from '../utils/magneticScroll';
-import { getFrameStore, pickFrameProfile } from '../utils/frameStore';
+import { getFrameStore } from '../utils/frameStore';
 import { FULL_BLEED_SIZES, HdPicture } from './HdPicture';
 import { LightMotes } from './LightMotes';
 import { SectionSeam } from './SectionPhaseReveal';
@@ -46,7 +46,7 @@ interface ScrollScrubVideoSectionProps {
 
 const DEFAULT_FRAME_COUNT = 240;
 /** How long the page must rest before the full-quality frame is fetched. */
-const SHARP_DELAY_MS = 140;
+const SHARP_DELAY_MS = 260;
 const SHARP_FADE_MS = 260;
 
 /**
@@ -114,12 +114,16 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
     [store]
   );
 
-  const paint = useCallback((image: ImageBitmap, alpha = 1) => {
+  const paint = useCallback((image: HTMLImageElement, alpha = 1) => {
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext('2d');
-    // A closed bitmap reports zero size.
-    if (!canvas || !ctx || image.width === 0) return;
-    const rect = computeObjectCoverRect(image.width, image.height, canvas.width, canvas.height);
+    if (!canvas || !ctx || image.naturalWidth === 0) return;
+    const rect = computeObjectCoverRect(
+      image.naturalWidth,
+      image.naturalHeight,
+      canvas.width,
+      canvas.height
+    );
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
     ctx.globalAlpha = alpha;
@@ -147,7 +151,7 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
       if (!nearest) return;
       const drawKey = nearest.slot * 64 + 0.5;
       if (!force && drawKey === lastDrawnKeyRef.current) return;
-      paint(nearest.bitmap);
+      paint(nearest.image);
       lastDrawnKeyRef.current = drawKey;
     },
     [framePosition, paint, store]
@@ -217,23 +221,20 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
     return () => observer.disconnect();
   }, [reducedMotion, shouldPreload]);
 
-  // Only the scene on (or about to come on) screen keeps decoded frames in memory
+  // Only the scene on (or about to come on) screen draws motes and full-quality frames
   useEffect(() => {
     const track = trackRef.current;
     if (reducedMotion || !track) return;
-    const owner = Symbol(frameFolder);
     if (typeof IntersectionObserver === 'undefined') {
       isNearRef.current = true;
       setIsNear(true);
-      store.setActive(owner, true);
-      return () => store.setActive(owner, false);
+      return;
     }
     const observer = new IntersectionObserver(
       (entries) => {
         const near = entries[entries.length - 1].isIntersecting;
         isNearRef.current = near;
         setIsNear(near);
-        store.setActive(owner, near);
         if (near) {
           lastDrawnKeyRef.current = -1;
           drawCurrentFrame(true);
@@ -245,11 +246,8 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
       { rootMargin: '60% 0px' }
     );
     observer.observe(track);
-    return () => {
-      observer.disconnect();
-      store.setActive(owner, false);
-    };
-  }, [reducedMotion, frameFolder, store, drawCurrentFrame, scheduleSharp, cancelSharp]);
+    return () => observer.disconnect();
+  }, [reducedMotion, drawCurrentFrame, scheduleSharp, cancelSharp]);
 
   // Size canvas sharply to viewport * min(devicePixelRatio, 2) via ResizeObserver
   useEffect(() => {
@@ -309,7 +307,7 @@ export const ScrollScrubVideoSection: React.FC<ScrollScrubVideoSectionProps> = (
       if (!isSharpRef.current) drawCurrentFrame(false);
     });
     drawCurrentFrame(true);
-    if (shouldPreload) store.start(pickFrameProfile(window.innerWidth, prefersLessData()));
+    if (shouldPreload) store.start(window.innerWidth, prefersLessData());
     return () => {
       unsubscribe();
     };

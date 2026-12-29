@@ -6,29 +6,35 @@ import { buildFrameUrl, buildScrubFrameUrl, findNearestLoadedFrameIndex } from '
  *
  * - While the page is moving it plays light 1600px AVIF frames.
  * - Once the page rests, the section asks for the original 2560px frame (`loadSharp`).
- * - Downloaded frames stay compressed; only a small window around the current position is
- *   decoded, so memory stays bounded on phones instead of growing with every frame.
+ * - Every downloaded frame stays drawable as an <img>. The browser decodes on demand and trims its
+ *   own decoded-image cache, so a fast scroll never outruns us and freezes on an old frame.
+ *   (An earlier version kept a hand-managed window of ImageBitmaps; decoding fell behind on phones.)
  */
 
 export interface FrameProfile {
   /** Use every nth distinct frame. */
   stride: number;
-  /** Slots kept decoded on each side of the current position. */
+  /** Frames decoded ahead of time on each side of the current position. */
   radius: number;
-  /** Every nth slot stays decoded so a fast scroll always has something close to show. */
+  /** Every nth slot downloads first so a fast scroll always has something close to show. */
   anchorEvery: number;
 }
 
-export const DESKTOP_PROFILE: FrameProfile = { stride: 1, radius: 10, anchorEvery: 16 };
-export const PHONE_PROFILE: FrameProfile = { stride: 2, radius: 10, anchorEvery: 24 };
-export const DATA_SAVER_PROFILE: FrameProfile = { stride: 6, radius: 18, anchorEvery: 48 };
+export const DESKTOP_PROFILE: FrameProfile = { stride: 1, radius: 8, anchorEvery: 8 };
+export const PHONE_PROFILE: FrameProfile = { stride: 2, radius: 12, anchorEvery: 8 };
+export const DATA_SAVER_PROFILE: FrameProfile = { stride: 6, radius: 12, anchorEvery: 24 };
 
 const FETCH_CONCURRENCY = 8;
-const DECODE_CONCURRENCY = 3;
+/** Scenes this short are light enough to play every frame on phones too. */
+const SHORT_SCENE = 160;
 
-export function pickFrameProfile(viewportWidth: number, saveData: boolean): FrameProfile {
+export function pickFrameProfile(
+  viewportWidth: number,
+  saveData: boolean,
+  sceneLength = Number.POSITIVE_INFINITY
+): FrameProfile {
   if (saveData) return DATA_SAVER_PROFILE;
-  return viewportWidth < 768 ? PHONE_PROFILE : DESKTOP_PROFILE;
+  return viewportWidth < 768 && sceneLength > SHORT_SCENE ? PHONE_PROFILE : DESKTOP_PROFILE;
 }
 
 /** Playable slots for a stride. The last frame is always included so a scene can finish. */
@@ -66,35 +72,20 @@ export function pickNextSlot(
   return best;
 }
 
-/** Slots that should be decoded for the current position, nearest first. */
-export function listWantedSlots(
-  slots: readonly number[],
-  focus: number,
-  profile: FrameProfile
-): number[] {
-  return slots
-    .filter(
-      (slot, i) => Math.abs(slot - focus) <= profile.radius || isAnchor(i, slots.length, profile)
-    )
-    .sort((a, b) => Math.abs(a - focus) - Math.abs(b - focus));
-}
-
 export class FrameStore {
   readonly length: number;
   private readonly indices: readonly number[] | null;
-  private readonly blobs = new Map<number, Blob>();
-  private readonly bitmaps = new Map<number, ImageBitmap>();
+  private readonly frames = new Map<number, HTMLImageElement>();
   private readonly fetching = new Set<number>();
-  private readonly decoding = new Set<number>();
   private readonly failed = new Set<number>();
+  private readonly warmed = new Set<number>();
   private readonly listeners = new Set<() => void>();
-  private readonly activeOwners = new Set<symbol>();
   private profile: FrameProfile = DESKTOP_PROFILE;
   private slots: number[] = [];
   private focus = 0;
   private started = false;
   private useOriginals = false;
-  private sharp: { slot: number; bitmap: ImageBitmap } | null = null;
+  private sharp: { slot: number; image: HTMLImageElement } | null = null;
 
   constructor(
     private readonly folder: string,
@@ -102,7 +93,6 @@ export class FrameStore {
   ) {
     this.indices = DISTINCT_FRAMES[folder] ?? null;
     this.length = this.indices?.length ?? frameCount;
-    this.slots = listSlots(this.length, 1);
   }
 
   subscribe(listener: () => void): () => void {
@@ -110,83 +100,81 @@ export class FrameStore {
     return () => this.listeners.delete(listener);
   }
 
-  start(profile: FrameProfile): void {
+  start(viewportWidth: number, saveData: boolean): void {
     if (this.started) return;
     this.started = true;
-    this.profile = profile;
-    this.slots = listSlots(this.length, profile.stride);
+    this.profile = pickFrameProfile(viewportWidth, saveData, this.length);
+    this.slots = listSlots(this.length, this.profile.stride);
     this.pumpFetch();
-  }
-
-  /** Only on-screen scenes keep decoded frames. */
-  setActive(owner: symbol, active: boolean): void {
-    if (active) this.activeOwners.add(owner);
-    else this.activeOwners.delete(owner);
-    if (this.activeOwners.size === 0) {
-      this.bitmaps.forEach((bitmap) => bitmap.close());
-      this.bitmaps.clear();
-      this.dropSharp();
-    } else {
-      this.pumpDecode();
-    }
   }
 
   setFocus(position: number): void {
     const next = Math.round(position);
     if (next === this.focus) return;
+    const direction = Math.sign(next - this.focus);
     this.focus = next;
-    this.pumpDecode();
+    this.warmAhead(direction);
   }
 
   /** The playable frames on either side of a fractional position, and how far between them it is. */
-  between(position: number): { low?: ImageBitmap; high?: ImageBitmap; mix: number; key: number } {
+  between(position: number): {
+    low?: HTMLImageElement;
+    high?: HTMLImageElement;
+    mix: number;
+    key: number;
+  } {
     const step = this.profile.stride;
     const low = Math.min(Math.floor(position / step) * step, this.length - 1);
     const high = Math.min(low + step, this.length - 1);
     const mix = high === low ? 0 : (position - low) / (high - low);
-    return { low: this.bitmaps.get(low), high: this.bitmaps.get(high), mix, key: low };
+    return { low: this.frames.get(low), high: this.frames.get(high), mix, key: low };
   }
 
-  nearest(position: number): { bitmap: ImageBitmap; slot: number } | null {
-    const slot = findNearestLoadedFrameIndex(position, (i) => this.bitmaps.has(i), this.length);
-    const bitmap = this.bitmaps.get(slot);
-    return bitmap ? { bitmap, slot } : null;
+  nearest(position: number): { image: HTMLImageElement; slot: number } | null {
+    const slot = findNearestLoadedFrameIndex(position, (i) => this.frames.has(i), this.length);
+    const image = this.frames.get(slot);
+    return image ? { image, slot } : null;
   }
 
   /** Loads the original full-quality frame for a resting position. */
-  async loadSharp(position: number, signal: AbortSignal): Promise<ImageBitmap | null> {
+  async loadSharp(position: number, signal: AbortSignal): Promise<HTMLImageElement | null> {
     const slot = Math.min(this.length - 1, Math.max(0, Math.round(position)));
-    if (this.sharp?.slot === slot) return this.sharp.bitmap;
+    if (this.sharp?.slot === slot) return this.sharp.image;
     try {
-      const response = await fetch(buildFrameUrl(this.folder, this.sourceIndex(slot)), { signal });
-      if (!response.ok) return null;
-      const bitmap = await createImageBitmap(await response.blob());
-      if (signal.aborted) {
-        bitmap.close();
-        return null;
-      }
-      this.dropSharp();
-      this.sharp = { slot, bitmap };
-      return bitmap;
+      const image = await loadImage(buildFrameUrl(this.folder, this.sourceIndex(slot)), signal);
+      if (signal.aborted) return null;
+      this.sharp = { slot, image };
+      return image;
     } catch {
       return null;
     }
-  }
-
-  private dropSharp(): void {
-    this.sharp?.bitmap.close();
-    this.sharp = null;
   }
 
   private sourceIndex(slot: number): number {
     return this.indices ? this.indices[slot] : slot;
   }
 
+  /** Decode upcoming frames off the main thread, once per pass, so drawing them is instant. */
+  private warmAhead(direction: number): void {
+    const { stride, radius } = this.profile;
+    this.warmed.forEach((slot) => {
+      if (Math.abs(slot - this.focus) > radius * 2) this.warmed.delete(slot);
+    });
+    const base = Math.floor(this.focus / stride) * stride;
+    for (let offset = 0; offset <= radius; offset += stride) {
+      const slot = base + offset * (direction || 1);
+      const image = this.frames.get(slot);
+      if (!image || this.warmed.has(slot)) continue;
+      this.warmed.add(slot);
+      image.decode().catch(() => this.warmed.delete(slot));
+    }
+  }
+
   private pumpFetch(): void {
     while (this.fetching.size < FETCH_CONCURRENCY) {
       const slot = pickNextSlot(
         this.slots,
-        (s) => this.blobs.has(s) || this.fetching.has(s) || this.failed.has(s),
+        (s) => this.frames.has(s) || this.fetching.has(s) || this.failed.has(s),
         this.focus,
         this.profile
       );
@@ -201,61 +189,29 @@ export class FrameStore {
     const originals = this.useOriginals;
     const url = originals ? buildFrameUrl(this.folder, index) : buildScrubFrameUrl(this.folder, index);
     try {
-      const response = await fetch(url);
-      const isImage = response.headers.get('content-type')?.startsWith('image/');
-      if (!response.ok || !isImage) throw new Error(`Frame unavailable: ${url}`);
-      const blob = await response.blob();
-      // Ignore light frames that land after a switch to the originals.
-      if (originals === this.useOriginals) this.blobs.set(slot, blob);
-    } catch {
-      this.failed.add(slot);
-    }
-    this.fetching.delete(slot);
-    this.pumpDecode();
-    this.pumpFetch();
-  }
-
-  private pumpDecode(): void {
-    if (this.activeOwners.size === 0) return;
-    const wanted = listWantedSlots(this.slots, this.focus, this.profile);
-    const keep = new Set(wanted);
-    this.bitmaps.forEach((bitmap, slot) => {
-      if (keep.has(slot)) return;
-      bitmap.close();
-      this.bitmaps.delete(slot);
-    });
-    for (const slot of wanted) {
-      if (this.decoding.size >= DECODE_CONCURRENCY) return;
-      const blob = this.blobs.get(slot);
-      if (!blob || this.bitmaps.has(slot) || this.decoding.has(slot)) continue;
-      this.decoding.add(slot);
-      void this.decodeSlot(slot, blob);
-    }
-  }
-
-  private async decodeSlot(slot: number, blob: Blob): Promise<void> {
-    const originals = this.useOriginals;
-    try {
-      const bitmap = await createImageBitmap(blob);
-      if (this.activeOwners.size === 0) bitmap.close();
-      else this.bitmaps.set(slot, bitmap);
-      this.decoding.delete(slot);
+      const image = await loadImage(url);
+      this.frames.set(slot, image);
       this.listeners.forEach((listener) => listener());
     } catch {
-      this.decoding.delete(slot);
       if (originals) {
-        this.blobs.delete(slot);
         this.failed.add(slot);
-      } else if (!this.useOriginals) {
-        // This browser cannot read AVIF: replay the scene from the original WebP frames.
+      } else {
+        // This browser cannot read AVIF: play the scene from the original WebP frames instead.
         this.useOriginals = true;
-        this.blobs.clear();
-        this.failed.clear();
       }
-      this.pumpFetch();
     }
-    this.pumpDecode();
+    this.fetching.delete(slot);
+    this.pumpFetch();
   }
+}
+
+async function loadImage(url: string, signal?: AbortSignal): Promise<HTMLImageElement> {
+  const image = new Image();
+  image.decoding = 'async';
+  signal?.addEventListener('abort', () => image.removeAttribute('src'), { once: true });
+  image.src = url;
+  await image.decode();
+  return image;
 }
 
 const stores = new Map<string, FrameStore>();
